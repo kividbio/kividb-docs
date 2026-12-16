@@ -57,7 +57,7 @@ The TCP port clients connect to. KiviDB's default is 6380, not Redis's 6379, so 
 
 **Default:** `yes` · **Since:** 1.1.0 · **Command line:** `--protected-mode <PROTECTED_MODE>` · **Config file:** yes · **`CONFIG SET`:** yes
 
-While on, the default, a server with no [`requirepass`](#requirepass) and no ACL user with a password answers only connections from the machine itself, 127.0.0.0/8 and `::1`, and refuses the rest with `DENIED KiviDB is running in protected mode`. Since 1.3.0 this covers IPv6 as well as IPv4. Set a password, or `protected-mode no`, to accept clients from elsewhere.
+While on, the default, a server whose `default` user has no password (no [`requirepass`](#requirepass)) and that was given no [`bind`](#bind) answers only connections from the machine itself, 127.0.0.0/8 and `::1`, and refuses the rest with `DENIED KiviDB is running in protected mode`. Since 1.3.0 this covers IPv6 as well as IPv4. Set a password for the `default` user, set `bind`, or set `protected-mode no`, to accept clients from elsewhere.
 
 ### `tcp-backlog`
 
@@ -1033,7 +1033,7 @@ Milliseconds a script may run before other clients are answered `BUSY`, and [`SC
 
 ### `lua-parallel-scripts`
 
-**Default:** `no` · **Since:** 1.1.0 · **Command line:** `--lua-parallel-scripts <LUA_PARALLEL_SCRIPTS>` · **Config file:** yes; it means something only in builds with Lua · **`CONFIG SET`:** yes
+**Default:** `yes` · **Since:** 1.1.0 · **Command line:** `--lua-parallel-scripts <LUA_PARALLEL_SCRIPTS>` · **Config file:** yes; it means something only in builds with Lua · **`CONFIG SET`:** yes
 
 Whether scripts run beside each other. `yes`, the default (`true` is accepted): a script whose keys all carry a hash tag, and a script whose keys all lack one and whose source keeps to its keys, run at the same time as others, each holding the lock of its tag or keys. `tags`: only scripts whose keys all carry a hash tag do, which is how 1.2.2 behaves. `no` (`false` is accepted): every script runs alone, as in Redis. A script that runs beside others may not use a key outside its tag. Functions, scripts with no keys and scripts in `MULTI` always run alone. See [Parallel scripts](../guides/parallel-scripts.md). Only in builds with Lua.
 
