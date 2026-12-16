@@ -34,7 +34,7 @@ Finds the longest common subsequence of the strings at `key1` and `key2`: the lo
 | `MINMATCHLEN n` | With `IDX`, leave out matches shorter than `n`. |
 | `WITHMATCHLEN` | With `IDX`, give each match's length. |
 
-A missing key counts as an empty string.
+A nonexistent key counts as an empty string.
 
 ## Reply
 

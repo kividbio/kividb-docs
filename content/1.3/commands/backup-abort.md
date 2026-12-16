@@ -21,7 +21,7 @@ BACKUP ABORT
 
 **Available since:** 1.1.0
 <!-- generated: end -->
-Cancels a backup that has not been sealed, while its snapshot is being written or while it is collecting writes. It stops collecting at once; [`BACKUP STATUS`](backup-status.md) then gives the state `failed`, with the error `aborted`. Use it when a backup is no longer wanted, for example one started by mistake or one that is taking too long.
+Cancels a backup that has not been sealed, while its snapshot is being written or while it is collecting writes. It stops collecting at once; [`BACKUP STATUS`](backup-status.md) then gives the state `failed`, with the error `aborted`. Use it when a backup is not wanted any more, for example one started by mistake or one that is taking too long.
 
 Its files are not deleted. [`BACKUP LIST`](backup-list.md) still lists the snapshot if it was complete, and the directory may hold the unfinished file of writes. [`BACKUP CLEANUP`](backup-cleanup.md) deletes them, and so does the next [`BACKUP START`](backup-start.md). A sealed backup cannot be aborted: delete it with `BACKUP CLEANUP`.
 

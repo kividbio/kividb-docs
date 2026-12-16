@@ -36,7 +36,7 @@ A cursor read to the end is already closed: [`FT.CURSOR READ`](ft.cursor-read.md
 
 - `Cursor does not exist`: no open cursor with that number on that index.
 - `SEARCH_INDEX_NOT_FOUND Index not found: <index>`: no such index.
-- `ERR wrong number of arguments for 'FT.CURSOR' command`: the number is missing or is not a number.
+- `ERR wrong number of arguments for 'FT.CURSOR' command`: the number is absent or is not a number.
 
 ## Examples
 

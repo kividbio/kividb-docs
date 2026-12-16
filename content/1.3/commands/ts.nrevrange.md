@@ -33,7 +33,7 @@ Each row is a timestamp that any of the series has, and the value of each series
 ## Reply
 
 - An array of rows, newest first: the timestamp, and an array of values.
-- `TSDB: the key does not exist` if any key is missing.
+- `TSDB: the key does not exist` if any key does not exist.
 - `TSDB: numkeys must be a positive integer`, or `TSDB: numkeys does not match the number of keys given`.
 
 ## Examples

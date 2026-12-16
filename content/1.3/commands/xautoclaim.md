@@ -30,7 +30,7 @@ Goes through the group's pending entries from `start` and gives `consumer` those
 A three-element array:
 1. the cursor to call again with, `0-0` when done;
 2. the entries claimed, or their IDs with `JUSTID`;
-3. the IDs of entries that were pending but no longer exist, now removed from the pending list.
+3. the IDs of entries that were pending but do not exist any more, now removed from the pending list.
 
 ## Examples
 

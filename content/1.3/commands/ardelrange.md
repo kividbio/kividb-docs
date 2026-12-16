@@ -38,7 +38,7 @@ As with `ARDEL`, when the last filled slot is emptied the key is deleted, unless
 ## Errors
 
 - `ERR invalid array index` for a bound that is negative or not a whole number.
-- `ERR wrong number of arguments for 'ardelrange' command` when a range is missing its `end`.
+- `ERR wrong number of arguments for 'ardelrange' command` when a range has no `end`.
 - `WRONGTYPE` if the key holds a value that is not an array.
 
 ## Examples

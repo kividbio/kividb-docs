@@ -23,7 +23,7 @@ INCRBY key increment
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@string`, `@write`
 <!-- generated: end -->
-Adds `increment`, a signed 64-bit integer, to the integer stored at `key`. A negative `increment` subtracts. A missing key counts as `0`.
+Adds `increment`, a signed 64-bit integer, to the integer stored at `key`. A negative `increment` subtracts. A nonexistent key counts as `0`.
 
 ## Reply
 

@@ -23,7 +23,7 @@ APPEND key value
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@string`, `@write`
 <!-- generated: end -->
-Appends `value` to the string at `key`. A missing key is created with `value`. The key's expiry, if it has one, is kept.
+Appends `value` to the string at `key`. A nonexistent key is created with `value`. The key's expiry, if it has one, is kept.
 
 ## Reply
 

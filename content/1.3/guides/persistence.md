@@ -73,6 +73,23 @@ kividb kdb-decompress: dump-plain.kdb exists: it is not replaced (pass --force t
 
 A backup's base (`appendonly.aof.N.base.kdb`) is a snapshot like any other: taken with `rdbcompression yes`, 1.2 cannot restore it. Convert it with `kdb-decompress`, or take the backup with `rdbcompression no`.
 
+#### Snapshot records an older release does not read
+
+The snapshot reader takes the records of earlier releases; the writer emits one of the records below only when there is something for it to carry (a stream with no idempotent producers, for example, is written in the form 1.2 reads). An older release stops reading at the first section it does not know, so these come after everything it reads, and a snapshot that holds one cannot be read by 1.2.x: it refuses the file and does not start, changing nothing on disk.
+
+| Record | Carries | Written when |
+|---|---|---|
+| stream, tag 13 | the stream, and the state of idempotent production (`XADD ... IDMP`): each producer's remembered IDs and their entries, and the stream's `IDMP-DURATION` and `IDMP-MAXSIZE` | the stream has idempotent producers |
+| time series, tag 14 | the series, its duplicate policy and its compaction rules | always for a series |
+| time series, tag 17 | tag 14, then whether the series is a compaction of another (and which), then its `IGNORE` time and value differences | the series has `IGNORE`; 1.2 refuses it |
+| probabilistic value, tag 40 | the kind (Bloom, Count-min, Top-K, Cuckoo, t-digest), the version of its encoding, then the value | a probabilistic key exists |
+| vector set, quantized | a `Q8` or `BIN` vector set with its vectors stored quantized | such a set exists; 1.2 refuses it |
+| alias, field options, synonyms and dictionaries sections | `FT.ALIASADD` aliases; each index's `STOPWORDS` and field options; synonym groups and dictionaries | an index uses them |
+| function libraries section | every library loaded with `FUNCTION LOAD`; a build without Lua loads the rest and leaves them out | libraries exist |
+| document order section, after every other | for each index with TAG, NUMERIC or TEXT fields, its documents' keys in the order they were written | the index has such fields; 1.2 reads everything before it and gives documents its own order |
+
+Going back to 1.2.x is therefore a matter of deleting, or moving off with `DUMP`, the keys and indexes it cannot read (see [Upgrading](../get-started/upgrading.md#going-back-to-12x)). A snapshot without any of them loads on 1.2.2 as it is.
+
 A snapshot is the dataset at one moment, with the append-only file on or off: a transaction, a script or an `MSET` is in it whole or not at all. Before 1.2, with the append-only file off, the dataset was copied a part at a time, and a transaction whose keys were in two parts could be saved half applied.
 
 [`LASTSAVE`](../commands/lastsave.md) gives the time of the last save of the whole dataset: `SAVE`, `BGSAVE`, the save at shutdown, a rewrite of the append-only file, or a replica's copy of its master's dataset. After a restart it starts at the time the server started. Before 1.2, it was `0` after a restart, and only `SAVE` and `BGSAVE` moved it.
@@ -105,7 +122,9 @@ OK
 
 What is written is the effect of each command rather than the command itself: an `EXPIRE` as the time the key expires, an `SPOP` as the members it removed, a script as the writes it made, and a key that expires as an `UNLINK` (a `DEL` with [`lazyfree-lazy-expire no`](../reference/configuration.md#lazyfree-lazy-expire)). A transaction, or a script that writes more than once, is written between a `MULTI` and an `EXEC`, so that it is replayed whole or not at all. Replaying the file gives the same dataset, whatever the clock says when it is replayed: nothing expires while it is loaded.
 
-Expiries are in the file since 1.1.3. Before it, a key expired by the clock at replay, so a restart after a key's time replayed a write made while it lived onto a missing key, which came back with no time to live, for good. Transactions are in `MULTI` and `EXEC` since 1.2: before it, their writes were written one by one, and a process killed between two of them left half the transaction in the file. A transaction whose `EXEC` never reached the file is now dropped at startup, and cut off the file, with `Revert incomplete MULTI/EXEC transaction in AOF file` in the log. A 1.1 server that replays a file 1.2 wrote applies each write, and logs an error for each `MULTI` and `EXEC`.
+Two more commands are written as the value they left, so that a replay over a snapshot gives the same result however often it runs: `INCRBYFLOAT` as an absolute `SET`, and `HINCRBYFLOAT` as `HSETEX key KEEPTTL FIELDS 1 field value`, as Redis 8.10 sends it. The field keeps its time to live, on a replica and after a replay.
+
+Expiries are in the file since 1.1.3. Before it, a key expired by the clock at replay, so a restart after a key's time replayed a write made while it lived onto a nonexistent key, which came back with no time to live, for good. Transactions are in `MULTI` and `EXEC` since 1.2: before it, their writes were written one by one, and a process killed between two of them left half the transaction in the file. A transaction whose `EXEC` never reached the file is now dropped at startup, and cut off the file, with `Revert incomplete MULTI/EXEC transaction in AOF file` in the log. A 1.1 server that replays a file 1.2 wrote applies each write, and logs an error for each `MULTI` and `EXEC`.
 
 ### What a crash can lose
 
@@ -219,7 +238,7 @@ The files that belong together, all in the working directory:
 | `dump.kdb` | The last snapshot. |
 | `dump.kdb.gen` | Which snapshot it is, so that `appendonly.aof` is replayed on the right one. |
 | `dump.kdb.repl` | Where a replica was in its master's stream, so that it can carry on after a restart. |
-| `dump.kdb.clean` | On a cluster node: left by a clean stop, to say the final snapshot is whole, and removed when the node starts. A [cluster](cluster.md#a-master-back-without-its-data) master that starts without it, and without the append-only file, takes itself to have lost its data. Since 1.1.3. |
+| `dump.kdb.clean` | On a cluster node: left by a clean stop, to say the final snapshot is whole, and removed when the node starts. A [cluster](cluster.md#a-master-back-without-its-data) master that starts without it, and without the append-only file, takes itself to have come back without its data. Since 1.1.3. |
 | `appendonly.aof` | The writes since the snapshot. |
 | `appendonly.aof.prev` | The writes before it, while a rewrite is not yet finished. |
 | `nodes.conf` and the files beside it | On a cluster node: the cluster state and what goes with it ([below](#the-clusters-nodesconf)). |
@@ -235,7 +254,14 @@ That is what happens when a replacement pod is started on a volume while the old
 
 ### Coming from Redis
 
-A Redis `dump.rdb` in the working directory is loaded when there is no `dump.kdb`, from Redis 6.2 to 8.10, Redis Stack 6.2 included; the next snapshot is written as `dump.kdb`. Since 1.2.1, so are Valkey 9.0's and 9.1's RDB files, and Dragonfly's and KeyDB's with their hash fields' times to live; what KiviDB cannot read (a Dragonfly `.dfs` file, its Bloom filters, a KeyDB set member's time to live) is refused by name, rather than skipped. KiviDB does not write RDB files, and does not read Redis 7's multi-part append-only files. To load one Redis snapshot from anywhere, start the server with [`preload-file`](../reference/configuration.md#preload-file) `rdb:/path/to/dump.rdb`.
+A Redis `dump.rdb` in the working directory is loaded when there is no `dump.kdb`; the next snapshot is written as `dump.kdb`. KiviDB reads files from Redis 6.2 up to Redis 8.12 (RDB version 17), Redis Stack 6.2 included, and from Valkey 7.2 up to Valkey 9.1 (the format with a `VALKEY080` header, its hashes with field times to live included), and Dragonfly's and KeyDB's with their hash fields' times to live. What it cannot hold is refused by name, with the file, the full sync or the `RESTORE` stopping and no key made, rather than skipped:
+
+- a file from a Redis newer than 8.12, which is refused naming its RDB version, and Valkey 9.2's format (RDB 81);
+- a roaring bitmap (`TYPE` `bitmap`, Redis 8.12), and a set in the encoding Redis 8.12 uses for members with their own times to live (`SPEXPIRE`), because KiviDB keeps no times to live for set members; the same holds for a KeyDB set member's time to live;
+- a Count-min sketch made with `CELL_SIZE` other than 4 bytes, and a t-digest (their RDB values are refused);
+- a Dragonfly `.dfs` file and its Bloom filters, and the data of another module.
+
+Bloom filters, Cuckoo filters, Count-min sketches and Top-K sketches load and answer as they did on Redis. [Migrating from Redis](migrating-from-redis.md) lists what comes across and what does not. KiviDB does not write RDB files, and does not read Redis 7's multi-part append-only files. To load one Redis snapshot from anywhere, start the server with [`preload-file`](../reference/configuration.md#preload-file) `rdb:/path/to/dump.rdb`.
 
 ## The replication point across a restart
 

@@ -23,7 +23,7 @@ BITOP <AND | OR | XOR | NOT> destkey key [key ...]
 
 **Available since:** 1.1.0 · **ACL categories:** `@bitmap`, `@slow`, `@write`
 <!-- generated: end -->
-Combines the strings at the source keys bit by bit and stores the result at `destkey`. Shorter strings count as padded with zero bytes. A missing key is an empty string.
+Combines the strings at the source keys bit by bit and stores the result at `destkey`. Shorter strings count as padded with zero bytes. A nonexistent key is an empty string.
 
 ## Operations
 

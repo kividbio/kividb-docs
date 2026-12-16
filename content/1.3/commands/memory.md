@@ -36,7 +36,7 @@ Subcommands: [MEMORY DOCTOR](memory-doctor.md), [MEMORY HELP](memory-help.md), [
 |---|---|
 | [`MEMORY USAGE`](memory-usage.md) | the bytes a key and its value take |
 | [`MEMORY STATS`](memory-stats.md) | the server's memory figures, as name-value pairs |
-| [`MEMORY DOCTOR`](memory-doctor.md) | a sentence on anything that looks wrong |
+| [`MEMORY DOCTOR`](memory-doctor.md) | a sentence on anything that looks unusual |
 | [`MEMORY PURGE`](memory-purge.md) | ask the allocator to give free memory back |
 | [`MEMORY MALLOC-STATS`](memory-malloc-stats.md) | the allocator's own report, which KiviDB does not have |
 | [`MEMORY HELP`](memory-help.md) | the list, from the server |

@@ -31,7 +31,7 @@ Moves whole slot ranges to this node from the master that owns them, in the back
 | `STATUS [ID task-id \| ALL]` | The tasks this node knows of, as destination (`operation` `import`) or source (`migrate`). |
 | `CANCEL <ID task-id \| ALL>` | Cancels them, and returns how many. The source keeps the slots and the destination drops what it had received. |
 
-The source sends a snapshot of the slots' keys, then the writes that arrive for them meanwhile. When the destination is less than `cluster-slot-migration-handoff-max-lag-bytes` behind, the source pauses writes, sends the rest, and the destination takes the slots. Clients get no `ASK` and no `TRYAGAIN`; only, at the end, the `MOVED` that says where the slots are now. No acknowledged write is lost or applied twice.
+The source sends a snapshot of the slots' keys, then the writes that arrive for them meanwhile. When the destination is less than `cluster-slot-migration-handoff-max-lag-bytes` behind, the source pauses writes, sends the rest, and the destination takes the slots. Clients get no `ASK` and no `TRYAGAIN`; only, at the end, the `MOVED` that says where the slots are now. Every acknowledged write is kept, and none is applied twice.
 
 During the handoff every write to the source waits, not only those for the slots that move: `write_pause_ms` in `STATUS` says how long. If the pause would last longer than `cluster-slot-migration-write-pause-timeout`, the attempt is abandoned and tried again.
 

@@ -23,7 +23,7 @@ PFMERGE destkey [sourcekey [sourcekey ...]]
 
 **Available since:** 1.1.0 · **ACL categories:** `@hyperloglog`, `@slow`, `@write`
 <!-- generated: end -->
-Merges the HyperLogLogs at the source keys into `destkey`, so that it estimates their union. A missing source is empty.
+Merges the HyperLogLogs at the source keys into `destkey`, so that it estimates their union. A nonexistent source is empty.
 
 The sources must be in the same hash space (see [`hll-write-format`](../reference/configuration.md#hll-write-format)). A new `destkey` takes theirs, or the setting's when there is no source.
 

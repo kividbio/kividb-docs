@@ -29,7 +29,7 @@ Returns the position of the first bit set to `bit` (`0` or `1`) in the string at
 
 - The position, counted in bits from the start of the string.
 - `-1` if no bit is set to `1`, when looking for `1`.
-- When looking for `0` in a string of only `1`s, with no `end` given: the first bit past the string. A missing key gives `0` for bit `0` and `-1` for bit `1`.
+- When looking for `0` in a string of only `1`s, with no `end` given: the first bit past the string. A nonexistent key gives `0` for bit `0` and `-1` for bit `1`.
 
 ## Examples
 

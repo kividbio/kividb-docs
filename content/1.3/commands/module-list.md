@@ -1,6 +1,6 @@
 ---
 title: "MODULE LIST"
-description: "Names the built-in families clients look for, with the versions of Redis 8.10's, and an empty path, as Redis lists its built-in vectorset: search, ReJSON, timeseries and vectorset."
+description: "Names the built-in families clients look for, with the versions of Redis 8.10's, and an empty path, as Redis lists its built-in vectorset: search, ReJSON, timeseries, vectorset and bf, in that order."
 version: "1.3"
 command: "MODULE LIST"
 syntax: "MODULE LIST"

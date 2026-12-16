@@ -31,7 +31,7 @@ Waits for pending writes to be fsynced to the local append-only file, or until `
 
 `numreplicas` is accepted but ignored: KiviDB does not track replicas' AOF fsync acknowledgements, and the second number in the reply is always `0`. The timeout applies only to the local fsync; the command does not wait for replicas. [`WAIT`](wait.md) can wait for replication acknowledgements, but those do not confirm that a replica has fsynced its AOF.
 
-Inside [`MULTI`](multi.md) it is queued, and answers at once when `EXEC` runs it, since 1.2.1. It is in the `@connection` ACL category since 1.2.1, no longer in `@read`, `@keyspace` and `@generic`: a user given `+@read` but not `+@connection` needs `+waitaof`.
+Inside [`MULTI`](multi.md) it is queued, and answers at once when `EXEC` runs it, since 1.2.1. It is in the `@connection` ACL category since 1.2.1, not in `@read`, `@keyspace` and `@generic`: a user given `+@read` but not `+@connection` needs `+waitaof`.
 
 In 1.3.0 the replica count in the reply is still `0`: the command waits for the local fsync only, and a replica's append-only file is not counted, even when it is on. Use [`WAIT`](wait.md) with `appendfsync always` or `aof-ack-after-write yes` on the replicas to wait for them ([Persistence](../guides/persistence.md#a-replicas-acknowledgement)).
 

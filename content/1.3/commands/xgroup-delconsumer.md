@@ -21,7 +21,7 @@ XGROUP DELCONSUMER key group consumer
 
 **Available since:** 1.1.0
 <!-- generated: end -->
-Deletes the consumer `consumer` from the consumer group `group`, with its pending entries. Those entries are then pending for no one: [`XPENDING`](xpending.md) no longer lists them, and a read with `>` does not deliver them again, since the group has moved past them. To keep that work, move it to another consumer first with [`XCLAIM`](xclaim.md) or [`XAUTOCLAIM`](xautoclaim.md), then delete the consumer.
+Deletes the consumer `consumer` from the consumer group `group`, with its pending entries. Those entries are then pending for no one: [`XPENDING`](xpending.md) does not list them any more, and a read with `>` does not deliver them again, since the group has moved past them. To keep that work, move it to another consumer first with [`XCLAIM`](xclaim.md) or [`XAUTOCLAIM`](xautoclaim.md), then delete the consumer.
 
 Use it to remove consumers that are gone for good, such as workers of a scaled-down deployment, so that they stop showing in [`XINFO CONSUMERS`](xinfo-consumers.md).
 

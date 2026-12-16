@@ -25,9 +25,9 @@ ARSEEK key index
 <!-- generated: end -->
 Moves the insert cursor of the array at `key` to `index`, so the next [`ARINSERT`](arinsert.md) writes there. Use it to rewind a log and write over old entries, or to start inserting at a chosen position. [`ARNEXT`](arnext.md) reads where the cursor is.
 
-`ARSEEK` does not create the key: on a missing key it replies `0` and does nothing. It does not change any value, and a slot the cursor reaches that is already filled is overwritten by the next `ARINSERT`.
+`ARSEEK` does not create the key: on a nonexistent key it replies `0` and does nothing. It does not change any value, and a slot the cursor reaches that is already filled is overwritten by the next `ARINSERT`.
 
-`index` is a whole number from `0` to 18446744073709551615. A cursor past 9223372036854775807, the last index, leaves nowhere to insert: `ARNEXT` then gives `nil`. Moving the cursor of an array with no filled slots back to `0` deletes the key, as nothing then sets it apart from a missing one.
+`index` is a whole number from `0` to 18446744073709551615. A cursor past 9223372036854775807, the last index, leaves nowhere to insert: `ARNEXT` then gives `nil`. Moving the cursor of an array with no filled slots back to `0` deletes the key, as nothing then sets it apart from a key that does not exist.
 
 ## Reply
 

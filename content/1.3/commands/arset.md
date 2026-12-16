@@ -23,7 +23,7 @@ ARSET key index value [value ...]
 
 **Available since:** 1.1.0 · **ACL categories:** `@array`, `@slow`, `@write`
 <!-- generated: end -->
-Sets values in the array at `key` from `index` on, one slot each. An array is sparse: slots are addressed by index, from 0, and only filled ones take memory. A missing key is created. Arrays are Redis 8.8's type; `TYPE` reports `array`.
+Sets values in the array at `key` from `index` on, one slot each. An array is sparse: slots are addressed by index, from 0, and only filled ones take memory. A nonexistent key is created. Arrays are Redis 8.8's type; `TYPE` reports `array`.
 
 ## Reply
 

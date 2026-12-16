@@ -25,7 +25,7 @@ EXEC
 <!-- generated: end -->
 Runs the commands queued since [`MULTI`](multi.md), as one step: no other client's command that could see their keys starts between two of them, reads included, so nobody sees the transaction half done.
 
-A command that fails while running does not stop the others: its error is its element of the reply. A command refused while queueing (an unknown command, a wrong number of arguments) makes `EXEC` run nothing.
+A command that fails while running does not stop the others: its error is its element of the reply. A command refused while queueing (an unknown command, an incorrect number of arguments) makes `EXEC` run nothing.
 
 If a key [`WATCH`](watch.md)ed before `MULTI` was changed by anyone since, `EXEC` runs nothing.
 

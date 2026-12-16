@@ -1,6 +1,6 @@
 ---
 title: "ARLEN"
-description: "Returns the highest filled index plus one; 0 for a missing key."
+description: "Returns the highest filled index plus one; 0 for a nonexistent key."
 version: "1.3"
 command: "ARLEN"
 syntax: "ARLEN key"
@@ -23,7 +23,7 @@ ARLEN key
 
 **Available since:** 1.1.0 · **ACL categories:** `@array`, `@read`, `@slow`
 <!-- generated: end -->
-Returns the highest filled index plus one; `0` for a missing key. A lone value at index 5 gives `ARLEN` 6 and [`ARCOUNT`](arcount.md) 1.
+Returns the highest filled index plus one; `0` for a nonexistent key. A lone value at index 5 gives `ARLEN` 6 and [`ARCOUNT`](arcount.md) 1.
 
 ## Examples
 

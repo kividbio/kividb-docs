@@ -25,7 +25,7 @@ HGET key field
 <!-- generated: end -->
 Returns the value of `field` in the hash at `key`. It is the usual way to read one attribute of an object stored as a hash, such as a user's name or a session's owner. To read several fields in one round trip, use [`HMGET`](hmget.md); to read all of them, [`HGETALL`](hgetall.md).
 
-A missing field and a missing key both give `nil`, so `nil` alone does not tell you whether the hash exists: [`EXISTS`](exists.md) does. A field whose [expiry](hexpire.md) has passed reads as missing. To read fields and change their expiry in one command, use [`HGETEX`](hgetex.md).
+A nonexistent field and a nonexistent key both give `nil`, so `nil` alone does not tell you whether the hash exists: [`EXISTS`](exists.md) does. A field whose [expiry](hexpire.md) has passed reads as absent. To read fields and change their expiry in one command, use [`HGETEX`](hgetex.md).
 
 ## Reply
 

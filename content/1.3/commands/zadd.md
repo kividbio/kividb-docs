@@ -23,7 +23,7 @@ ZADD key [NX|XX] [GT|LT] [CH] [INCR] score member [score member ...]
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@sortedset`, `@write`
 <!-- generated: end -->
-Adds members with scores to the sorted set at `key`, or updates the scores of members already in it. A missing key is created. Scores are double-precision floating-point numbers; `-inf` and `+inf` are allowed.
+Adds members with scores to the sorted set at `key`, or updates the scores of members already in it. A nonexistent key is created. Scores are double-precision floating-point numbers; `-inf` and `+inf` are allowed.
 
 ## Options
 

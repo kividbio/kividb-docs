@@ -23,7 +23,7 @@ SETBIT key offset value
 
 **Available since:** 1.1.0 · **ACL categories:** `@bitmap`, `@slow`, `@write`
 <!-- generated: end -->
-Sets or clears the bit at `offset` in the string at `key`. Offset `0` is the most significant bit of the first byte. The string grows, with zero bytes, if it is shorter; a missing key is created.
+Sets or clears the bit at `offset` in the string at `key`. Offset `0` is the most significant bit of the first byte. The string grows, with zero bytes, if it is shorter; a nonexistent key is created.
 
 ## Reply
 

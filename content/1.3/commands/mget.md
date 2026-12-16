@@ -29,7 +29,7 @@ Returns the values of several keys.
 
 An array with one element per key, in the order given:
 - the value, for a string;
-- `nil`, for a missing key or one that does not hold a string. `MGET` does not fail on another type.
+- `nil`, for a nonexistent key or one that does not hold a string. `MGET` does not fail on another type.
 
 ## Examples
 

@@ -5,7 +5,7 @@ version: "1.3"
 weight: 120
 ---
 
-A replica is a server that keeps a copy of another, its master: it copies the master's dataset, and then applies every write the master makes, as the master makes it. Replicas serve reads, take over when the master is lost, and keep the data on more than one machine.
+A replica is a server that keeps a copy of another, its master: it copies the master's dataset, and then applies every write the master makes, as the master makes it. Replicas serve reads, take over when the master fails, and keep the data on more than one machine.
 
 This page is about replication between standalone servers. In a [cluster](cluster.md), each master's replicas are set with [`CLUSTER REPLICATE`](../commands/cluster-replicate.md), and a replica takes over on its own when its master fails.
 
@@ -80,9 +80,9 @@ What waits for a replica is not counted against [`maxmemory`](../reference/confi
 
 `INFO replication` on the master shows for each replica `slave0:ip=...,port=...,state=online,offset=...,lag=...,queued=<bytes>`, and `INFO stats` has `total_net_repl_input_bytes` and `total_net_repl_output_bytes`, the bytes of replication traffic read and written.
 
-A replica that hears nothing from its master for [`repl-timeout`](../reference/configuration.md#repl-timeout) seconds (60) takes the link to be down and connects again; the master pings it every [`repl-ping-replica-period`](../reference/configuration.md#repl-ping-replica-period) seconds (10), so a quiet master is not mistaken for a lost one.
+A replica that hears nothing from its master for [`repl-timeout`](../reference/configuration.md#repl-timeout) seconds (60) takes the link to be down and connects again; the master pings it every [`repl-ping-replica-period`](../reference/configuration.md#repl-ping-replica-period) seconds (10), so a quiet master is not mistaken for a failed one.
 
-The other way round, a master disconnects a replica that is online and has sent no acknowledgement (`REPLCONF ACK`) for `repl-timeout` seconds, as Redis does, and logs `Replication: disconnecting timedout replica <ip>:<port>`. That is a replica whose machine went away without closing the connection: a terminated VM, a lost network path, a paused container. A replica still loading the dataset sends no acknowledgement, and is not timed out. Since 1.1.3: before it, such a replica stayed in `INFO replication` as `state=online`, its `lag` growing, and was counted in `connected_slaves` until the master restarted. [`min-replicas-to-write`](../reference/configuration.md#min-replicas-to-write) and [`WAIT`](../commands/wait.md) were not misled by it: they go by each replica's last acknowledgement.
+The other way round, a master disconnects a replica that is online and has sent no acknowledgement (`REPLCONF ACK`) for `repl-timeout` seconds, as Redis does, and logs `Replication: disconnecting timedout replica <ip>:<port>`. That is a replica whose machine went away without closing the connection: a terminated VM, a broken network path, a paused container. A replica still loading the dataset sends no acknowledgement, and is not timed out. Since 1.1.3: before it, such a replica stayed in `INFO replication` as `state=online`, its `lag` growing, and was counted in `connected_slaves` until the master restarted. [`min-replicas-to-write`](../reference/configuration.md#min-replicas-to-write) and [`WAIT`](../commands/wait.md) were not misled by it: they go by each replica's last acknowledgement.
 
 ## What a replica serves
 
@@ -125,10 +125,10 @@ Before 1.2, `EVAL`, `EVALSHA` and `FCALL` were refused on a replica before the s
 
 ## How safe a write is
 
-Replication is asynchronous: the master replies to a write before any replica has it. A write the master acknowledged and had not yet sent is lost if the master is lost and a replica takes its place.
+Replication is asynchronous: the master replies to a write before any replica has it. A write the master acknowledged and had not yet sent is gone if the master fails and a replica takes its place.
 
 - [`WAIT`](../commands/wait.md) `numreplicas timeout` waits until that many replicas have the client's writes. It makes the window small; it does not make a write safe from every failure. With fewer replicas than asked for, it waits out its timeout, as in Redis, also with none at all; before 1.2.1 it answered at once when no replica was connected. [A replica's own acknowledgement](#a-replicas-acknowledgement) decides what counts.
-- [`min-replicas-to-write`](../reference/configuration.md#min-replicas-to-write) makes a master refuse writes, with `NOREPLICAS`, while fewer replicas than that have acknowledged within [`min-replicas-max-lag`](../reference/configuration.md#min-replicas-max-lag) seconds. A master cut off from its replicas then stops taking writes that would be lost.
+- [`min-replicas-to-write`](../reference/configuration.md#min-replicas-to-write) makes a master refuse writes, with `NOREPLICAS`, while fewer replicas than that have acknowledged within [`min-replicas-max-lag`](../reference/configuration.md#min-replicas-max-lag) seconds. A master cut off from its replicas then stops taking writes that could be dropped.
 
 ```
 > SET order:1 paid

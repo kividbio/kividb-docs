@@ -27,7 +27,7 @@ Pops the last element of `source` and pushes it onto the front of `destination`,
 
 - `timeout`: seconds to wait, with decimals allowed. `0` waits for ever.
 
-If `source` is empty, the connection waits until another client pushes to it, or until the timeout passes. `destination` is created if missing. `source` and `destination` may be the same list, which moves its last element to the front. If `destination` holds another type, the command fails with `WRONGTYPE` and nothing moves. Inside a [`MULTI`](multi.md) transaction it does not wait. See [`BLMOVE`](blmove.md) for how to build a reliable queue with it.
+If `source` is empty, the connection waits until another client pushes to it, or until the timeout passes. `destination` is created if it does not exist. `source` and `destination` may be the same list, which moves its last element to the front. If `destination` holds another type, the command fails with `WRONGTYPE` and nothing moves. Inside a [`MULTI`](multi.md) transaction it does not wait. See [`BLMOVE`](blmove.md) for how to build a reliable queue with it.
 
 ## Reply
 

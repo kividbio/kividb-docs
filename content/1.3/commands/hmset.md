@@ -27,7 +27,7 @@ Sets fields of the hash at `key`, each to its value, as [`HSET`](hset.md) does, 
 
 The behaviour is otherwise that of `HSET`:
 
-- a missing key is created as a hash;
+- a nonexistent key is created as a hash;
 - existing fields are overwritten, and keep their place in the hash's field order;
 - setting a field that has an [expiry](hexpire.md) removes the expiry;
 - a field given twice takes the last value.

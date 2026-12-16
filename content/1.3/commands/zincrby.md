@@ -23,7 +23,7 @@ ZINCRBY key increment member
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@sortedset`, `@write`
 <!-- generated: end -->
-Adds `increment` to the score of `member` in the sorted set at `key`. A missing member is added with `increment` as its score.
+Adds `increment` to the score of `member` in the sorted set at `key`. A nonexistent member is added with `increment` as its score.
 
 ## Reply
 

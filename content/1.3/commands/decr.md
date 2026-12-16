@@ -23,7 +23,7 @@ DECR key
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@string`, `@write`
 <!-- generated: end -->
-Subtracts 1 from the integer stored at `key`. A missing key counts as `0`.
+Subtracts 1 from the integer stored at `key`. A nonexistent key counts as `0`.
 
 ## Reply
 

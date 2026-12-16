@@ -12,7 +12,7 @@ Every JSON command that takes a path reads it with the same engine. The kind of 
 | Kind | Looks like | Matches | Reply |
 |---|---|---|---|
 | JSONPath | starts with `$`: `$.books[*].title` | any number of values | one entry per match, in document order; `nil` where a match is not of the type the command works on. `JSON.GET` returns a JSON array of the matches, `[]` when there are none. |
-| Legacy | anything else: `.store.name`, `a[0]`, `["a"]` | the first match, for most commands (see below) | a plain value. A command that changes the value replies with an error when the match is of the wrong type (`ERR path is not an array`); one that only reads it, such as `JSON.ARRLEN` or `JSON.STRLEN`, replies `nil` |
+| Legacy | anything else: `.store.name`, `a[0]`, `["a"]` | the first match, for most commands (see below) | a plain value. A command that changes the value replies with an error when the match is of another type (`ERR path is not an array`); one that only reads it, such as `JSON.ARRLEN` or `JSON.STRLEN`, replies `nil` |
 
 A command given no path uses the legacy root, `.`.
 
@@ -112,7 +112,7 @@ A path that only selects, like `$.books[*].t`, names values in the document. Any
 
 ## When something does not fit
 
-Evaluating a path never fails. An operand that cannot be evaluated, such as a type that does not fit, a division by zero, an index out of range, or the wrong number of arguments to a function, gives *nothing*: a filter treats it as false, and a projection gives `[]`.
+Evaluating a path never fails. An operand that cannot be evaluated, such as a type that does not fit, a division by zero, an index out of range, or the incorrect number of arguments to a function, gives *nothing*: a filter treats it as false, and a projection gives `[]`.
 
 A path that cannot be parsed is an error:
 

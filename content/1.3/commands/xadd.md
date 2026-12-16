@@ -23,7 +23,7 @@ XADD key [NOMKSTREAM] [KEEPREF | DELREF | ACKED] [IDMPAUTO producer-id | IDMP pr
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@stream`, `@write`
 <!-- generated: end -->
-Appends an entry, a set of field-value pairs, to the stream at `key`. A missing key is created, unless `NOMKSTREAM` is given.
+Appends an entry, a set of field-value pairs, to the stream at `key`. A nonexistent key is created, unless `NOMKSTREAM` is given.
 
 Every entry has an ID, `milliseconds-sequence`, and IDs only go up. `*` lets the server pick the ID from its clock; `ms-*` picks the next sequence for that millisecond; an explicit ID must be greater than the stream's last.
 
