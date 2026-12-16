@@ -57,7 +57,7 @@ The TCP port clients connect to. KiviDB's default is 6380, not Redis's 6379, so 
 
 **Default:** `yes` · **Since:** 1.1.0 · **Command line:** `--protected-mode <PROTECTED_MODE>` · **Config file:** yes · **`CONFIG SET`:** yes
 
-While on, the default, a server with no [`requirepass`](#requirepass) and no ACL user with a password answers only connections from the machine itself, 127.0.0.0/8 and `::1`, and refuses the rest with `DENIED KiviDB is running in protected mode`. Since 1.3.0 this covers IPv6 as well as IPv4. Set a password, or `protected-mode no`, to accept clients from elsewhere.
+While on, the default, a server whose `default` user has no password (no [`requirepass`](#requirepass)) and that was given no [`bind`](#bind) answers only connections from the machine itself, 127.0.0.0/8 and `::1`, and refuses the rest with `DENIED KiviDB is running in protected mode`. Since 1.3.0 this covers IPv6 as well as IPv4. Set a password for the `default` user, set `bind`, or set `protected-mode no`, to accept clients from elsewhere.
 
 ### `tcp-backlog`
 
