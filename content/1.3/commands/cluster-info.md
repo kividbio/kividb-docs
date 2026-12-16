@@ -25,7 +25,7 @@ Returns the node's view of the cluster as `field:value` lines: whether the clust
 
 `cluster_state` is `fail` while a slot has no owner, or its owner has failed, unless `cluster-require-full-coverage` is `no`. On a master that came back without its data, it is `fail` until a replica has taken over: see [Cluster](../guides/cluster.md#a-master-back-without-its-data).
 
-`cluster_stats_bus_connects` counts the bus connections this node has opened to others. Each peer is pinged over a connection kept open between heartbeats, so it grows only when a connection breaks; before 1.2, every heartbeat opened a new one.
+`cluster_stats_bus_connects` counts the bus connections this node has opened to others. Each peer is pinged over a connection kept open between heartbeats, so it grows only when a connection breaks.
 
 ## Examples
 

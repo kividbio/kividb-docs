@@ -25,7 +25,7 @@ Gives up every slot this node owns: afterwards it owns none. The other masters' 
 
 As in Redis, the node must hold no keys: while it does, it is refused with `ERR DB must be empty to perform CLUSTER FLUSHSLOTS.`. Empty it first, with [`FLUSHALL`](flushall.md), or move its slots with their keys to another master.
 
-Both are since 1.2.1. In 1.2.0 it cleared every slot in this node's view, the other masters' too, so that the node went to `cluster_state:fail` until their heartbeats brought them back, and it kept the node's keys without serving them.
+It clears this node's slots only: the other masters' stay in its view, so `cluster_slots_assigned` falls by the slots it owned and `cluster_state` is `fail` until they are owned again.
 
 Only this node's view changes: the other nodes still send clients to it for its old slots, and it answers them with `CLUSTERDOWN Hash slot n is not served`. To move a master's slots to another master with their keys, reshard instead, as in [Adding a master and moving slots](../guides/cluster.md#adding-a-master-and-moving-slots).
 

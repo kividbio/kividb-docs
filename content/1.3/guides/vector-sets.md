@@ -24,7 +24,7 @@ A vector set needs no schema and no index to create: the first [`VADD`](../comma
 (integer) 0
 ```
 
-`VALUES n` gives the vector as `n` numbers; `FP32` as one binary value of little-endian 32-bit floats (`<3 floats>` above, 12 bytes), which is shorter to send and to parse. `VADD` replies 1 for a new element and 0 when it replaces an element's vector. Every vector of a set has the set's dimension, fixed by the first one; a component that is not a number, such as `nan`, is refused.
+`VALUES n` gives the vector as `n` numbers; `FP32` as one binary value of little-endian 32-bit floats (`<3 floats>` above, 12 bytes), which is shorter to send and to parse. `VADD` replies 1 for a new element and 0 when it replaces an element's vector. Every vector of a set has the set's dimension, fixed by the first one; a component that is not a number, such as `nan`, is refused. A set kept as 32-bit floats accepts `inf` (`VEMB` returns it), but while it holds such a vector `VSIM` on the set replies with an empty array, until `VREM` removes it; a `Q8` set refuses `inf`.
 
 ```
 > VCARD words

@@ -23,7 +23,7 @@ BACKUP CLEANUP
 <!-- generated: end -->
 Removes the files of a sealed or failed backup.
 
-A backup in the directory when the server starts is found again: a sealed one stays sealed, and one the restart cut short is failed; this command deletes either. Before 1.2, after a restart it replied `ERR there is no backup to clean up`, and the files had to be deleted by hand.
+A backup in the directory when the server starts is found again: a sealed one stays sealed, and one the restart cut short is failed; this command deletes either.
 
 ## Reply
 

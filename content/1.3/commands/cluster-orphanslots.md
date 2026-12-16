@@ -27,7 +27,7 @@ A master can hold keys of slots that have moved away for good: a replica promote
 
 ## Reply
 
-An array with one entry for each run of consecutive slots that have the same owner: `[start-slot, end-slot, key-count, owner-id]`. The owner is the one this node's slot table names, and `nil` for a slot nobody owns. The reply is empty when there are none, and on a replica. Slots whose keys are already being deleted, a slot that left this node and an atomic migration's hand-over, are not listed.
+An array with one entry for each run of consecutive slots that have the same owner: `[start-slot, end-slot, key-count, owner-id]`. The owner is the one this node's slot table names, and `nil` for a slot nobody owns. The reply is empty when there are none, and on a replica. On a server that is not a cluster node it is `ERR This instance has cluster support disabled`. Slots whose keys are already being deleted, a slot that left this node and an atomic migration's hand-over, are not listed.
 
 ## Examples
 

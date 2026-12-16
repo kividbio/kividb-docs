@@ -27,7 +27,7 @@ Returns the replicas of the master `master-id`, each as a [`CLUSTER NODES`](clus
 
 ## Reply
 
-An array, one string a replica; an empty array for a master without replicas. Before 1.2, the reply was one string, the lines joined by newlines.
+An array, one string a replica; an empty array for a master without replicas.
 
 ## Errors
 

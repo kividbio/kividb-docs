@@ -23,7 +23,7 @@ MODULE UNLOAD
 <!-- generated: end -->
 Refused, as [`MODULE LOAD`](module-load.md) is: KiviDB does not load modules, so there is none to unload. In Redis, `MODULE UNLOAD name` removes a module loaded earlier.
 
-The names [`MODULE LIST`](module-list.md) gives, `search`, `ReJSON`, `timeseries` and `vectorset`, are families built into the server, not modules: they cannot be unloaded, and `MODULE UNLOAD` refuses them as it refuses any other name. Their commands stay available; to keep a user from running them, use [`ACL SETUSER`](acl-setuser.md) instead.
+The names [`MODULE LIST`](module-list.md) gives, `search`, `ReJSON`, `timeseries`, `vectorset` and `bf`, are families built into the server, not modules: they cannot be unloaded, and `MODULE UNLOAD` refuses them as it refuses any other name. Their commands stay available; to keep a user from running them, use [`ACL SETUSER`](acl-setuser.md) instead.
 
 ## Reply
 

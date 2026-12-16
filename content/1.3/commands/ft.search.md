@@ -35,7 +35,7 @@ Searches an index and returns the matching documents. See [Search queries](../re
 | `SORTBY field [ASC \| DESC]` | Sort by a `SORTABLE` field, or a KNN distance. Not a `GEO` field. |
 | `PARAMS n name value ...` | Values for `$name` in the query, such as a KNN vector or a shape. |
 | `WITHSCORES` | Give each result's score. |
-| `SCORER name` | How text is scored: `BM25STD` (the default), `BM25STD.TANH`, `BM25`, `TFIDF`, `TFIDF.DOCNORM`, `DISMAX`, `DOCSCORE` or `HAMMING`. |
+| `SCORER name` | How text is scored: `BM25STD` (the default), `BM25STD.TANH`, `BM25`, `TFIDF`, `TFIDF.DOCNORM`, `DISMAX`, `DOCSCORE` or `HAMMING`. The name is taken in any case here (`tfidf` works); [`FT.HYBRID`](ft.hybrid.md) takes capitals only. |
 | `VERBATIM` | Look for the query's words as written, not their other forms. |
 | `LANGUAGE lang` | Stem the query's words in this language, not the index's. |
 | `INFIELDS n field ...` | Look for the query's words in these TEXT fields only. A name the index does not have matches nothing; `INFIELDS 0` is every field; given twice, the last counts. Tag, numeric, geo and vector clauses are not narrowed. |

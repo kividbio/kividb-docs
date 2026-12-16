@@ -23,9 +23,9 @@ INCRBYFLOAT key increment
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@string`, `@write`
 <!-- generated: end -->
-Adds `increment`, a floating-point number, to the number stored at `key`. A missing key counts as `0`. Exponents are accepted (`5.0e3`). The result is stored as a string, without trailing zeros.
+Adds `increment`, a floating-point number, to the number stored at `key`. A key that does not exist counts as `0`. Exponents are accepted (`5.0e3`). The result is stored as a string, without trailing zeros.
 
-The sum is worked out as Redis works it out on x86-64: both numbers are read as 80-bit `long double`, added in that format, and the sum is written with 17 places, the zeros at the end left out. So `0.1` plus `0.2` is `0.3`, not `0.30000000000000004`, and the stored value, and what replicas and the append-only file get, are Redis 8.10's digit for digit. Numbers that only a `long double` holds (`1e400`) and hexadecimal ones (`0x10`) are read as Redis reads them. Before 1.3 the addition was done in a `double`.
+The sum is worked out as Redis works it out on x86-64: both numbers are read as 80-bit `long double`, added in that format, and the sum is written with 17 places, the zeros at the end left out. So `0.1` plus `0.2` is `0.3`, not `0.30000000000000004`, and the stored value, and what replicas and the append-only file get, are Redis 8.10's digit for digit. Numbers that only a `long double` holds (`1e400`) and hexadecimal ones (`0x10`) are read as Redis reads them: `INCRBYFLOAT k 1e400` is not an error, it replies with the number written out in full, over 400 digits long, and a key that holds it can be added to again. An increment beyond what a `long double` holds (`1e5000`) is `ERR value is not a valid float`, and a sum past its range `ERR increment would produce NaN or Infinity`. Before 1.3 the addition was done in a `double`.
 
 ## Reply
 

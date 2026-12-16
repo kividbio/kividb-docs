@@ -49,7 +49,7 @@ Until 1.2.2, `NOQUANT`, `Q8` and `BIN` were accepted and every vector was kept a
 ## Errors
 
 - `ERR Vector dimension mismatch - got 2 but set has 3`: a vector of another size than the set's.
-- `ERR invalid vector specification`: a vector it cannot read: a count that does not match the numbers, a number that is not one, `NaN`, `VALUES 0`, or a quantization option written before the vector.
+- `ERR invalid vector specification`: a vector it cannot read: a count that does not match the numbers, a number that is not one, `NaN`, `VALUES 0`, a quantization option written before the vector, or, in a set made with `Q8`, an infinite component.
 - `ERR invalid option after element`: an option it does not know, or one without its value.
 - `ERR invalid M`, `ERR invalid EF`: a value out of range.
 - `ERR asked quantization mismatch with existing vector set`, `ERR asked M value mismatch with existing vector set`: another quantization or `M` than the set's.
@@ -57,6 +57,8 @@ Until 1.2.2, `NOQUANT`, `Q8` and `BIN` were accepted and every vector was kept a
 - `ERR REDUCE is not supported by KiviDB: vectors are kept at the dimension they are given`.
 
 The errors are Redis 8.10's, except those for `DISTANCE` and `REDUCE`.
+
+A set kept as 32-bit floats (the default and `NOQUANT`) accepts a component of `inf`: `VADD` replies `1` and `VEMB` returns it. While the set holds such a vector, [`VSIM`](vsim.md) on it replies with an empty array; [`VREM`](vrem.md) of that element brings the replies back. A `Q8` set refuses an infinite component, as every set refuses `nan`.
 
 ## Examples
 

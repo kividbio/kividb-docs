@@ -23,7 +23,7 @@ CLUSTER HELP
 <!-- generated: end -->
 Lists the `CLUSTER` subcommands, with a line or two on what each does, as Redis does. An unknown subcommand gets `ERR unknown subcommand '<name>'. Try CLUSTER HELP.`.
 
-It is since 1.2.1. In 1.2.0 a cluster node answered it with `ERR Unknown CLUSTER subcommand 'HELP'`. As every cluster-only subcommand, it is refused on a server that is not a cluster node.
+As every cluster-only subcommand, it is refused on a server that is not a cluster node.
 
 The subcommands are also listed, each with a link to its page, under [`CLUSTER`](cluster.md). For running a cluster, from creating one to failover, see the [Cluster guide](../guides/cluster.md).
 

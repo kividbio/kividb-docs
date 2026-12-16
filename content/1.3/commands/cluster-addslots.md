@@ -23,13 +23,14 @@ CLUSTER ADDSLOTS slot [slot ...]
 <!-- generated: end -->
 Makes this node the owner of each `slot`. Either every slot is assigned or, if one is already owned by any node, or given twice, none is.
 
-A slot it claims is no longer `IMPORTING`, as in Redis. In 1.2.0, the slots before a busy one stayed claimed, without being saved to `nodes.conf` or counted in `CLUSTER INFO`.
+A slot it claims leaves the `IMPORTING` state, as in Redis. The slots are checked before any is claimed, so a refused call changes nothing.
 
 ## Reply
 
 - `OK`.
 - `ERR Slot slot is already busy`.
 - `ERR Slot slot specified multiple times`.
+- `ERR Invalid or out of range slot`: a slot below `0` or above `16383`, or not a number.
 
 ## Examples
 

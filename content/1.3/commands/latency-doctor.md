@@ -29,3 +29,14 @@ Reports, in words, the events whose latest samples were slow: as warnings from 1
 > LATENCY DOCTOR
 Dave, I have observed the system for some time and I have no problem to report.
 ```
+
+After a command took 150 ms with `latency-monitor-threshold` at `100`:
+
+```
+> LATENCY DOCTOR
+I detected the following latency issues:
+
+- Event 'command': latency is 150ms - WARNING. This may indicate slow commands, memory pressure, or OS scheduling delays.
+
+Refer to https://redis.io/topics/latency for more information.
+```

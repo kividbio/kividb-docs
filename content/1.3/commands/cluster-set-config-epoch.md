@@ -27,8 +27,6 @@ Sets this node's config epoch: the number its claims to slots carry, so that whe
 
 It is accepted only on a fresh node, as in Redis: while it knows no other node and its config epoch is `0`; afterwards it is refused. If `epoch` is above the node's current epoch, the current epoch is raised to it too. [`CLUSTER INFO`](cluster-info.md) shows both, as `cluster_my_epoch` and `cluster_current_epoch`.
 
-Before 1.2.1, it was accepted on a node that had already joined a cluster, as long as its config epoch was still `0`, and a negative epoch was `ERR value is not an integer or out of range`.
-
 ## Reply
 
 `OK`.

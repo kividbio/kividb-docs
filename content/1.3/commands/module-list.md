@@ -21,7 +21,7 @@ MODULE LIST
 
 **Available since:** 1.1.0
 <!-- generated: end -->
-Names the built-in families clients look for, with the versions of Redis 8.10's, and an empty path, as Redis lists its built-in `vectorset`: `search`, `ReJSON`, `timeseries` and `vectorset`.
+Names the built-in families clients look for, with the versions of Redis 8.10's, and an empty path, as Redis lists its built-in `vectorset`: `search`, `ReJSON`, `timeseries`, `vectorset` and `bf`, in that order. [`HELLO`](hello.md) lists the same five.
 
 ## Examples
 

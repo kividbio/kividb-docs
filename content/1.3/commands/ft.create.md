@@ -23,7 +23,7 @@ FT.CREATE index ON HASH|JSON PREFIX n prefix [...] [LANGUAGE lang] [LANGUAGE_FIE
 
 **Available since:** 1.1.0 · **ACL categories:** `@search`, `@slow`, `@write`
 <!-- generated: end -->
-Creates a search index over the hashes, or JSON documents, whose keys start with the given prefixes. Existing keys are indexed before the command replies, and keys written later as they are written. The index is of the database it is created in.
+Creates a search index over the hashes, or JSON documents, whose keys start with the given prefixes. Existing keys are indexed before the command replies, and keys written later as they are written. With `SKIPINITIALSCAN` the existing keys are not indexed: `FT.INFO` counts only the documents written since (`num_docs` is `0` at first) and a word query finds only those, but `FT.SEARCH index *` still lists every key under the prefixes, those that were there before the index too. The index is of the database it is created in.
 
 ## Options
 
@@ -35,6 +35,7 @@ Creates a search index over the hashes, or JSON documents, whose keys start with
 | `LANGUAGE lang` | The language TEXT fields are stemmed in: English by default. See [How words match](../guides/search.md#how-words-match). |
 | `LANGUAGE_FIELD field` | A document field that names the document's own language. |
 | `NOFREQS` | Keep no word counts: every word scores as if it were in its document once. Saves memory where counts do not matter. |
+| `SKIPINITIALSCAN` | Do not index the keys that are already there; see above. |
 | `STOPWORDS n word ...` | Words left out of TEXT fields. |
 | `SCHEMA field [AS name] type [options] ...` | The fields. `AS` gives a JSONPath, or a hash field, the name queries use. `SORTABLE` lets `SORTBY` use a field. |
 
@@ -42,7 +43,7 @@ The field types:
 
 | Type | Holds | Options |
 |---|---|---|
-| `TEXT` | Words. | `WEIGHT n`; `NOSTEM`, which indexes its words as written; `PHONETIC dm:en` (or `dm:fr`, `dm:pt`, `dm:es`), which also indexes each word's Double Metaphone code, so that a query word finds words that sound like it. |
+| `TEXT` | Words. | `WEIGHT n`; `NOSTEM`, which indexes its words as written; `PHONETIC dm:en` (or `dm:fr`, `dm:pt`, `dm:es`), which also indexes each word's Double Metaphone code, so that a query word finds words that sound like it. Another `dm:` code, such as `dm:de`, is accepted and works as `dm:en`. |
 | `TAG` | Exact values, such as categories. | `SEPARATOR c` (`,` by default), `CASESENSITIVE`. |
 | `NUMERIC` | Numbers. | |
 | `GEO` | A point, `"lon,lat"`; on JSON, also an array of them. | |

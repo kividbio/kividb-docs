@@ -43,11 +43,11 @@ OK
    7) (integer) 2
 ```
 
-Secrets are not recorded: the passwords given to `ACL SETUSER` and to `MIGRATE ... AUTH` or `AUTH2`, and the values of `requirepass`, `masterauth`, `primaryauth`, `cluster-bus-secret` and the TLS key passphrases given to `CONFIG SET`, are shown as `(redacted)`. `AUTH` and `HELLO ... AUTH` are never recorded. Before 1.2 those values were shown.
+Secrets are not recorded: the passwords given to `ACL SETUSER` and to `MIGRATE ... AUTH` or `AUTH2`, and the values of `requirepass`, `masterauth`, `primaryauth`, `cluster-bus-secret` and the TLS key passphrases given to `CONFIG SET`, are shown as `(redacted)`. `AUTH` and `HELLO ... AUTH` are never recorded.
 
 ## Number arguments
 
-`count` is read as Redis reads an integer, since 1.3: `+5`, `007`, `-0`, a number with a space around it and `1.0` are refused with `ERR count should be greater than or equal to -1`, and the command does nothing. Before 1.3, some of these were taken as numbers.
+`count` is read as Redis reads an integer: `+5`, `007`, `-0`, a number with a space around it, `1.0`, `-2` and text are refused with `ERR count should be greater than or equal to -1`, and the command does nothing.
 
 ```
 > SLOWLOG GET +1

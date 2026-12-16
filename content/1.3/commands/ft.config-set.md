@@ -21,7 +21,7 @@ FT.CONFIG SET option value
 
 **Available since:** 1.1.0
 <!-- generated: end -->
-Sets a setting. An unknown name, or a value of the wrong kind, is an error.
+Sets a setting. An unknown name, or a value of another kind than the setting takes, is an error.
 
 These are acted on; the others are kept and reported:
 
@@ -30,7 +30,7 @@ These are acted on; the others are kept and reported:
 | `CURSOR_MAX_IDLE` | The longest a cursor may sit unread, in milliseconds. |
 | `MAXSEARCHRESULTS` | The largest `LIMIT` an `FT.SEARCH` may ask for. |
 | `TIMEOUT` | The time limit of a query that names none, in milliseconds; `0`, the default, is none. One value with [`search-timeout`](../reference/configuration.md#search-timeout). |
-| `ON_TIMEOUT` | What a query that runs out of time replies: `return` (the default) what it found, with a warning, or `fail` an error. `return-strict` and `return_strict` are taken and act as `return`. One value with [`search-on-timeout`](../reference/configuration.md#search-on-timeout). |
+| `ON_TIMEOUT` | What a query that runs out of time replies: `return` (the default) what it found, with a warning, or `fail` an error. `return-strict` and `return_strict` are taken, kept and reported as they were written (`FT.CONFIG GET` shows `return-strict`), and act as `return`. One value with [`search-on-timeout`](../reference/configuration.md#search-on-timeout). |
 | `DEFAULT_DIALECT` | The dialect of a query that names none, 1 to 4: 1 by default. One value with [`search-default-dialect`](../reference/configuration.md#search-default-dialect). |
 | `DEFAULT_SCORER` | The scorer of a query that names none: `BM25STD` by default. |
 | `MINSTEMLEN` | The shortest word that is stemmed, in bytes: 4 by default, at least 2. One value with [`search-min-stem-len`](../reference/configuration.md#search-min-stem-len). |
@@ -41,7 +41,7 @@ Settings changed here are not kept across a restart; those that are also server 
 ## Errors
 
 - `Invalid option`: no setting of that name.
-- `Bad arguments for <name>: Could not convert argument to expected type`: a value of the wrong kind or out of range.
+- `Bad arguments for <name>: Could not convert argument to expected type`: a value of another kind than the setting takes, or out of range.
 - `Minimum stem length cannot be lower than 2`: `MINSTEMLEN` below 2.
 
 ## Examples
