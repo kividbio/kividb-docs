@@ -32,7 +32,7 @@ Under RESP2 a value is written as RedisTimeSeries writes it: a value below 1, a 
 ## Reply
 
 - An array of `[timestamp, value]` samples, or with `AGGREGATION`, `[bucket, value, ...]` rows, newest first.
-- `TSDB: the key does not exist` for a missing key.
+- `TSDB: the key does not exist` for a nonexistent key.
 
 ## Examples
 

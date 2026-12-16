@@ -23,7 +23,7 @@ LPUSH key value [value ...]
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@list`, `@write`
 <!-- generated: end -->
-Adds values to the head (left) of the list at `key`, one after another, so the last value given ends up first. A missing key is created.
+Adds values to the head (left) of the list at `key`, one after another, so the last value given ends up first. A nonexistent key is created.
 
 ## Reply
 

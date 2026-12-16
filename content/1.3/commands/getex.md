@@ -37,7 +37,7 @@ Without an option, `GETEX` is `GET`. Only one option can be given: two are `ERR 
 
 ## Reply
 
-- The value, or `nil` if the key does not exist; a missing key is not created.
+- The value, or `nil` if the key does not exist; a nonexistent key is not created.
 
 ## Examples
 

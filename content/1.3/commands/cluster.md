@@ -30,6 +30,6 @@ Subcommands: [CLUSTER ADDSLOTS](cluster-addslots.md), [CLUSTER ADDSLOTSRANGE](cl
 
 - 1.2.1: acl categories: removed cluster
 <!-- generated: end -->
-Manages a cluster node: which slots it owns, which nodes it knows, its replicas, and the moving of slots between masters. A cluster node is started with `cluster-enabled yes`. On a standalone server the subcommands answer as for a node with no cluster: `CLUSTER INFO` gives `cluster_enabled:0`, and `CLUSTER SLOTS` an empty array.
+Manages a cluster node: which slots it owns, which nodes it knows, its replicas, and the moving of slots between masters. A cluster node is started with `cluster-enabled yes`. On a standalone server `CLUSTER INFO` gives `cluster_enabled:0` and `CLUSTER KEYSLOT` works; every other subcommand is refused with `ERR This instance has cluster support disabled`, except `CLUSTER SLOT-STATS`, which is not a subcommand there (`ERR unknown subcommand 'SLOT-STATS'. Try CLUSTER HELP.`). `READONLY`, `READWRITE` and `ASKING` are refused the same way.
 
 The keyspace is split into 16384 slots; [`CLUSTER KEYSLOT`](cluster-keyslot.md) gives a key's. A command for a slot this node does not own is answered with `MOVED slot host:port`, the node that owns it, and a cluster client follows that. A cluster node has one database: [`SELECT`](select.md) of any but `0` is refused.

@@ -40,7 +40,7 @@ Subcommands: [OBJECT ENCODING](object-encoding.md), [OBJECT FREQ](object-freq.md
 | [`OBJECT REFCOUNT`](object-refcount.md) | always `1`: values are not shared between keys |
 | [`OBJECT HELP`](object-help.md) | the list, from the server |
 
-[Memory](../guides/memory.md) explains how use is counted for eviction, and why encodings are only names in KiviDB. `OBJECT` does not count as a use of the key. For a missing key, each subcommand returns `nil`.
+[Memory](../guides/memory.md) explains how use is counted for eviction, and why encodings are only names in KiviDB. `OBJECT` does not count as a use of the key. For a nonexistent key, each subcommand returns `nil`.
 
 `OBJECT` alone, or with a name that is not one of these, is an error.
 

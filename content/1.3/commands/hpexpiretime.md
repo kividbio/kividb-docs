@@ -25,7 +25,7 @@ HPEXPIRETIME key FIELDS numfields field [field ...]
 <!-- generated: end -->
 Returns the Unix time, in milliseconds, at which fields of the hash at `key` expire. It is [`HEXPIRETIME`](hexpiretime.md) in milliseconds. Use it to read back an absolute expiry set with [`HPEXPIREAT`](hpexpireat.md) or [`HEXPIREAT`](hexpireat.md); [`HPTTL`](hpttl.md) gives the time left instead.
 
-`FIELDS numfields field ...` names the fields, preceded by how many there are. A field whose expiry has passed is gone, and reads as missing. See [Keys and expiry](../guides/expiration.md#hash-fields).
+`FIELDS numfields field ...` names the fields, preceded by how many there are. A field whose expiry has passed is gone, and reads as absent. See [Keys and expiry](../guides/expiration.md#hash-fields).
 
 ## Reply
 

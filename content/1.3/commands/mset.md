@@ -28,7 +28,7 @@ Sets several keys to string values in one step. Existing values are replaced, an
 ## Reply
 
 - `OK`; `MSET` does not fail for a key's existing value or type.
-- A wrong-number-of-arguments error if the keys and values do not pair up.
+- An argument-count error if the keys and values do not pair up.
 
 ## Examples
 
@@ -40,4 +40,4 @@ OK
 2) "2"
 ```
 
-Keys in different shards of the store no longer queue behind each other: since 1.2, `MSET` and `MSETNX` of 10 keys do more than three times as many commands a second as in 1.1.3 with 1,200 clients, with a lower tail latency.
+Keys in different shards of the store do not queue behind each other: since 1.2, `MSET` and `MSETNX` of 10 keys do more than three times as many commands a second as in 1.1.3 with 1,200 clients, with a lower tail latency.

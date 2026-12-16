@@ -168,7 +168,7 @@ Results are ranked by score, highest first, or sorted with `SORTBY`. The scores 
 | `DISMAX`, `DOCSCORE` | As in Redis. A document's own score is always 1. |
 | `HAMMING` | 0: there are no payloads. |
 
-An unknown name is the error `No such scorer <name>`.
+An unknown name is the error `No such scorer <name>`. `FT.SEARCH` takes the name in any case; `FT.HYBRID` only in capitals.
 
 ```
 > FT.SEARCH products wireless WITHSCORES NOCONTENT
@@ -226,7 +226,7 @@ OK
 
 #### Words that sound alike
 
-A TEXT field made with `PHONETIC dm:en` (or `dm:fr`, `dm:pt`, `dm:es`) also indexes each word of 3 bytes or more (`FT.CONFIG` `MIN_PHONETIC_TERM_LEN`) under its Double Metaphone code, the codes Redis gives. A query word on such a field is looked for as the word, as its code and as its stem, so `jon` finds `John` and `Jane`, which sound alike to Double Metaphone. A code is no word of the document: it is not in the document's length, and it scores as Redis scores it.
+A TEXT field made with `PHONETIC dm:en` (or `dm:fr`, `dm:pt`, `dm:es`) also indexes each word of 3 bytes or more (`FT.CONFIG` `MIN_PHONETIC_TERM_LEN`) under its Double Metaphone code, the codes Redis gives. A query word on such a field is looked for as the word, as its code and as its stem, so `jon` finds `John` and `Jane`, which sound alike to Double Metaphone. Any other `dm:` language code, such as `dm:de`, is accepted too and gives the same codes as `dm:en`: the one Double Metaphone is used whatever the code says. A code is no word of the document: it is not in the document's length, and it scores as Redis scores it.
 
 ```
 > HSET person:1 name "John Smith"

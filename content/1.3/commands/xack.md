@@ -1,6 +1,6 @@
 ---
 title: "XACK"
-description: "Acknowledges entries that the consumer group group delivered: they leave the group's pending entries list, and XPENDING no longer shows them."
+description: "Acknowledges entries that the consumer group group delivered: they leave the group's pending entries list, and XPENDING does not show them any more."
 version: "1.3"
 command: "XACK"
 syntax: "XACK key group id [id ...]"
@@ -23,7 +23,7 @@ XACK key group id [id ...]
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@stream`, `@write`
 <!-- generated: end -->
-Acknowledges entries that the consumer group `group` delivered: they leave the group's pending entries list, and [`XPENDING`](xpending.md) no longer shows them. A consumer calls it once it has finished with the entries [`XREADGROUP`](xreadgroup.md) gave it. Until then they stay pending, and another consumer can take them over with [`XCLAIM`](xclaim.md) or [`XAUTOCLAIM`](xautoclaim.md).
+Acknowledges entries that the consumer group `group` delivered: they leave the group's pending entries list, and [`XPENDING`](xpending.md) does not show them any more. A consumer calls it once it has finished with the entries [`XREADGROUP`](xreadgroup.md) gave it. Until then they stay pending, and another consumer can take them over with [`XCLAIM`](xclaim.md) or [`XAUTOCLAIM`](xautoclaim.md).
 
 Any consumer of the group may acknowledge any of its pending entries, not only its own. IDs that are not pending, because they were acknowledged already or never delivered, are skipped. A key or group that does not exist is not an error: nothing is pending there, and the reply is `0`. The entries themselves stay in the stream; [`XACKDEL`](xackdel.md) acknowledges and deletes in one command.
 

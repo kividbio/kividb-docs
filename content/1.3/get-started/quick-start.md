@@ -13,7 +13,7 @@ With Docker:
 docker run -d --name kividb -p 6380:6380 -v kividb-data:/home/kividb ghcr.io/kividbio/kividb:v1.3.0
 ```
 
-The image keeps its data in `/home/kividb`, its working directory: without a volume there, the data is lost when the container is removed or recreated.
+The image keeps its data in `/home/kividb`, its working directory: without a volume there, the data is gone when the container is removed or recreated.
 
 Or with a [Linux binary](install.md#release-binaries):
 

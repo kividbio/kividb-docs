@@ -23,7 +23,7 @@ HSET key field value [field value ...]
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@hash`, `@write`
 <!-- generated: end -->
-Sets fields of the hash at `key`, each to its value. A missing key is created. Setting a field that has an [expiry](hexpire.md) removes the expiry.
+Sets fields of the hash at `key`, each to its value. A nonexistent key is created. Setting a field that has an [expiry](hexpire.md) removes the expiry.
 
 ## Reply
 

@@ -27,7 +27,7 @@ Every command KiviDB 1.3 has, by group. A command's page gives its syntax, what 
 | [`ARINFO`](arinfo.md) | Returns the array's filled slots (count), its len, the insert cursor (next-insert-index), and how it is laid out in memory: its slices of slice-size slots, and the directories that find them. | 1.1.0 |
 | [`ARINSERT`](arinsert.md) | Writes values at the array's insert cursor, moving the cursor on one slot per value. | 1.1.0 |
 | [`ARLASTITEMS`](arlastitems.md) | Returns the count slots before the insert cursor, oldest first, or newest first with REV, nil for empty ones. | 1.1.0 |
-| [`ARLEN`](arlen.md) | Returns the highest filled index plus one; 0 for a missing key. | 1.1.0 |
+| [`ARLEN`](arlen.md) | Returns the highest filled index plus one; 0 for a nonexistent key. | 1.1.0 |
 | [`ARMGET`](armget.md) | Returns the values at several indexes in the array at key, in one call. | 1.1.0 |
 | [`ARMSET`](armset.md) | Sets values at several indexes in the array at key, in one call. | 1.1.0 |
 | [`ARNEXT`](arnext.md) | Returns the index the next ARINSERT on the array at key will write to. | 1.1.0 |
@@ -435,7 +435,7 @@ Every command KiviDB 1.3 has, by group. A command's page gives its syntax, what 
 
 | Command | Summary | Since |
 |---|---|---|
-| [`XACK`](xack.md) | Acknowledges entries that the consumer group group delivered: they leave the group's pending entries list, and XPENDING no longer shows them. | 1.1.0 |
+| [`XACK`](xack.md) | Acknowledges entries that the consumer group group delivered: they leave the group's pending entries list, and XPENDING does not show them any more. | 1.1.0 |
 | [`XACKDEL`](xackdel.md) | Acknowledges entries for the group and deletes them from the stream, in one step (Redis 8.2). | 1.1.0 |
 | [`XADD`](xadd.md) | Appends an entry, a set of field-value pairs, to the stream at key. | 1.1.0 |
 | [`XAUTOCLAIM`](xautoclaim.md) | Goes through the group's pending entries from start and gives consumer those idle at least min-idle-time milliseconds, COUNT count at a time (100 by default). | 1.1.0 |
@@ -517,7 +517,7 @@ Every command KiviDB 1.3 has, by group. A command's page gives its syntax, what 
 | [`TS.DEL`](ts.del.md) | Deletes the samples of the time series at key from fromTimestamp to toTimestamp, both included, and returns how many there were. | 1.1.0 |
 | [`TS.DELETERULE`](ts.deleterule.md) | Deletes the compaction rule from sourceKey to destKey that TS.CREATERULE made. | 1.1.0 |
 | [`TS.GET`](ts.get.md) | Returns the newest sample of the time series at key. | 1.1.0 |
-| [`TS.INCRBY`](ts.incrby.md) | Adds a sample whose value is the series' last value plus value; a missing series starts at 0. | 1.1.0 |
+| [`TS.INCRBY`](ts.incrby.md) | Adds a sample whose value is the series' last value plus value; a nonexistent series starts at 0. | 1.1.0 |
 | [`TS.INFO`](ts.info.md) | Returns a time series' metadata: its number of samples, memory use, first and last timestamps, retention, chunk size, duplicate policy, labels, the series it is compacted from (sourceKey, nil if none… | 1.1.0 |
 | [`TS.MADD`](ts.madd.md) | Adds samples to one or more time series in one call, creating series that do not exist. | 1.1.0 |
 | [`TS.MGET`](ts.mget.md) | Returns the newest sample of every time series whose labels match the FILTER (see TS.MRANGE for conditions). | 1.1.0 |
@@ -550,7 +550,7 @@ Every command KiviDB 1.3 has, by group. A command's page gives its syntax, what 
 | [`DISCARD`](discard.md) | Ends a transaction without running it: the commands queued since MULTI are dropped, none of them runs, and the connection is back to running each command as it is sent. | 1.1.0 |
 | [`EXEC`](exec.md) | Runs the commands queued since MULTI, as one step: no other client's command that could see their keys starts between two of them, reads included, so nobody sees the transaction half done. | 1.1.0 |
 | [`MULTI`](multi.md) | Starts a transaction on this connection. | 1.1.0 |
-| [`UNWATCH`](unwatch.md) | Stops watching every key the connection watches with WATCH, so that the next EXEC no longer depends on them. | 1.1.0 |
+| [`UNWATCH`](unwatch.md) | Stops watching every key the connection watches with WATCH, so that the next EXEC does not depend on them any more. | 1.1.0 |
 | [`WATCH`](watch.md) | Watches keys for the next transaction on this connection: if any of them is changed, by any client, before EXEC, the transaction runs nothing and EXEC replies nil. | 1.1.0 |
 
 ## Vector sets

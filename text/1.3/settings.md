@@ -352,7 +352,7 @@ How many IDs are remembered for each producer, for streams that do not set their
 @group Data types
 The hash space new [HyperLogLog](../commands/pfadd.md) values are written in: `legacy`, the default, KiviDB's own, as in 1.1; or `redis`, Redis's (MurmurHash64A), whose values a Redis server reads and counts the same. Values are always written dense. It is set in the configuration file, on the command line or with `CONFIG SET`, and kept by `CONFIG REWRITE`; it is in place before the append-only file is replayed.
 
-It applies only to values made from then on. A value keeps the hash space it was written in: `PFADD` adds to it in that space, and `PFMERGE` gives a new destination the space of its sources (or this setting's, when it has none). Values of both kinds are read, and Redis's dense and sparse values too; but they cannot be mixed, so `PFMERGE` and a `PFCOUNT` of several keys refuse a mixture (`ERR Cannot merge HyperLogLogs with different hash formats.`, `ERR Cannot PFCOUNT HyperLogLogs with different hash formats.`) rather than give a wrong count.
+It applies only to values made from then on. A value keeps the hash space it was written in: `PFADD` adds to it in that space, and `PFMERGE` gives a new destination the space of its sources (or this setting's, when it has none). Values of both kinds are read, and Redis's dense and sparse values too; but they cannot be mixed, so `PFMERGE` and a `PFCOUNT` of several keys refuse a mixture (`ERR Cannot merge HyperLogLogs with different hash formats.`, `ERR Cannot PFCOUNT HyperLogLogs with different hash formats.`) rather than give an incorrect count.
 
 In a rolling upgrade, keep it at `legacy` until every node runs 1.2, then set it to `redis` on the master and every replica: `PFADD` and `PFMERGE` reach replicas as commands, and each node writes new values in its own setting, so a master and its replicas must agree. New in 1.2.
 === search-timeout
@@ -407,7 +407,9 @@ With it off, no `appendonly.aof` is made or opened. `CONFIG SET appendonly yes` 
 The command-line switch for [`appendonly`](#appendonly): `--aof`, with no value. In the configuration file, `aof yes` and `appendonly yes` are the same.
 === aof-preamble
 @group Persistence
-Whether a rewritten append-only file starts with a snapshot of the dataset. It has no effect; files that start with one are still read.
+Whether a rewrite of the append-only file starts the dataset from a snapshot image. Given at startup only: it is not a `CONFIG` parameter (`CONFIG GET aof-preamble` answers nothing and `CONFIG SET` refuses it as immutable). `aof-use-rdb-preamble` is the same setting. On the command line `--aof-preamble` takes `true` or `false`; in the configuration file, `yes` or `no`.
+
+In 1.3.0, a rewrite (`BGREWRITEAOF`, or a checkpoint) writes the dataset to `dump.kdb` and starts a new `appendonly.aof` that holds only the writes after it. With `aof-preamble no` the files have the same names and `dump.kdb` is byte for byte the same; the new log differs in one byte of its 16-byte `KIVIDLT1` header, and a restart loads the same dataset either way. Files written with either value are read whichever value the server starts with.
 === auto-aof-rewrite-percentage
 @group Persistence
 The append-only file is rewritten, as a snapshot and a new, empty log, once it has grown this many percent past its size after the last rewrite, and is at least [`auto-aof-rewrite-min-size`](#auto-aof-rewrite-min-size). `0` never rewrites it on its own. It is checked every 10 seconds, also on a server that turned the AOF on with `CONFIG SET appendonly yes`; before 1.2, such a server did not rewrite it on its own until it restarted. On the command line it is `--aof-rewrite-percentage`; in the file, either name.
@@ -487,7 +489,7 @@ It also decides what a replica acknowledges to its master. With `yes`, or with `
 === appendfsync
 @group Persistence
 @runtime yes
-When the [append-only file](#appendonly) is flushed to disk. `everysec`, the default: once a second, so a power loss or a kernel crash can lose up to about the last second of acknowledged writes. `always`: before the reply to each write, as in Redis, so no acknowledged write is lost even then; replies waiting at the same time share one flush. `no`, which in Redis leaves it to the operating system, is taken as `everysec`, with a warning.
+When the [append-only file](#appendonly) is flushed to disk. `everysec`, the default: once a second, so a power loss or a kernel crash can lose up to about the last second of acknowledged writes. `always`: before the reply to each write, as in Redis, so every acknowledged write is kept even then; replies waiting at the same time share one flush. `no`, which in Redis leaves it to the operating system, is taken as `everysec`, with a warning.
 
 `always` costs writes a second, as in Redis. Under it, a reply waits for its flush however long the disk takes, [`aof-ack-after-write`](#aof-ack-after-write) `no` has no effect, and a failed write or flush stops the server rather than acknowledge a write that is not on disk. A replica with `always` also syncs its own file before each acknowledgement it sends its master. With the append-only file off, it changes nothing.
 

@@ -41,7 +41,7 @@ Consumers read with [`XREADGROUP`](xreadgroup.md), acknowledge with [`XACK`](xac
 
 `XGROUP` alone, or with a name that is not a subcommand, is an error. Since 1.2.1 the error for an unknown subcommand is Redis's, which names it and suggests `XGROUP HELP`; before, it was `ERR unknown subcommand for XGROUP`.
 
-A subcommand on a key that does not exist gets Redis's error, `ERR The XGROUP subcommand requires the key to exist. Note that for CREATE you may want to use the MKSTREAM option to create an empty stream automatically.`; in 1.2.0, `XGROUP DESTROY` answered `0`. `XGROUP CREATE` takes `MKSTREAM` and `ENTRIESREAD` only after the ID, so a key or group called `mkstream` no longer creates the stream.
+A subcommand on a key that does not exist gets Redis's error, `ERR The XGROUP subcommand requires the key to exist. Note that for CREATE you may want to use the MKSTREAM option to create an empty stream automatically.`; in 1.2.0, `XGROUP DESTROY` answered `0`. `XGROUP CREATE` takes `MKSTREAM` and `ENTRIESREAD` only after the ID, so a key or group called `mkstream` does not create the stream.
 
 ## Examples
 

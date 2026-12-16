@@ -23,7 +23,7 @@ RPUSH key value [value ...]
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@list`, `@write`
 <!-- generated: end -->
-Adds values to the tail (right) of the list at `key`, in the order given. A missing key is created.
+Adds values to the tail (right) of the list at `key`, in the order given. A nonexistent key is created.
 
 ## Reply
 

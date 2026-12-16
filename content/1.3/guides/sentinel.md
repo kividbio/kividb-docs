@@ -27,7 +27,7 @@ Each time, the test checks that:
 5. all three nodes hold the client's last write, and a write the master acknowledged with `WAIT 1` before the failover;
 6. each node's config file has `dir` its own directory, and `CONFIG GET dir` gives the same.
 
-With `down-after-milliseconds 2000`, a replica is promoted 4 to 9 seconds after the master dies or stops. Sentinel is tested with KiviDB 1.3.0 and later.
+With `down-after-milliseconds 2000`, a replica was promoted 3 to 4 seconds after the master was killed or paused, and 1 second after `SENTINEL FAILOVER`, in a run of the test on a 4-CPU machine with Redis 8.12.2 and redis-py. With `down-after-milliseconds 5000`, as in the example below, a kill took 6 seconds. Sentinel is tested with KiviDB 1.3.0 and later.
 
 ## Setting it up
 
@@ -57,7 +57,7 @@ sentinel down-after-milliseconds kividb 5000
 sentinel failover-timeout kividb 60000
 ```
 
-Sentinel adds the replicas and the other Sentinels to its file itself, once it sees them. `requirepass` protects the Sentinel itself, and `sentinel-pass` is what it uses with the other Sentinels: give them all the same one. The clients need it too ([below](#clients)).
+Sentinel adds the replicas and the other Sentinels to its file itself, once it sees them: `sentinel known-replica kividb 127.0.0.1 6383`, `sentinel known-sentinel kividb 127.0.0.1 26380 <id>`, and `sentinel myid`, `sentinel config-epoch`, `sentinel leader-epoch` and `sentinel current-epoch` lines. After a failover it also changes the `sentinel monitor` line to the new master's address. `requirepass` protects the Sentinel itself, and `sentinel-pass` is what it uses with the other Sentinels: give them all the same one. The clients need it too ([below](#clients)).
 
 ### Changing the passwords
 
@@ -72,6 +72,51 @@ Links already up stay up. `CONFIG REWRITE` writes the current `requirepass`, `ma
 ### Choosing the replica to promote
 
 [`replica-priority`](../reference/configuration.md#replica-priority) works as in Redis: Sentinel promotes the replica with the lowest priority first, and never one with priority `0`. A replica that is set to `replica-announced no` is hidden from Sentinel ([`replica-announced`](../reference/configuration.md#replica-announced)). `INFO replication` reports both as `slave_priority` and `replica_announced`.
+
+## What a failover looks like
+
+The output below is from three nodes on `127.0.0.1` (ports 6381, 6382 and 6383, each started with `--configfile`, `requirepass` and `masterauth` `change-me`) and three Sentinels (ports 26379 to 26381) with the Sentinel config above, using `redis-cli` from Redis 8.12.2. Before any failover, `6381` is the master. Ask a Sentinel (`-a sentinel-password`):
+
+```
+SENTINEL GET-MASTER-ADDR-BY-NAME kividb
+1) "127.0.0.1"
+2) "6381"
+SENTINEL CKQUORUM kividb
+OK 3 usable Sentinels. Quorum and failover authorization can be reached
+```
+
+`SENTINEL MASTER kividb` shows `flags master`, `num-slaves 2`, `num-other-sentinels 2`, `quorum 2`, `config-epoch 0`. On a replica, `INFO replication` reports:
+
+```
+role:slave
+master_host:127.0.0.1
+master_port:6381
+master_link_status:up
+slave_priority:100
+slave_read_only:1
+replica_announced:1
+```
+
+**By hand.** `SENTINEL FAILOVER kividb` (to any Sentinel) answers `OK`. The Sentinels elect a leader, select `6382`, send it `REPLICAOF NO ONE`, and send `REPLICAOF 127.0.0.1 6382` to `6383`. In the run, `GET-MASTER-ADDR-BY-NAME` named `6382` 1.2 seconds after the command:
+
+```
++try-failover master kividb 127.0.0.1 6381
++elected-leader master kividb 127.0.0.1 6381
++selected-slave slave 127.0.0.1:6382 127.0.0.1 6382 @ kividb 127.0.0.1 6381
++promoted-slave slave 127.0.0.1:6382 127.0.0.1 6382 @ kividb 127.0.0.1 6381
++slave-reconf-sent slave 127.0.0.1:6383 127.0.0.1 6383 @ kividb 127.0.0.1 6381
++slave-reconf-done slave 127.0.0.1:6383 127.0.0.1 6383 @ kividb 127.0.0.1 6381
++failover-end master kividb 127.0.0.1 6381
++switch-master kividb 127.0.0.1 6381 127.0.0.1 6382
+```
+
+The old master, `6381`, is up, and still answers `ROLE` with `master` for about 9 seconds after `+switch-master`: Sentinel then logs `+convert-to-slave` and sends it `REPLICAOF 127.0.0.1 6382`, and it syncs from the new master. A key written to the old master before the failover, with `WAIT 1` acknowledged, is on all three nodes. After that, on the new master `INFO replication` reports `role:master` and `connected_slaves:2`, `ROLE` on the old one gives `slave 127.0.0.1 6382 connected ...`, and `SENTINEL MASTER kividb` shows port `6382` and `config-epoch 1`.
+
+**A killed master.** With the master `6382` killed (`SIGKILL`), the Sentinels log `+sdown`, `+odown master kividb 127.0.0.1 6382 #quorum 2/2` (the master is down for two Sentinels), elect a leader, and promote `6383`: `GET-MASTER-ADDR-BY-NAME` named it 6.3 seconds after the kill (`down-after-milliseconds 5000`). While `6382` is down, `SENTINEL REPLICAS kividb` lists it with `flags slave,disconnected`.
+
+Start the killed node again from its config file. It had been the master, so its file names no master, and it starts as `role:master` holding only what it had saved (here nothing: the run had no snapshot or AOF file, so `GET` on the key written before the kill returned nothing). About 9 seconds later a Sentinel logs `+convert-to-slave`, sends it `REPLICAOF 127.0.0.1 6383`, and the node syncs from the new master and holds every key again, including the one written and acknowledged with `WAIT 1` before the kill. `SENTINEL REPLICAS kividb` then lists both other nodes with `flags slave` and `master-link-status ok`.
+
+**What `CONFIG REWRITE` does to the node files.** After each `REPLICAOF` Sentinel sends `CONFIG REWRITE`, which writes the node's whole configuration to its file, about 100 lines, not just the lines you wrote. The new master's file has no `replicaof` line, and the other two have `replicaof 127.0.0.1 6383`. The `port`, `dir`, `requirepass` and `masterauth` lines stay as they were. A node that is started without a config file answers `CONFIG REWRITE` with `ERR The server is running without a config file`.
 
 ## Addresses
 

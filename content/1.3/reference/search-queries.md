@@ -89,7 +89,7 @@ OK
 
 ### Words that sound alike
 
-On a TEXT field created with `PHONETIC dm:en` (or `dm:fr`, `dm:pt`, `dm:es`), a query word also finds the words with its Double Metaphone code: `smith` finds "Smyth". Words shorter than three bytes get no code. `=>{$phonetic:false}` after a clause turns it off for that clause; `$phonetic:true` on a field without `PHONETIC` is the error `field does not support phonetics`. Write no space after `=>`.
+On a TEXT field created with `PHONETIC dm:en` (or `dm:fr`, `dm:pt`, `dm:es`), a query word also finds the words with its Double Metaphone code: `smith` finds "Smyth". A `dm:` code for another language, such as `dm:de`, is accepted and works as `dm:en`. Words shorter than three bytes get no code. `=>{$phonetic:false}` after a clause turns it off for that clause; `$phonetic:true` on a field without `PHONETIC` is the error `field does not support phonetics`. Write no space after `=>`.
 
 ```
 > HSET person:1 name "John Smith"

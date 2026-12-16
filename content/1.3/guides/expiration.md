@@ -58,7 +58,7 @@ The fields of a hash can expire one by one, as in Redis 7.4:
 
 [`HEXPIRE`](../commands/hexpire.md), [`HPEXPIRE`](../commands/hpexpire.md), [`HEXPIREAT`](../commands/hexpireat.md), [`HPERSIST`](../commands/hpersist.md), [`HTTL`](../commands/httl.md), and [`HSETEX`](../commands/hsetex.md) and [`HGETEX`](../commands/hgetex.md) to set and read with one. A hash whose last field expires is deleted.
 
-A field's deadline is from 0 to 2^46 - 1 milliseconds after the epoch (the year 4199), as in Redis: a later one is `ERR invalid expire time in '<command>' command`, and a negative Unix time `ERR invalid expire time, must be >= 0`. `0` deletes the field. `HTTL` and `HEXPIRETIME` round up to the next second, as in Redis. These are since 1.2.1: before it, a negative time deleted the fields, and a deadline past the limit was taken, and then read back wrong after a restart, or closed the connection.
+A field's deadline is from 0 to 2^46 - 1 milliseconds after the epoch (the year 4199), as in Redis: a later one is `ERR invalid expire time in '<command>' command`, and a negative Unix time `ERR invalid expire time, must be >= 0`. `0` deletes the field. `HTTL` and `HEXPIRETIME` round up to the next second, as in Redis. These are since 1.2.1: before it, a negative time deleted the fields, and a deadline past the limit was taken, and then read back as another time after a restart, or closed the connection.
 
 A field's deadline is kept to the millisecond, as Unix time: `HPEXPIRETIME` reads back exactly what `HPEXPIREAT` set, after a restart, `DUMP` and `RESTORE`, `MIGRATE` or a full copy to a replica, where before 1.2.1 it was now and then 1 ms off.
 
@@ -79,7 +79,7 @@ That is since 1.1.3. Before it, a write that came before the deletion acted on t
 
 Keys that are not read are deleted by a background task, which looks through keys with a time to live ten times a second, for up to 25 milliseconds each time, and sooner again while many of those it finds have expired. So an expired key that nobody reads is deleted soon after its time, not at it: the `expired` [notification](pub-sub.md#keyspace-notifications) comes then.
 
-Since 1.2.1, the task looks only at the keys whose time may come within the next 20 seconds; a sweep about every 20 seconds moves the others closer as their time comes. So an idle server with many keys that have a long time to live no longer spends CPU on them: 0.5 to 0.75% of a core with 5 million keys set with `EX 3600`, against about 40% in 1.2.0. A key given a time that ends sooner is looked at as promptly as before.
+Since 1.2.1, the task looks only at the keys whose time may come within the next 20 seconds; a sweep about every 20 seconds moves the others closer as their time comes. So an idle server with many keys that have a long time to live does not spend CPU on them: 0.5 to 0.75% of a core with 5 million keys set with `EX 3600`, against about 40% in 1.2.0. A key given a time that ends sooner is looked at as promptly as before.
 
 `INFO stats` counts the deletions in `expired_keys`, and those the background task made in `expired_keys_active`.
 

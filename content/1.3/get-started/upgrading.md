@@ -78,14 +78,20 @@ This page is for those who run KiviDB 1.2.0, 1.2.1, 1.2.2 or 1.1 and move to 1.3
 
 KiviDB 1.1 gets no further release. From 1.1, upgrade to 1.3.0 in one step, and read the [1.2 upgrading page](../../1.2/get-started/upgrading.md#upgrading-from-11-to-12) as well: it lists what 1.2 changed (the append-only file, shutdown and replication, scripts, search, memory, and the removal of `GEODELBYMEMBER`), and all of it applies to a server that comes from 1.1. The order is the same: replicas first, then their master.
 
-## Known issues
-
-These are known in 1.3.0:
+## Known issues in 1.3.0
 
 - **`repl-timeout` applies to a replica that is online** ([kividb#1176](https://github.com/kividbio/kividb/issues/1176)). A replica whose connection takes no bytes in the middle of a full sync is disconnected when its connection closes, which can take minutes after the replica's host has gone. `CLIENT KILL ADDR` on the replica (`state=send_bulk` in `INFO replication`) disconnects it at once.
 - **`replica-announce-ip` is accepted and not used during replication** ([kividb#1157](https://github.com/kividbio/kividb/issues/1157)).
 - **`FT.AGGREGATE` with `LIMIT` before `SORTBY`, or `SORTBY ... MAX` before `FILTER`, orders its steps differently from Redis** ([kividb#1135](https://github.com/kividbio/kividb/issues/1135)).
 - **The first million keys take more resident memory than in 1.2.2:** 160.6 bytes a key against 153.5 at 1M keys of 100 B. From 5M keys on, 1.3.0 takes the same or less.
+- **`redis-cli --cluster reshard` under heavy writes** ([kividb#310](https://github.com/kividbio/kividb/issues/310)), known in 1.2: a reshard of 128 slots from a node with 2 million keys, under 100,000 writes a second, took 12 to 27 minutes, and the node's write p99 rose to about a second with the io_uring I/O model. No write was dropped. 1.3.0 keeps each key in the store shard of its slot, so `CLUSTER GETKEYSINSLOT` and `COUNTKEYSINSLOT` look at one shard, and a reshard of 1,200 slots takes 28 to 36 seconds on the release's test cluster; it was not measured again under 100,000 writes a second.
+- **A cache under eviction serves fewer reads a second than Redis 8.10** ([kividb#251](https://github.com/kividbio/kividb/issues/251)), known in 1.2: 3 to 9% fewer on one thread under `allkeys-lfu` or `allkeys-lru` at its `maxmemory`, with the same hit rate and memory and a lower P99 latency, because choosing a key to evict costs more than in Redis. It was not measured again on 1.3.0.
+
+Known in 1.2 and not in 1.3.0:
+
+- **A power loss during a checkpoint could leave a gap in the append-only file** (kividb#277). The new log of a checkpoint now opens with a record of where the old log ended, and a restart replays the new log only when the old log matches it; otherwise the new log is kept aside and the old one is replayed to its last whole record.
+- **Memory freed by dropping a large vector index stayed with the process** (kividb#300). On 1.3.0, with 40,000 JSON documents of 128-dimension vectors in an HNSW index, `FT.DROPINDEX ... DD` took `used_memory` from 97 MB to 2 MB or less, and the resident size fell from 119 MB to 21 MB within 8 seconds of idle without `MEMORY PURGE`, on the default and the full build.
+- **Values of about 3.8 to 4 KB took more memory, and active defrag did not reach the free room in full slabs** (kividb#240). Values of 2 KiB to 26 KB are now kept in slabs at most 2.5% over their size, a `SET` over one writes it in place, and active defrag empties full slabs ([`active-defrag-full-slab-free-percent`](../reference/configuration.md#active-defrag-full-slab-free-percent)).
 
 ## Installing it
 

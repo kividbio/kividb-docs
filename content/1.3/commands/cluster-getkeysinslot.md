@@ -28,7 +28,7 @@ Returns up to `count` of the keys this node holds in `slot`. Tools that move slo
 
 The keys come in no particular order. Like `CLUSTER COUNTKEYSINSLOT`, it looks at this node's memory only. A cluster node keeps each key in the store shard of its slot, so since 1.3 the command looks at that shard alone and takes about the same time on a node of millions of keys as on a small one; before, it looked at every key of the node, each call took hundreds of milliseconds on a big node, and `redis-cli --cluster reshard` moved a few slots a minute. See [Adding a master and moving slots](../guides/cluster.md#adding-a-master-and-moving-slots). On a server that is not a cluster node it replies `ERR This instance has cluster support disabled`, as Redis does.
 
-A `count` of `0` returns an empty array, as in Redis. Both are since 1.2.1: 1.2.0 also worked on a server that was not a cluster node, and returned one key for a `count` of `0`.
+A `count` of `0` returns an empty array, as in Redis.
 
 ## Reply
 

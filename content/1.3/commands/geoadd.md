@@ -23,7 +23,7 @@ GEOADD key [NX | XX] [CH] longitude latitude member [longitude latitude member .
 
 **Available since:** 1.1.0 · **ACL categories:** `@geo`, `@slow`, `@write`
 <!-- generated: end -->
-Adds places, each a longitude, a latitude and a name, to the geospatial index at `key`: a sorted set whose scores encode positions, so that it can be searched by distance. A missing key is created.
+Adds places, each a longitude, a latitude and a name, to the geospatial index at `key`: a sorted set whose scores encode positions, so that it can be searched by distance. A nonexistent key is created.
 
 ## Options
 

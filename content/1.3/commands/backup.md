@@ -42,3 +42,5 @@ kividb --preload-file rdb:/path/to/dump.kdb                  # a single snapshot
 ```
 
 The file given is loaded instead of the usual `dump.kdb` and `appendonly.aof`; one that cannot be loaded stops the server. `backup-sealed-ttl` removes a sealed backup after that many seconds; `0`, the default, keeps it.
+
+The base snapshot is written in the form [`rdbcompression`](../reference/configuration.md#rdbcompression) says: plain by default, so that KiviDB 1.2 can read it, and compressed with `yes`, which 1.2.2 and earlier refuse (`kividb kdb-decompress` converts a file back). The HNSW graphs of vector indexes are not in the base; they are built again in the background after the restore.

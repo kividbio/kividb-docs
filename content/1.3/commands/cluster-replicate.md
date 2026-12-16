@@ -26,7 +26,9 @@ Makes this node a replica of the master `master-id`. A node that owns slots is r
 ## Reply
 
 - `OK`.
-- `ERR To set a master as replica it must be empty of slots (count owned)`.
+- `ERR To set a master as replica it must be empty of slots (n owned)`.
+- `ERR Can't replicate myself`.
+- `ERR Unknown node`.
 
 ## Examples
 

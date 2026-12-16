@@ -23,7 +23,7 @@ ARINSERT key value [value ...]
 
 **Available since:** 1.1.0 · **ACL categories:** `@array`, `@slow`, `@write`
 <!-- generated: end -->
-Writes values at the array's insert cursor, moving the cursor on one slot per value. A missing key is created, with the cursor at 0.
+Writes values at the array's insert cursor, moving the cursor on one slot per value. A nonexistent key is created, with the cursor at 0.
 
 ## Reply
 

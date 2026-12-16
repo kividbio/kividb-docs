@@ -23,7 +23,7 @@ ARMSET key index value [index value ...]
 
 **Available since:** 1.1.0 · **ACL categories:** `@array`, `@slow`, `@write`
 <!-- generated: end -->
-Sets values at several indexes in the array at `key`, in one call. Each `index value` pair writes one slot; the indexes can be in any order and need not be next to each other. A missing key is created. For values at consecutive indexes, [`ARSET`](arset.md) takes one starting index and a list of values.
+Sets values at several indexes in the array at `key`, in one call. Each `index value` pair writes one slot; the indexes can be in any order and need not be next to each other. A nonexistent key is created. For values at consecutive indexes, [`ARSET`](arset.md) takes one starting index and a list of values.
 
 Indexes are whole numbers from `0`. Every pair is checked before any slot is written, so a bad index anywhere leaves the array unchanged. If the same index appears twice, the later value wins. `ARMSET` does not move the insert cursor that [`ARINSERT`](arinsert.md) uses.
 

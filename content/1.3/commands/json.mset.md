@@ -29,7 +29,7 @@ JSON.MSET key path value [key path value ...]
 <!-- generated: end -->
 Runs [`JSON.SET`](json.set.md) for several key, path and value triples in one command. The keys can differ, and one key can appear more than once; the triples are applied in order, so a later one sees what an earlier one wrote. Use it to write to several documents in one round trip.
 
-Each triple behaves as `JSON.SET` without `NX` or `XX`: a JSONPath sets every value it matches, a missing member of an existing object is added, and a new key must be created at the root, `$`. See [JSON paths](../reference/json-paths.md).
+Each triple behaves as `JSON.SET` without `NX` or `XX`: a JSONPath sets every value it matches, a nonexistent member of an existing object is added, and a new key must be created at the root, `$`. See [JSON paths](../reference/json-paths.md).
 
 Before any key is changed, every triple is checked for a path that can be read and a value that is JSON text, so a mistake there changes nothing. Other failures are only found when a triple is applied, and they stop the command with the earlier triples already written: a key holding another type, a new key with a path other than `$`, a projection as the path, or a legacy path whose parent does not exist. A triple whose JSONPath matches nothing changes nothing and does not fail.
 

@@ -23,7 +23,7 @@ ARGET key index
 
 **Available since:** 1.1.0 · **ACL categories:** `@array`, `@read`, `@slow`
 <!-- generated: end -->
-Returns the value at `index` in the array at `key`. Indexes are whole numbers from `0`; negative indexes are not accepted, since a sparse array has no meaningful last element for `-1` to name. Reading an empty slot, or a missing key, gives `nil`, so `ARGET` cannot tell an empty slot from a missing array: use [`EXISTS`](exists.md) or [`ARCOUNT`](arcount.md) for that.
+Returns the value at `index` in the array at `key`. Indexes are whole numbers from `0`; negative indexes are not accepted, since a sparse array has no meaningful last element for `-1` to name. Reading an empty slot, or a nonexistent key, gives `nil`, so `ARGET` cannot tell an empty slot from a nonexistent array: use [`EXISTS`](exists.md) or [`ARCOUNT`](arcount.md) for that.
 
 To read several slots, use [`ARMGET`](armget.md) for chosen indexes, [`ARGETRANGE`](argetrange.md) for a run of them with `nil` for the empty ones, or [`ARSCAN`](arscan.md) for only the filled slots in a range.
 

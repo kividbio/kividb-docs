@@ -23,7 +23,7 @@ INCR key
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@string`, `@write`
 <!-- generated: end -->
-Adds 1 to the integer stored at `key`. A missing key counts as `0`. The value must be a string that reads as a signed 64-bit integer.
+Adds 1 to the integer stored at `key`. A nonexistent key counts as `0`. The value must be a string that reads as a signed 64-bit integer.
 
 ## Reply
 

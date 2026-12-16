@@ -50,6 +50,7 @@ A run stops, keeping the keys it has not reached, if an owner cannot be asked or
 
 The command refuses, before it starts, and names the slot and why:
 
+- on a server that is not a cluster node (`ERR This instance has cluster support disabled`, without a slot);
 - on a replica;
 - for a slot this node owns, imports or migrates;
 - for a slot in an atomic slot migration, running or ended in the last few seconds, or whose keys are already being deleted;

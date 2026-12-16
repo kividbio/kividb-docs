@@ -39,7 +39,7 @@ That is since 1.2.1. In 1.2.0, `TS.ALTER` could not clear a setting (`RETENTION 
 ## Reply
 
 - `OK`.
-- `TSDB: the key does not exist` for a missing key.
+- `TSDB: the key does not exist` for a nonexistent key.
 - `ERR invalid RETENTION value` or `ERR invalid DUPLICATE POLICY` for a value it cannot read.
 - `TSDB: CHUNK_SIZE value must be a multiple of 8 in the range [48 .. 1048576]`.
 

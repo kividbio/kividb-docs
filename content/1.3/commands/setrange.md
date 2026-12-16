@@ -23,7 +23,7 @@ SETRANGE key offset value
 
 **Available since:** 1.1.0 · **ACL categories:** `@slow`, `@string`, `@write`
 <!-- generated: end -->
-Overwrites the string at `key` from byte `offset` on with `value`. If the string is shorter than `offset`, it is padded with zero bytes first. A missing key is created.
+Overwrites the string at `key` from byte `offset` on with `value`. If the string is shorter than `offset`, it is padded with zero bytes first. A nonexistent key is created.
 
 ## Reply
 

@@ -33,8 +33,7 @@ The number of masters reporting the node, as an integer.
 
 ## Errors
 
-- `ERR Unknown node <id>`: a node this one does not know, as in Redis. Before 1.2.1, such an ID got `0`.
-- `ERR Invalid node id`: not 40 hexadecimal characters.
+- `ERR Unknown node <id>`: a node this one does not know, as in Redis, whatever the text given is.
 - `ERR This instance has cluster support disabled`: the server is not a cluster node.
 
 ## Examples
@@ -52,5 +51,5 @@ After the replica is back:
 > CLUSTER COUNT-FAILURE-REPORTS 95dc5ee672adb953ccc7fe76c427f5083b7c9b4b
 (integer) 0
 > CLUSTER COUNT-FAILURE-REPORTS abc
-(error) ERR Invalid node id
+(error) ERR Unknown node abc
 ```

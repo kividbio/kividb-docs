@@ -43,7 +43,7 @@ For tests and tools written for Redis. The subcommands, each with a page of its 
 - [`DEBUG SET-DISABLE-DENY-SCRIPTS 0|1`](debug-set-disable-deny-scripts.md): accepted, and changes nothing.
 - [`DEBUG HELP`](debug-help.md): lists them.
 
-Any other subcommand, Redis's `RELOAD`, `LOADAOF` and `CHANGE-REPL-ID` among them, or one with the wrong number of arguments, is refused with Redis's `ERR unknown subcommand or wrong number of arguments for '<name>'. Try DEBUG HELP.`.
+Any other subcommand, Redis's `RELOAD`, `LOADAOF` and `CHANGE-REPL-ID` among them, or one with the incorrect number of arguments, is refused with Redis's `ERR unknown subcommand or wrong number of arguments for '<name>'. Try DEBUG HELP.`.
 
 Since 1.2.1. In 1.2.0, `DEBUG OBJECT` replied with a fixed line, whatever the key, and every other subcommand, `HELP`, `LOG`, `PAUSE-CRON`, `SET-ACTIVE-EXPIRE` and `RELOAD` among them, replied `OK` and did nothing. A test suite that relied on `DEBUG RELOAD` replying `OK` now gets the error.
 

@@ -31,7 +31,7 @@ Returns how many of the given keys exist. With one key the answer is `1` or `0`,
 
 With several keys, each is counted every time it is named: `EXISTS a a` is `2` when `a` exists. To check that every key of a list exists, name each one once and compare the count with the number of keys.
 
-A key of any type counts, a string holding `""` included. A key whose time to live has run out does not. `EXISTS` only asks: it does not count as a use of the key for an LRU or LFU [eviction policy](../guides/memory.md#at-the-limit), and leaves the key's [`OBJECT IDLETIME`](object-idletime.md) as it was. [`TOUCH`](touch.md) counts the same way and does mark the keys as used. [`TYPE`](type.md) tells a key's type as well, `none` for a missing one.
+A key of any type counts, a string holding `""` included. A key whose time to live has run out does not. `EXISTS` only asks: it does not count as a use of the key for an LRU or LFU [eviction policy](../guides/memory.md#at-the-limit), and leaves the key's [`OBJECT IDLETIME`](object-idletime.md) as it was. [`TOUCH`](touch.md) counts the same way and does mark the keys as used. [`TYPE`](type.md) tells a key's type as well, `none` for a key that does not exist.
 
 In a cluster, the keys must all be in one slot, or the command fails with `CROSSSLOT` ([Cluster](../guides/cluster.md#how-keys-are-placed)).
 

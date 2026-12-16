@@ -29,7 +29,7 @@ WAIT numreplicas timeout
 <!-- generated: end -->
 Waits until `numreplicas` replicas have acknowledged every write this connection made before it, or `timeout` milliseconds pass; `0` waits for ever. It returns the number that had, which may be fewer than asked for once the timeout passes.
 
-It narrows the window in which an acknowledged write is lost because the master is: [Replication](../guides/replication.md#how-safe-a-write-is) explains what it does and does not guarantee.
+It narrows the window in which an acknowledged write is dropped because the master fails: [Replication](../guides/replication.md#how-safe-a-write-is) explains what it does and does not guarantee.
 
 As in Redis, since 1.2.1:
 
@@ -39,7 +39,7 @@ As in Redis, since 1.2.1:
 - It is refused on a replica, where 1.2.0 waited for ever, and a negative timeout is refused, where 1.2.0 waited for ever too.
 - Inside [`MULTI`](multi.md) it is queued, and answers at once when `EXEC` runs it.
 - A client waiting in it shows as blocked (`b` in [`CLIENT LIST`](client-list.md), `blocked_clients` in `INFO`), and [`CLIENT UNBLOCK`](client-unblock.md) ends its wait. A master that becomes a replica ends it with an `UNBLOCKED` error.
-- It is in the `@connection` ACL category, no longer in `@read`, `@keyspace` and `@generic`: a user given `+@read` but not `+@connection` needs `+wait`.
+- It is in the `@connection` ACL category, not in `@read`, `@keyspace` and `@generic`: a user given `+@read` but not `+@connection` needs `+wait`.
 
 In 1.3, a replica is counted by the offset it acknowledges itself, and each replica once, by its newest link. A replica with the append-only file on and `appendfsync always` or `aof-ack-after-write yes` acknowledges an offset only once its own file holds it. See [Replication](../guides/replication.md#a-replicas-acknowledgement).
 

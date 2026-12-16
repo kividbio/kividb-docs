@@ -23,7 +23,7 @@ TS.ADD key timestamp value [RETENTION ms] [ENCODING ...] [CHUNK_SIZE size] [DUPL
 
 **Available since:** 1.1.0 · **ACL categories:** `@slow`, `@timeseries`, `@write`
 <!-- generated: end -->
-Adds a sample to the time series at `key`: `timestamp` in milliseconds, or `*` for the server's clock, and `value`, a floating-point number or `NaN`. A missing series is created, with the `RETENTION`, `LABELS`, `DUPLICATE_POLICY` and other options [`TS.CREATE`](ts.create.md) takes. `timestamp` is from `0` to 2^63 - 1; a larger one is refused, where before 1.2.1 it was replied as a negative number and lost on replicas.
+Adds a sample to the time series at `key`: `timestamp` in milliseconds, or `*` for the server's clock, and `value`, a floating-point number or `NaN`. A nonexistent series is created, with the `RETENTION`, `LABELS`, `DUPLICATE_POLICY` and other options [`TS.CREATE`](ts.create.md) takes. `timestamp` is from `0` to 2^63 - 1; a larger one is refused, where before 1.2.1 it was replied as a negative number and not kept on replicas.
 
 Samples can be added out of order. One at a timestamp that already has a sample follows the series' duplicate policy, or `ON_DUPLICATE policy` for this sample alone, as in RedisTimeSeries. KiviDB's older `ON DUPLICATE policy`, with a space, still makes `policy` the series' own, as it did in 1.2.0, where `ON_DUPLICATE` did too. A sample the policy refuses changes nothing: before 1.2.1, the `RETENTION` and `DUPLICATE_POLICY` given with it were applied anyway, on the master alone.
 

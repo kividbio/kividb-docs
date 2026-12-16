@@ -114,7 +114,7 @@ docker run -d -p 6380:6380 -v kividb-data:/home/kividb ghcr.io/kividbio/kividb:v
 docker run -d -p 6380:6380 -v kividb-data:/home/kividb kividb/kividb:v1.3.0
 ```
 
-The image keeps its data in `/home/kividb`, its working directory: without a volume there, the data is lost when the container is removed or recreated.
+The image keeps its data in `/home/kividb`, its working directory: without a volume there, the data is gone when the container is removed or recreated.
 
 | Tag | Build |
 |---|---|

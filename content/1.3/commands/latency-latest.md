@@ -21,7 +21,7 @@ LATENCY LATEST
 
 **Available since:** 1.1.0
 <!-- generated: end -->
-Returns each event's latest sample: the event, the Unix time, the milliseconds it took, and the most any of its samples took. Before 1.2 the maximum was missing.
+Returns each event's latest sample: the event, the Unix time, the milliseconds it took, and the most any of its samples took.
 
 ## Examples
 

@@ -30,7 +30,7 @@ A sparse HyperLogLog, one Redis wrote, is read as it is and stays sparse: `GETRE
 ## Reply
 
 - An array of 16,384 integers.
-- `ERR The specified key does not exist` if the key is missing.
+- `ERR The specified key does not exist` if the key does not exist.
 - `WRONGTYPE Key is not a valid HyperLogLog string value.` if the key holds something else.
 
 ## Examples

@@ -23,7 +23,7 @@ ARMGET key index [index ...]
 
 **Available since:** 1.1.0 · **ACL categories:** `@array`, `@read`, `@slow`
 <!-- generated: end -->
-Returns the values at several indexes in the array at `key`, in one call. The reply has one entry per index, in the order the indexes were given, with `nil` for an empty slot; the same index can be asked for more than once. A missing key gives an entry of `nil` for every index, the same shape as an array whose slots are all empty.
+Returns the values at several indexes in the array at `key`, in one call. The reply has one entry per index, in the order the indexes were given, with `nil` for an empty slot; the same index can be asked for more than once. A nonexistent key gives an entry of `nil` for every index, the same shape as an array whose slots are all empty.
 
 Indexes are whole numbers from `0`. They are all checked before anything is read, so one bad index fails the whole command. For a contiguous run of slots, [`ARGETRANGE`](argetrange.md) is shorter to write. To write several slots at once, use [`ARMSET`](armset.md).
 

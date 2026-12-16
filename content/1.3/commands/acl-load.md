@@ -26,7 +26,7 @@ Reads the ACL file again and makes its users the server's users, replacing all o
 The file has one line per user, `user <name> <rules...>`, in the form [`ACL LIST`](acl-list.md) prints and [`ACL SAVE`](acl-save.md) writes. Loading is all or nothing:
 
 - A file with an error, a line that does not start with `user`, an unknown rule or category, or a user named twice, changes nothing, and the error names the line.
-- Otherwise the file is what the users now are. A user not in it is deleted, and its connections are closed. A user in it gets the file's rules and passwords, and connections logged in as it stay open under the new rules. A password no longer in the file no longer works.
+- Otherwise the file is what the users now are. A user not in it is deleted, and its connections are closed. A user in it gets the file's rules and passwords, and connections logged in as it stay open under the new rules. A password that is not in the file does not work any more.
 - If the file has no `default` user, `default` is reset to one that may run everything, with no password (or the [`requirepass`](../reference/configuration.md#requirepass) password, if one is set).
 
 In a file, a user name is read as written, whatever it begins with. A server started with an `aclfile` that does not exist, or has an error, does not start. Users are not replicated: give every node the same file. See [Security](../guides/security.md#keeping-users).

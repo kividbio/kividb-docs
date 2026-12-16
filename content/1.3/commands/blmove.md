@@ -30,7 +30,7 @@ Moves an element from one list to another in one step, waiting for one if `sourc
 
 It makes a reliable queue. A worker moves a job from the shared `jobs` list to a list of its own, `BLMOVE jobs work RIGHT LEFT 0`, and removes it with [`LREM`](lrem.md) once done. The job is never only in the worker's memory: if the worker dies, it is still in `work`, to be retried.
 
-`destination` is created if missing. `source` and `destination` may be the same list, which rotates it. If `destination` holds another type, the command fails with `WRONGTYPE` and nothing moves; while `source` is empty, though, it waits as usual. Clients waiting on one list are served in the order they started waiting. Inside a [`MULTI`](multi.md) transaction it does not wait, and replies `nil` if `source` is empty. [`BRPOPLPUSH`](brpoplpush.md) is the older form, for `RIGHT LEFT`.
+`destination` is created if it does not exist. `source` and `destination` may be the same list, which rotates it. If `destination` holds another type, the command fails with `WRONGTYPE` and nothing moves; while `source` is empty, though, it waits as usual. Clients waiting on one list are served in the order they started waiting. Inside a [`MULTI`](multi.md) transaction it does not wait, and replies `nil` if `source` is empty. [`BRPOPLPUSH`](brpoplpush.md) is the older form, for `RIGHT LEFT`.
 
 ## Reply
 

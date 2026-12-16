@@ -26,7 +26,7 @@ docker run -d --name kividb -p 6380:6380 \
 
 ## Keeping data
 
-Mount a volume on `/home/kividb`, writable by UID 1000, as above. Without one, the data is lost when the container is removed or recreated. With `--aof`, every write goes to the append-only file as well; without it, data is saved only by `SAVE`, `BGSAVE` and a clean stop. See [Persistence](persistence.md).
+Mount a volume on `/home/kividb`, writable by UID 1000, as above. Without one, the data is gone when the container is removed or recreated. With `--aof`, every write goes to the append-only file as well; without it, data is saved only by `SAVE`, `BGSAVE` and a clean stop. See [Persistence](persistence.md).
 
 ## Memory
 
@@ -34,7 +34,7 @@ Set [`maxmemory`](../reference/configuration.md#maxmemory) below the container's
 
 ## Stopping cleanly
 
-`docker stop` and Kubernetes send `SIGTERM`; the server then saves a snapshot and exits. From the moment it starts saving, it takes no new connections and runs no command, so every write it acknowledged is in the snapshot; clients waiting for a reply see their connection close. Before 1.2, connections already open went on running commands while the snapshot was written, and writes acknowledged then were lost. If it is still saving when the grace period ends, it is killed, and the snapshot is not written. The grace period is 10 seconds in Docker and 30 in Kubernetes. A large dataset takes longer to save: give it time, with `docker stop -t 120`, `--stop-timeout`, or `terminationGracePeriodSeconds`.
+`docker stop` and Kubernetes send `SIGTERM`; the server then saves a snapshot and exits. From the moment it starts saving, it takes no new connections and runs no command, so every write it acknowledged is in the snapshot; clients waiting for a reply see their connection close. Before 1.2, connections already open went on running commands while the snapshot was written, and writes acknowledged then were not kept. If it is still saving when the grace period ends, it is killed, and the snapshot is not written. The grace period is 10 seconds in Docker and 30 in Kubernetes. A large dataset takes longer to save: give it time, with `docker stop -t 120`, `--stop-timeout`, or `terminationGracePeriodSeconds`.
 
 ## Health checks
 

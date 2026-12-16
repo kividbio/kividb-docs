@@ -27,7 +27,7 @@ Returns the number of keys this node holds in `slot`. Use it to check how many k
 
 It counts the keys in this node's memory only. A slot this node does not own normally has `0`; a replica counts the keys it holds for its master's slots. A cluster node keeps each key in the store shard of its slot, so since 1.3 the count looks at that shard alone and does not grow with the number of keys on the node; before, it looked at every key of the node. Writes to the keys of one hash tag on a cluster node share one shard lock.
 
-On a server that is not a cluster node it replies `ERR This instance has cluster support disabled`, as Redis does, since 1.2.1; 1.2.0 counted the keys that would hash to the slot.
+On a server that is not a cluster node it replies `ERR This instance has cluster support disabled`, as Redis does.
 
 ## Reply
 

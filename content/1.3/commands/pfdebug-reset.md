@@ -28,7 +28,7 @@ It is a write: it reaches replicas and the append-only file like any other ([`PF
 ## Reply
 
 - `OK`.
-- `ERR The specified key does not exist` if the key is missing.
+- `ERR The specified key does not exist` if the key does not exist.
 - `WRONGTYPE Key is not a valid HyperLogLog string value.` if the key holds something else.
 
 ## Examples

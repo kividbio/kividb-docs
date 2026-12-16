@@ -23,7 +23,7 @@ SADD key member [member ...]
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@set`, `@write`
 <!-- generated: end -->
-Adds members to the set at `key`. Members already in the set are skipped. A missing key is created.
+Adds members to the set at `key`. Members already in the set are skipped. A nonexistent key is created.
 
 ## Reply
 

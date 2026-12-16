@@ -29,7 +29,7 @@ JSON.ARRINDEX key path value [start [stop]]
 <!-- generated: end -->
 Returns the index of the first element equal to `value`, JSON text, in each array `path` matches, from `start` to `stop`. `stop` is excluded, and `0` means the end.
 
-A JSONPath reports on every array it matches, `nil` for a match that is not an array. A legacy path that matches nothing, and a key that does not exist, are `ERR Path does not exist`, and a legacy path that matches a value that is not an array `WRONGTYPE wrong type of path value - expected array`, as in RedisJSON, since 1.2.1. 1.2.0 answered `nil` for a missing key or path, and `ERR path is not an array`.
+A JSONPath reports on every array it matches, `nil` for a match that is not an array. A legacy path that matches nothing, and a key that does not exist, are `ERR Path does not exist`, and a legacy path that matches a value that is not an array `WRONGTYPE wrong type of path value - expected array`, as in RedisJSON, since 1.2.1. 1.2.0 answered `nil` for a nonexistent key or path, and `ERR path is not an array`.
 
 ## Reply
 

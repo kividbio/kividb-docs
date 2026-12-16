@@ -23,7 +23,7 @@ HINCRBY key field increment
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@hash`, `@write`
 <!-- generated: end -->
-Adds `increment`, a 64-bit integer, to the integer value of `field` in the hash at `key`. A missing field counts as `0`. The field keeps its expiry, if it has one.
+Adds `increment`, a 64-bit integer, to the integer value of `field` in the hash at `key`. A nonexistent field counts as `0`. The field keeps its expiry, if it has one.
 
 ## Reply
 

@@ -25,7 +25,7 @@ HPTTL key FIELDS numfields field [field ...]
 <!-- generated: end -->
 Returns how long fields of the hash at `key` have before they expire, in milliseconds. It is [`HTTL`](httl.md) in milliseconds, for expiries set with [`HPEXPIRE`](hpexpire.md) or anywhere finer precision than a second matters. [`HPEXPIRETIME`](hpexpiretime.md) gives the moment of expiry instead of the time left.
 
-`FIELDS numfields field ...` names the fields, preceded by how many there are. A field whose expiry has passed is gone, and reads as missing. The key's own time to live, read by [`PTTL`](pttl.md), is separate. See [Keys and expiry](../guides/expiration.md#hash-fields).
+`FIELDS numfields field ...` names the fields, preceded by how many there are. A field whose expiry has passed is gone, and reads as absent. The key's own time to live, read by [`PTTL`](pttl.md), is separate. See [Keys and expiry](../guides/expiration.md#hash-fields).
 
 ## Reply
 

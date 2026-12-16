@@ -47,7 +47,7 @@ A filter made by a `CF.RESERVE` that took a default from a setting is sent to re
 ## Errors
 
 - `ERR item exists`, if `key` already holds a Cuckoo filter.
-- `WRONGTYPE`, if `key` holds a value of another type.
+- `WRONGTYPE`, if `key` holds a value of another type, a Bloom filter or another probabilistic value included (where [`BF.RESERVE`](bf.reserve.md) on such a key is `ERR item exists`).
 - `Bad capacity`, `Couldn't parse BUCKETSIZE` (or `MAXITERATIONS`, `EXPANSION`) for a value that is not a number.
 - `Capacity must be in the range [2 * BUCKETSIZE, 1073741824]`.
 - `BUCKETSIZE: value must be in the range [1, 255]`, `MAXITERATIONS: value must be in the range [1, 65535]` and `EXPANSION: value must be in the range [0, 32768]`. The upper bound of `BUCKETSIZE` is lower, as the error says, when `cf-initial-size` is below 510.

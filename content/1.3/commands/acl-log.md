@@ -29,7 +29,7 @@ That is as in Redis, since 1.2.1. In 1.2.0, the fields came in another order, th
 
 ## Examples
 
-After a client tried to log in as `carol` with a wrong password:
+After a client tried to log in as `carol` with a incorrect password:
 
 ```
 > ACL LOG 1

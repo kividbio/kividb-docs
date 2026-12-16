@@ -28,7 +28,7 @@ A sparse HyperLogLog is read as it is, and becomes dense on its first write: [`P
 ## Reply
 
 - `dense` or `sparse`, as a simple string.
-- `ERR The specified key does not exist` if the key is missing.
+- `ERR The specified key does not exist` if the key does not exist.
 - `WRONGTYPE Key is not a valid HyperLogLog string value.` if the key holds something else.
 
 ## Examples

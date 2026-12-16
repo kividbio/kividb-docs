@@ -21,7 +21,7 @@ XGROUP SETID key group id|$ [ENTRIESREAD n]
 
 **Available since:** 1.1.0
 <!-- generated: end -->
-Sets the last delivered ID of the consumer group `group`: the ID after which [`XREADGROUP`](xreadgroup.md) with `>` delivers entries. `0` makes the group deliver every entry again, as if it had just been created with [`XGROUP CREATE`](xgroup-create.md) `... 0`; `$` skips to the end, so only entries added from now on are delivered; any other ID starts after that entry. Use it to replay a stream after fixing a consumer bug, or to skip a backlog.
+Sets the last delivered ID of the consumer group `group`: the ID after which [`XREADGROUP`](xreadgroup.md) with `>` delivers entries. `0` makes the group deliver every entry again, as if it had just been created with [`XGROUP CREATE`](xgroup-create.md) `... 0`; `$` skips to the end, so only entries added from now on are delivered; any other ID starts after that entry. Use it to replay a stream after fixing an error in a consumer, or to skip a backlog.
 
 The consumers and their pending entries are kept. An entry that is still pending and is delivered again becomes pending for the consumer that reads it, and its delivery count starts again at 1.
 

@@ -35,8 +35,8 @@ Only this node's view changes. The other nodes keep the old owner. While a slot 
 
 - `ERR Slot n is already unassigned`.
 - `ERR Slot n specified multiple times`: two ranges overlap.
-- `ERR Invalid range start-end`: `start` is above `end`.
-- `ERR Invalid slot n, must be between 0 and 16383`.
+- `ERR Invalid range start-end`: `start` is above `end`, as in `ERR Invalid range 10-5`.
+- `ERR Invalid or out of range slot`: a slot below `0` or above `16383`, or not a number.
 - `ERR wrong number of arguments for 'cluster|delslotsrange' command`: no pair, or an odd number of slot numbers.
 - `ERR This instance has cluster support disabled`: the server is not a cluster node.
 

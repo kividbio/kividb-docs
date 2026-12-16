@@ -23,7 +23,7 @@ CLUSTER REPLICAS master-id
 <!-- generated: end -->
 Returns the replicas of the master `master-id`, each as a [`CLUSTER NODES`](cluster-nodes.md) line.
 
-The reply is an array, one string a replica, and an empty array for a master without replicas. `CLUSTER SLAVES` is the same. Before 1.2, both replied with one string, the lines joined by newlines.
+The reply is an array, one string a replica, and an empty array for a master without replicas. `CLUSTER SLAVES` is the same. A `master-id` that is not 40 hexadecimal characters is `ERR Invalid node id`, and a node this one does not know is `ERR Unknown node`.
 
 ## Examples
 

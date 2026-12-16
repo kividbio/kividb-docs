@@ -1,6 +1,6 @@
 ---
 title: "UNWATCH"
-description: "Stops watching every key the connection watches with WATCH, so that the next EXEC no longer depends on them."
+description: "Stops watching every key the connection watches with WATCH, so that the next EXEC does not depend on them any more."
 version: "1.3"
 command: "UNWATCH"
 syntax: "UNWATCH"
@@ -23,7 +23,7 @@ UNWATCH
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@transaction`
 <!-- generated: end -->
-Stops watching every key the connection watches with [`WATCH`](watch.md), so that the next [`EXEC`](exec.md) no longer depends on them. Use it after a `WATCH` when the client reads the keys and decides not to start the transaction after all: the watches would otherwise stay, and make a later, unrelated transaction fail. `EXEC` and [`DISCARD`](discard.md) end the watches on their own, so there is no need for `UNWATCH` after them.
+Stops watching every key the connection watches with [`WATCH`](watch.md), so that the next [`EXEC`](exec.md) does not depend on them any more. Use it after a `WATCH` when the client reads the keys and decides not to start the transaction after all: the watches would otherwise stay, and make a later, unrelated transaction fail. `EXEC` and [`DISCARD`](discard.md) end the watches on their own, so there is no need for `UNWATCH` after them.
 
 It takes no arguments: `UNWATCH x` is `ERR wrong number of arguments for 'unwatch' command`. With nothing watched, it does nothing and replies `OK`.
 

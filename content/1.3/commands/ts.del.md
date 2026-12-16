@@ -30,7 +30,7 @@ Both bounds are timestamps in milliseconds; `-` and `+` are not taken here, so t
 ## Reply
 
 - The number of samples deleted, as an integer.
-- `TSDB: the key does not exist` for a missing key.
+- `TSDB: the key does not exist` for a nonexistent key.
 - `ERR invalid from-timestamp` or `ERR invalid to-timestamp` for a bound that is not a number.
 
 ## Examples
