@@ -311,7 +311,15 @@ def main():
     # CONFIG GET (`REMEMBERED_CONFIG` in src/commands/server.rs).
     server_rs = (Path(source) / "src" / "commands" / "server.rs").read_text(encoding="utf-8")
     block = server_rs.split("static REMEMBERED_CONFIG", 1)[-1].split(".into_iter()", 1)[0]
-    remembered = sorted(set(re.findall(r'\(\s*"([a-z0-9-]+)"\s*,\s*"[^"]*"\s*\)', block)) & set(config))
+    names = set(re.findall(r'\(\s*"([a-z0-9-]+)"\s*,\s*"[^"]*"\s*\)', block))
+    # Since 1.3 the list is `remembered_defaults()` in src/redis_settings.rs.
+    settings_rs = Path(source) / "src" / "redis_settings.rs"
+    if settings_rs.exists():
+        listed = settings_rs.read_text(encoding="utf-8").split("pub fn remembered_defaults", 1)[-1]
+        listed = listed.split("pub fn remembered_default(", 1)[0]
+        names |= set(re.findall(r'\(\s*"([a-z0-9-]+)"\s*,\s*"[^"]*"\s*\)', listed))
+        names |= set(re.findall(r'"([a-z0-9-]+)"\.to_string\(\)', listed))
+    remembered = sorted(names & set(config))
     (Path(out) / version).mkdir(parents=True, exist_ok=True)
     (Path(out) / version / "config_remembered.json").write_text(json.dumps(remembered, indent=1) + "\n", encoding="utf-8", newline="\n")
 
