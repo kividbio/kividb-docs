@@ -226,8 +226,8 @@ def command_pages(version, release, releases, history):
 def settings_text(version):
     """The hand-written description of each setting, and its group, from
     `text/<version>/settings.md`: `=== name` lines, each followed by an
-    optional `@group Name` line, optional `@file` and `@runtime` lines, and
-    the text."""
+    optional `@group Name` line, optional `@file`, `@runtime` and `@default`
+    lines, and the text."""
     path = ROOT / "text" / version / "settings.md"
     text, group, order, overrides = {}, {}, [], {}
     if not path.exists():
@@ -247,8 +247,10 @@ def settings_text(version):
                 order.append(group[current])
             continue
         # `@file ...` and `@runtime ...` say how the setting is given where
-        # the probe cannot tell: in builds it was not run on.
-        m = re.match(r"^@(file|runtime) (.+)$", line)
+        # the probe cannot tell: in builds it was not run on. `@default ...`
+        # gives the default where `CONFIG GET` on the default build reports
+        # another (a Lua setting, read on a build without Lua).
+        m = re.match(r"^@(file|runtime|default) (.+)$", line)
         if m and not text[current]:
             overrides.setdefault(current, {})[m.group(1)] = m.group(2).strip()
             continue
@@ -295,6 +297,8 @@ def config_page(version, release, releases, history):
     names = sorted(set(config) | {n for n, h in how.items() if h.get("flag")})
 
     def default_of(name):
+        if "default" in overrides.get(name, {}):
+            return overrides[name]["default"]
         if name in config:
             return config[name]
         flag = how.get(name, {}).get("flag") or {}

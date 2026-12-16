@@ -378,6 +378,7 @@ The shortest word, in bytes, that [stemming](../guides/search.md) reduces to its
 @group Scripting
 @file yes; it means something only in builds with Lua
 @runtime yes
+@default yes
 Whether scripts run beside each other. `yes`, the default (`true` is accepted): a script whose keys all carry a hash tag, and a script whose keys all lack one and whose source keeps to its keys, run at the same time as others, each holding the lock of its tag or keys. `tags`: only scripts whose keys all carry a hash tag do, which is how 1.2.2 behaves. `no` (`false` is accepted): every script runs alone, as in Redis. A script that runs beside others may not use a key outside its tag. Functions, scripts with no keys and scripts in `MULTI` always run alone. See [Parallel scripts](../guides/parallel-scripts.md). Only in builds with Lua.
 === threads
 @group Server
