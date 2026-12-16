@@ -7602,7 +7602,7 @@
      "release": "1.1.0"
     },
     {
-     "default": "crate::listen::DEFAULT_BIND",
+     "default": "* -::*",
      "release": "1.3.0"
     }
    ],

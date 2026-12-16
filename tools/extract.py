@@ -276,7 +276,15 @@ def main():
     for name in ("port", "bind", "dir", "loglevel"):
         m = re.search(r"#\[arg\(long,\s*default_value(?:_t)?\s*=\s*(\"[^\"]*\"|[^,)\]]+)[^\]]*\)\]\s*pub " + name + r":", config_rs)
         if m and name in config:
-            config[name] = m.group(1).strip().strip('"')
+            value = m.group(1).strip().strip('"')
+            # A default can name a constant (`crate::listen::DEFAULT_BIND`).
+            const = re.fullmatch(r"crate::(\w+)::(\w+)", value)
+            if const:
+                mod_rs = Path(source) / "src" / (const.group(1) + ".rs")
+                found = re.search(r"pub const " + const.group(2) + r": &str = \"([^\"]*)\"",
+                                  mod_rs.read_text(encoding="utf-8")) if mod_rs.exists() else None
+                value = found.group(1) if found else value
+            config[name] = value
 
     # What each setting is, from the doc comment on its field in
     # src/config.rs: the field's name in kebab case is the setting's, for

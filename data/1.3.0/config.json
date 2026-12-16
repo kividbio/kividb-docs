@@ -24,7 +24,7 @@
  "bf-error-rate": "0.01",
  "bf-expansion-factor": "2",
  "bf-initial-size": "100",
- "bind": "crate::listen::DEFAULT_BIND",
+ "bind": "* -::*",
  "bloom-max-filter-bytes": "536870912",
  "busy-reply-threshold": "5000",
  "cf-bucket-size": "2",
