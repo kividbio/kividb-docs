@@ -406,6 +406,61 @@
    "removed": null,
    "since": "1.1.0"
   },
+  "BF.ADD": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "BF.CARD": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "BF.DEBUG": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "BF.EXISTS": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "BF.INFO": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "BF.INSERT": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "BF.LOADCHUNK": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "BF.MADD": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "BF.MEXISTS": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "BF.RESERVE": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "BF.SCANDUMP": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
   "BGREWRITEAOF": {
    "changes": [
     {
@@ -528,6 +583,76 @@
    "removed": null,
    "since": "1.1.0"
   },
+  "CF.ADD": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CF.ADDNX": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CF.COMPACT": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CF.COUNT": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CF.DEBUG": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CF.DEL": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CF.EXISTS": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CF.INFO": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CF.INSERT": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CF.INSERTNX": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CF.LOADCHUNK": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CF.MEXISTS": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CF.RESERVE": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CF.SCANDUMP": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
   "CLIENT": {
    "changes": [],
    "removed": null,
@@ -579,7 +704,33 @@
    "since": "1.1.0"
   },
   "CLIENT|NO-TOUCH": {
-   "changes": [],
+   "changes": [
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Accepted; has no effect \u2014 key access times are recorded only while an LRU/LFU `maxmemory-policy` is selected, and not per client",
+         "section": "Server commands",
+         "subsection": "CLIENT subcommands",
+         "syntax": "CLIENT NO-TOUCH ON|OFF"
+        }
+       ],
+       "to": [
+        {
+         "notes": "This connection's reads record no use of the keys they find, so a key's access time or count does not move for them \u2014 except `TOUCH`, which still touches, as in Redis. Its writes count as uses: a key it makes is born used, and, unlike Redis, a key it writes over or changes in place is marked used too; so does a script it runs with `EVAL`, `EVALSHA` or `FCALL` for the keys the script declares (`EVAL_RO`, `EVALSHA_RO` and `FCALL_RO` do not). Shown as the `T` flag in `CLIENT LIST` and `CLIENT INFO`. `RESET` turns it off",
+         "section": "Server commands",
+         "subsection": "CLIENT subcommands",
+         "syntax": "CLIENT NO-TOUCH ON|OFF"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
+    }
+   ],
    "removed": null,
    "since": "1.1.0"
   },
@@ -862,8 +1013,39 @@
    "removed": null,
    "since": "1.1.0"
   },
-  "CLUSTER|FAILOVER": {
+  "CLUSTER|DROPORPHANS": {
    "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CLUSTER|FAILOVER": {
+   "changes": [
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Manually promote this replica. By default the master pauses writes and the replica catches up before it stands for election, so nothing acknowledged is lost. `FORCE` skips that handshake (the master may be unreachable) but still wins an election; `TAKEOVER` skips the election too (dangerous).",
+         "section": "Cluster",
+         "subsection": "Replication and failover",
+         "syntax": "CLUSTER FAILOVER [FORCE | TAKEOVER]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Manually promote this replica. By default the master pauses writes and the replica catches up before it stands for election, so nothing acknowledged is lost. `FORCE` skips that handshake (the master may be unreachable) but still wins an election; `TAKEOVER` skips the election too (dangerous: see below).",
+         "section": "Cluster",
+         "subsection": "Replication and failover",
+         "syntax": "CLUSTER FAILOVER [FORCE | TAKEOVER]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
+    }
+   ],
    "removed": null,
    "since": "1.1.0"
   },
@@ -960,7 +1142,57 @@
    "since": "1.1.0"
   },
   "CLUSTER|MIGRATION": {
-   "changes": [],
+   "changes": [
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Import the ranges from the node that owns them (one source per command). Returns a task ID at once; the migration runs in the background.",
+         "section": "Cluster",
+         "subsection": "Migration",
+         "syntax": "CLUSTER MIGRATION IMPORT start-slot end-slot [start-slot end-slot ...]"
+        },
+        {
+         "notes": "The tasks this node knows of, as source or destination: `id`, `slots`, `source`, `dest`, `operation` (`import` / `migrate`), `state` (`in_progress`, `completed`, `failed`, `canceled`), `last_error`, `retries`, the three timestamps and `write_pause_ms`.",
+         "section": "Cluster",
+         "subsection": "Migration",
+         "syntax": "CLUSTER MIGRATION STATUS [ID task-id | ALL]"
+        },
+        {
+         "notes": "Cancel; returns the number of tasks cancelled. The source keeps the slots and the destination drops what it had received.",
+         "section": "Cluster",
+         "subsection": "Migration",
+         "syntax": "CLUSTER MIGRATION CANCEL <ID task-id | ALL>"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Import the ranges from the node that owns them (one source per command). Returns a task ID at once; the migration runs in the background.",
+         "section": "Cluster",
+         "subsection": "Migration",
+         "syntax": "CLUSTER MIGRATION IMPORT start-slot end-slot [start-slot end-slot ...]"
+        },
+        {
+         "notes": "The tasks this node knows of, as source or destination: `id`, `slots`, `source`, `dest`, `operation` (`import` / `migrate`), `state` (`in_progress`, `completed`, `failed`, `canceled`), `last_error`, `retries`, the three timestamps, `write_pause_ms` (how long client writes were held on the source, all told) and `capture_pause_ms` (the longest single hold while the source captured the slots). The source holds writes first while it lists the slots' key names (this hold grows with the number of keys), then for rounds of at most 1,024 keys or 4 ms of copying; one large key, or a time series with the series its compaction rules link it to, is copied in one hold, and each hold waits for the writes in flight, a long script included. When writes keep naming keys copied and keys not copied yet, one last hold copies every key left.",
+         "section": "Cluster",
+         "subsection": "Migration",
+         "syntax": "CLUSTER MIGRATION STATUS [ID task-id | ALL]"
+        },
+        {
+         "notes": "Cancel; returns the number of tasks cancelled. The source keeps the slots and the destination drops what it had received.",
+         "section": "Cluster",
+         "subsection": "Migration",
+         "syntax": "CLUSTER MIGRATION CANCEL <ID task-id | ALL>"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
+    }
+   ],
    "removed": null,
    "since": "1.1.0"
   },
@@ -1021,6 +1253,31 @@
       }
      ],
      "release": "1.2.1"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Returns the shard ID \u2014 own ID for masters, master's ID for replicas. So it changes when a replica takes over; in Redis a shard has an ID of its own that stays the same across failovers.",
+         "section": "Cluster",
+         "subsection": "Topology and persistence",
+         "syntax": "CLUSTER MYSHARDID"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Returns this node's shard ID, as Redis keeps it: a replica has its master's, and a replica that takes over keeps it, so a shard's ID stays the same across failovers.",
+         "section": "Cluster",
+         "subsection": "Topology and persistence",
+         "syntax": "CLUSTER MYSHARDID"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -1030,6 +1287,11 @@
    "changes": [],
    "removed": null,
    "since": "1.1.0"
+  },
+  "CLUSTER|ORPHANSLOTS": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
   },
   "CLUSTER|REPLICAS": {
    "changes": [
@@ -1114,7 +1376,33 @@
    "since": "1.1.0"
   },
   "CLUSTER|SHARDS": {
-   "changes": [],
+   "changes": [
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Per-shard summary including slots and node descriptions.",
+         "section": "Cluster",
+         "subsection": "Topology and persistence",
+         "syntax": "CLUSTER SHARDS"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Per-shard summary including slots and node descriptions. Every master that owns slots has an entry of its own; a failed master without slots is shown in the entry of the master of its shard that took over, as in Redis.",
+         "section": "Cluster",
+         "subsection": "Topology and persistence",
+         "syntax": "CLUSTER SHARDS"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
+    }
+   ],
    "removed": null,
    "since": "1.1.0"
   },
@@ -1184,6 +1472,36 @@
    "changes": [],
    "removed": null,
    "since": "1.1.0"
+  },
+  "CMS.INCRBY": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CMS.INFO": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CMS.INITBYDIM": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CMS.INITBYPROB": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CMS.MERGE": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "CMS.QUERY": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
   },
   "COMMAND": {
    "changes": [
@@ -1331,6 +1649,31 @@
       }
      ],
      "release": "1.2.1"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Reset the statistics INFO reports, among them `active_defrag_hits`, `active_defrag_misses` and `active_defrag_panics` (not `active_defrag_disabled_by_panics`, which is a state). Returns OK",
+         "section": "Server commands",
+         "subsection": null,
+         "syntax": "CONFIG RESETSTAT"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Reset the statistics INFO reports, among them `active_defrag_hits`, `active_defrag_misses`, `active_defrag_panics`, `active_defrag_passes` and `active_defrag_slabs_emptied` (not `active_defrag_disabled_by_panics`, which is a state), and the `scripts_*` counts of how scripts were run. Returns OK",
+         "section": "Server commands",
+         "subsection": null,
+         "syntax": "CONFIG RESETSTAT"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -1387,6 +1730,31 @@
       }
      ],
      "release": "1.2.1"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Persist the current runtime config to the file the server was started with (default `/etc/kividb/kividb.conf`). A server started without one (the file was not there at startup) replies `ERR The server is running without a config file` and writes nothing, as Redis does. Atomic write via tmpfile-rename. Keeps the file's mode, and its owner when run as root; a new file is `0600`. Redis resets the mode to `0644` less the umask instead",
+         "section": "Server commands",
+         "subsection": null,
+         "syntax": "CONFIG REWRITE"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Persist the current runtime config to the file the server was started with (default `/etc/kividb/kividb.conf`). A server started without one (the file was not there at startup) replies `ERR The server is running without a config file` and writes nothing, as Redis does. A server that read `/etc/kividb/kividb.conf` only because it is the default path, without `--configfile` naming it, refuses too, and says to start it with `--configfile`. Atomic write via tmpfile-rename: the new file is synced before it replaces the old one, and the directory after; when the new file cannot be made, the old one is left as it is and the command replies with an error. Writes the current `requirepass`, `masterauth` and `masteruser`, quoted as Redis quotes them (`CONFIG GET` shows the passwords as `**redacted**`), and, when no `aclfile` is set, the ACL users as `user` lines (`default` first, passwords as `#<sha256>`), as Redis does; every value is written quoted where it needs it. Keeps the file's mode, and its owner when run as root; a new file is `0600`. Redis resets the mode to `0644` less the umask instead",
+         "section": "Server commands",
+         "subsection": null,
+         "syntax": "CONFIG REWRITE"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -1418,6 +1786,31 @@
       }
      ],
      "release": "1.2.0"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "All or nothing: an unknown parameter, a value out of range, a parameter that cannot change at run time or one named twice is an error naming it, and none of the pairs is applied. `requirepass`, `slowlog-log-slower-than`, `slowlog-max-len`, `maxmemory`, `maxmemory-policy`, `maxmemory-samples`, `lfu-log-factor`, `lfu-decay-time`, `activedefrag`, `active-defrag-ignore-bytes`, `active-defrag-threshold-lower`, `active-defrag-cycle-max`, `appendonly`, `loglevel`, `repl-backlog-size`, `repl-backlog-ttl`, `repl-diskless-load`, `repl-replica-max-backlog-bytes`, `repl-replica-sync-max-backlog-bytes`, `shutdown-timeout` all apply immediately at runtime without restart",
+         "section": "Server commands",
+         "subsection": null,
+         "syntax": "CONFIG SET param value [param value ...]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "All or nothing: an unknown parameter, a value out of range, a parameter that cannot change at run time or one named twice is an error naming it, and none of the pairs is applied. `requirepass`, `slowlog-log-slower-than`, `slowlog-max-len`, `maxmemory`, `maxmemory-policy`, `maxmemory-samples`, `lfu-log-factor`, `lfu-decay-time`, `activedefrag`, `allocator-give-back`, `active-defrag-ignore-bytes`, `active-defrag-threshold-lower`, `active-defrag-cycle-max`, `active-defrag-slab-waste-percent`, `active-defrag-slab-waste-bytes`, `active-defrag-full-slab-free-percent`, `appendonly`, `loglevel`, `repl-backlog-size`, `repl-backlog-ttl`, `repl-diskless-load`, `repl-replica-max-backlog-bytes`, `repl-replica-sync-max-backlog-bytes`, `set-max-intset-entries`, `set-max-listpack-entries`, `set-max-listpack-value`, `hash-max-listpack-entries`, `hash-max-listpack-value` (and their `ziplist` names), `shutdown-timeout` all apply immediately at runtime without restart",
+         "section": "Server commands",
+         "subsection": null,
+         "syntax": "CONFIG SET param value [param value ...]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -1512,6 +1905,37 @@
       }
      ],
      "release": "1.2.1"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Any other subcommand, including Redis's `RELOAD`, `LOADAOF` and `CHANGE-REPL-ID`, or one with the wrong number of arguments, is refused with Redis's `ERR unknown subcommand or wrong number of arguments for '<name>'. Try DEBUG HELP.`",
+         "section": "Server commands",
+         "subsection": null,
+         "syntax": "DEBUG ..."
+        }
+       ],
+       "to": [
+        {
+         "notes": "`DEBUG` is refused to every client by default (`no`), with Redis's `ERR DEBUG command not allowed. ...`; `yes` allows it; `local` allows it to clients on loopback only. Set at startup, on the command line or in the config file; `CONFIG GET` reports it and `CONFIG SET` refuses it, as in Redis. The ACL is checked first. Start the server with `--enable-debug-command yes` for tools and tests that use the subcommands below",
+         "section": "Server commands",
+         "subsection": null,
+         "syntax": "--enable-debug-command no|yes|local"
+        },
+        {
+         "notes": "Any other subcommand, including Redis's `RELOAD`, `LOADAOF` and `CHANGE-REPL-ID`, or one with the wrong number of arguments, is refused with Redis's `ERR unknown subcommand or wrong number of arguments for '<name>'. Try DEBUG HELP.`",
+         "section": "Server commands",
+         "subsection": null,
+         "syntax": "DEBUG ..."
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -1533,7 +1957,33 @@
    "since": "1.2.1"
   },
   "DEBUG|OBJECT": {
-   "changes": [],
+   "changes": [
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "The key's encoding, serialized length and last use, in Redis's order of fields. A key past its time is shown while it is still there, and looking is not a use. `Value at` is `0x0` and `refcount` `1`; `serializedlength` is the length in a `DUMP`, not Redis's RDB; `lru` and `lru_seconds_idle` are 0 unless an LRU or LFU policy (or `key-access-tracking`) is on. `ERR no such key` for a missing key",
+         "section": "Server commands",
+         "subsection": null,
+         "syntax": "DEBUG OBJECT key"
+        }
+       ],
+       "to": [
+        {
+         "notes": "The key's encoding, serialized length and last use, in Redis's order of fields. A key past its time is shown while it is still there, and looking is not a use. `Value at` is `0x0` and `refcount` `1`; `serializedlength` is the length in a `DUMP`, not Redis's RDB; `lru` and `lru_seconds_idle` are 0 unless an LRU or LFU policy (or `key-access-tracking yes`) is on. `ERR no such key` for a missing key",
+         "section": "Server commands",
+         "subsection": null,
+         "syntax": "DEBUG OBJECT key"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
+    }
+   ],
    "removed": null,
    "since": "1.2.1"
   },
@@ -1639,6 +2089,31 @@
       }
      ],
      "release": "1.2.1"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Serialize the value at key to a binary string in KiviDB's snapshot format with a 10-byte CRC64 envelope; returns nil if key missing or expired; TimeSeries and VectorSet keys are not portable",
+         "section": "Generic commands",
+         "subsection": "Serialization",
+         "syntax": "DUMP key"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Serialize the value at key to a binary string in KiviDB's snapshot format with a 10-byte CRC64 envelope; returns nil if the key does not exist or has expired; TimeSeries, VectorSet and t-digest payloads are KiviDB's own: they restore on KiviDB nodes, not on Redis; Bloom filters, Cuckoo filters, Count-min sketches and Top-K sketches are written in Redis's format, which Redis restores",
+         "section": "Generic commands",
+         "subsection": "Serialization",
+         "syntax": "DUMP key"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -1917,6 +2392,31 @@
       }
      ],
      "release": "1.2.0"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Aggregate the documents a query matches. Reducers: `COUNT`, `COUNT_DISTINCT`, `COUNT_DISTINCTISH`, `SUM`, `AVG`, `MIN`, `MAX`, `STDDEV`, `QUANTILE`, `TOLIST` (a list of the distinct values), `FIRST_VALUE [BY @prop [ASC|DESC]]`, `RANDOM_SAMPLE`, and `COLLECT` (Redis 8.8: the group's documents \u2014 `FIELDS * | n @field \u2026`, with `SORTBY`, `LIMIT` and `DISTINCT` inside the group). Groups come out in the order they first appear. `ADDSCORES` gives each row `@__score`. `WITHCURSOR` returns the first `COUNT` rows and a cursor for `FT.CURSOR READ`. On an `ON JSON` index, fields go by the names the schema gives their paths. `TIMEOUT` is the same as on `FT.SEARCH`, and holds the scan, a `KNN` step, and `GROUPBY`, `APPLY`, `FILTER` and `SORTBY` to it; a step cut short keeps what it finished, and `LIMIT` still applies. Each `FT.CURSOR READ` page of a timed-out aggregation carries the warning",
+         "section": "Vector Search commands (FT.*)",
+         "subsection": "Search",
+         "syntax": "FT.AGGREGATE index query [LOAD n @field \u2026 | LOAD *] [ADDSCORES] [GROUPBY n @prop ... REDUCE fn n arg ... [AS name] \u2026] [APPLY expr AS name] [FILTER expr] [SORTBY n @prop [ASC|DESC] \u2026 [MAX n]] [LIMIT offset count] [TIMEOUT ms] [WITHCURSOR [COUNT n] [MAXIDLE ms]] [PARAMS \u2026]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Aggregate the documents a query matches. Reducers: `COUNT`, `COUNT_DISTINCT`, `COUNT_DISTINCTISH`, `SUM`, `AVG`, `MIN`, `MAX`, `STDDEV`, `QUANTILE`, `TOLIST` (a list of the distinct values), `FIRST_VALUE [BY @prop [ASC|DESC]]`, `RANDOM_SAMPLE`, and `COLLECT` (Redis 8.8: the group's documents \u2014 `FIELDS * | n @field \u2026`, with `SORTBY`, `LIMIT` and `DISTINCT` inside the group). Groups come out in the order they first appear. `ADDSCORES` gives each row `@__score`. `WITHCURSOR` returns the first `COUNT` rows and a cursor for `FT.CURSOR READ`. On an `ON JSON` index, fields go by the names the schema gives their paths. `TIMEOUT` is the same as on `FT.SEARCH`, and holds the scan, a `KNN` step, and `GROUPBY`, `APPLY`, `FILTER` and `SORTBY` to it; a step cut short keeps what it finished, and `LIMIT` still applies. Each `FT.CURSOR READ` page of a timed-out aggregation carries the warning. Rows come in the order their documents were written, as in Redis; rows level on every `SORTBY` key keep that order, or its reverse when the last key is `DESC`",
+         "section": "Vector Search commands (FT.*)",
+         "subsection": "Search",
+         "syntax": "FT.AGGREGATE index query [LOAD n @field \u2026 | LOAD *] [ADDSCORES] [GROUPBY n @prop ... REDUCE fn n arg ... [AS name] \u2026] [APPLY expr AS name] [FILTER expr] [SORTBY n @prop [ASC|DESC] \u2026 [MAX n]] [LIMIT offset count] [TIMEOUT ms] [WITHCURSOR [COUNT n] [MAXIDLE ms]] [PARAMS \u2026]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -2019,6 +2519,31 @@
       }
      ],
      "release": "1.2.0"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Create a search index; supported field types: `TEXT`, `TAG`, `NUMERIC`, `VECTOR`; backfills existing keys on creation. TEXT words are indexed with their stems, as in Redis, in the index's `LANGUAGE` (English by default) or the one a document names in its `LANGUAGE_FIELD` (hashes); `NOSTEM` turns that off for a field, and words shorter than `MINSTEMLEN` (`search-min-stem-len`, 4) are not stemmed. Snowball stemmers for Arabic, Danish, Dutch, English, Finnish, French, German, Greek, Hungarian, Italian, Norwegian, Portuguese, Romanian, Russian, Spanish, Swedish, Tamil and Turkish; Redis's other languages are accepted and not stemmed. `ON HASH` indexes hashes (including ones with field TTLs) by field name. `ON JSON` indexes JSON documents by JSONPath (`$.title AS title TEXT`): a string is a TEXT or TAG value, an array of strings is several tags or words, a boolean is the tag `true` / `false`, a number a NUMERIC value, an array of numbers a vector. `FT.SEARCH` returns a JSON document whole under `$`, and `RETURN` takes schema names or paths",
+         "section": "Vector Search commands (FT.*)",
+         "subsection": "Index lifecycle",
+         "syntax": "FT.CREATE index ON HASH|JSON PREFIX n prefix [...] [LANGUAGE lang] [LANGUAGE_FIELD field] [STOPWORDS n word \u2026] SCHEMA field [AS name] type [options ...]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Create a search index; supported field types: `TEXT`, `TAG`, `NUMERIC`, `GEO`, `GEOSHAPE`, `VECTOR`; backfills existing keys on creation. `FILTER expr` restricts the index (`ON HASH` and `ON JSON`) to the documents the expression accepts, through the first scan, live writes, `FT.ALTER`, `RENAME`, `COPY`, `RESTORE`, expiry, snapshots and AOF rewrites; `FT.INFO` shows it as `filter` under `index_definition`. `NOFREQS` counts a word once in a document however often it is in it (an index made before 1.3.0 with it keeps counting frequencies until it is made again). A `PHONETIC dm:en`, `dm:fr`, `dm:pt` or `dm:es` TEXT field also indexes each word's Double Metaphone code, so that `jon` finds `John`. A `GEO` field holds `\"lon,lat\"` (a JSON one that string or an array of them); a document whose `GEO` field holds no point is left out of the index. A `GEOSHAPE FLAT` or `GEOSHAPE SPHERICAL` field holds a WKT `POINT` or `POLYGON` (see [docs/SEARCH.md](docs/SEARCH.md#geoshape-fields)). TEXT words are indexed with their stems, as in Redis, in the index's `LANGUAGE` (English by default) or the one a document names in its `LANGUAGE_FIELD` (hashes); `NOSTEM` turns that off for a field, and words shorter than `MINSTEMLEN` (`search-min-stem-len`, 4) are not stemmed. Snowball stemmers for Arabic, Danish, Dutch, English, Finnish, French, German, Greek, Hungarian, Italian, Norwegian, Portuguese, Romanian, Russian, Spanish, Swedish, Tamil and Turkish; Redis's other languages are accepted and not stemmed. `ON HASH` indexes hashes (including ones with field TTLs) by field name. `ON JSON` indexes JSON documents by JSONPath (`$.title AS title TEXT`): a string is a TEXT or TAG value, an array of strings is several tags or words, a boolean is the tag `true` / `false`, a number a NUMERIC value, an array of numbers a vector. `FT.SEARCH` returns a JSON document whole under `$`, and `RETURN` takes schema names or paths",
+         "section": "Vector Search commands (FT.*)",
+         "subsection": "Index lifecycle",
+         "syntax": "FT.CREATE index ON HASH|JSON PREFIX n prefix [...] [LANGUAGE lang] [LANGUAGE_FIELD field] [STOPWORDS n word \u2026] [NOFREQS] [FILTER expr] SCHEMA field [AS name] type [options ...]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -2131,6 +2656,31 @@
       }
      ],
      "release": "1.2.0"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Combined text + vector search with score fusion. Default fusion is RRF (rank-based). LINEAR uses min-max-normalized scores with ALPHA (text) and BETA (vector) weights. Returns ranked merged result list with hybrid_score, text_score, vsim_score per row (renameable via YIELD_SCORE_AS). Supports the full FT.AGGREGATE pipeline tail (GROUPBY/REDUCE/APPLY/FILTER) for further transformation. Does not take `TIMEOUT` (an error before the pipeline clauses, ignored among them), and `search-timeout` does not apply: it runs to the end",
+         "section": "Vector Search commands (FT.*)",
+         "subsection": "Search",
+         "syntax": "FT.HYBRID index SEARCH query [YIELD_SCORE_AS name] VSIM @field $param [KNN count K k [EF_RUNTIME n]] [YIELD_SCORE_AS name] [COMBINE RRF|LINEAR count [WINDOW w] [CONSTANT c] [ALPHA a] [BETA b] [YIELD_SCORE_AS name]] [LIMIT off cnt] [SORTBY count field [ASC|DESC]] [NOSORT] [LOAD count @field ...] [LOAD *] PARAMS n k v ... [GROUPBY ...] [REDUCE ...] [APPLY expr AS name] [FILTER expr]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Combined text + vector search with score fusion, as Redis 8.10 runs it. The text query is scored by `SCORER` as `FT.SEARCH` scores it (default `BM25STD`; the name in capitals, else `No such scorer`); the vector query takes the nearest `K` (default 10), or those within `RADIUS`, of the documents its own `FILTER` accepts. Each list is cut to `WINDOW` (default 20), then fused: `RRF` (default, `CONSTANT` 60) sums 1 / (constant + rank); `LINEAR` sums `ALPHA` x the text score and `BETA` x the vector similarity (defaults 0.3 and 0.7), the similarity being 1 / (1 + d) for L2, 1 - d/2 for COSINE and (1 + d)/2 for IP, as Redis yields it. Results are by fused score, best first. The reply is `total_results`, `results`, `warnings`, `execution_time` (a map under RESP3), a row being `__key` and `__score`, or the fields `LOAD`ed; `YIELD_SCORE_AS` adds the text, vector or fused score under that name (the fused one in place of `__score`). The steps after the clauses (`LOAD`, `APPLY`, a `FILTER` after the `VSIM` clause, `GROUPBY`, `SORTBY`) run on the fused rows, and `total_results` counts what they leave, before `LIMIT`. `TIMEOUT` (or `search-timeout`) bounds both queries and the steps. A query cut short: `ON_TIMEOUT` `return` and `return_strict` reply with what was found and a warning for each part cut short (`Timeout limit was reached (SEARCH)`, `(VSIM)`), as Redis does; `fail` replies with `SEARCH_TIMEOUT Timeout limit was reached`. `CONSTANT`, `ALPHA` and `BETA` must be finite. Not taken: `EXPLAINSCORE`, `WITHCURSOR`, and JSON paths (`$.x`) in `LOAD`; `DIALECT` and the vector side's `POLICY` are refused, as in Redis. In a cluster of more than one master it is refused (`FT.HYBRID is not supported across a cluster's masters yet`): it is not yet answered from every master",
+         "section": "Vector Search commands (FT.*)",
+         "subsection": "Search",
+         "syntax": "FT.HYBRID index SEARCH query [SCORER name] [YIELD_SCORE_AS name] VSIM @field $param [KNN count K k [EF_RUNTIME n] [SHARD_K_RATIO r] | RANGE count RADIUS r [EPSILON e]] [FILTER filter] [YIELD_SCORE_AS name] [COMBINE RRF count [CONSTANT c] [WINDOW w] [YIELD_SCORE_AS name] | COMBINE LINEAR count [ALPHA a BETA b] [WINDOW w] [YIELD_SCORE_AS name]] [LIMIT offset num] [SORTBY nargs @field [ASC|DESC] ... | NOSORT] [PARAMS n k v ...] [TIMEOUT ms] [FORMAT fmt] [LOAD count @field [AS name] ... | LOAD *] [GROUPBY ... [REDUCE ...]] [APPLY expr AS name] [FILTER expr]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -2162,6 +2712,31 @@
       }
      ],
      "release": "1.2.0"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Return index metadata: name, type, prefixes, field schemas, field count. For indexes with HNSW fields, additionally returns `hnsw_live_count` / `hnsw_tombstone_count` / `hnsw_tombstone_ratio` / `hnsw_compaction_in_progress` (mirroring the first HNSW field for backwards compatibility) plus an `hnsw_indexes` nested array with per-field stats. With a TEXT field, `num_terms` (words seen), `num_records` (word, field and document triples) and what the TEXT index holds in bytes: `text_terms_bytes`, `text_postings_bytes`, `text_docs_bytes`",
+         "section": "Vector Search commands (FT.*)",
+         "subsection": "Index lifecycle",
+         "syntax": "FT.INFO index"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Return index metadata: name, type, prefixes, field schemas, field count. For indexes with HNSW fields, additionally returns `hnsw_live_count` / `hnsw_tombstone_count` / `hnsw_tombstone_ratio` / `hnsw_compaction_in_progress` (mirroring the first HNSW field for backwards compatibility) plus an `hnsw_indexes` nested array with per-field stats. With a TEXT field, `num_terms` (words seen), `num_records` (word, field and document triples) and what the TEXT index holds in bytes: `text_terms_bytes`, `text_postings_bytes`, `text_docs_bytes`. `num_docs` is the documents the index holds (in a cluster, those in the slots the node serves). An index created with `SKIPINITIALSCAN` holds the documents written since it was created; `SKIPINITIALSCAN` is not saved with the index, so after a restart, and on a replica after a full resync, it holds every document under its prefixes, and `num_docs` there can be higher than on the master",
+         "section": "Vector Search commands (FT.*)",
+         "subsection": "Index lifecycle",
+         "syntax": "FT.INFO index"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -2198,6 +2773,31 @@
       }
      ],
      "release": "1.2.0"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Search an index; supports pure KNN (`*=>[KNN k @field $param AS alias]`), pure text/filter queries (`@field:token`, `@field:{tag}`, `@field:[lo hi]`, `*`), and hybrid pre-filter KNN. A word also finds its stem (`VERBATIM`: not; `LANGUAGE`: stemmed in that language). Scores are Redis 8.10's: `SCORER` `BM25STD` (default), `BM25STD.TANH`, `BM25`, `TFIDF`, `TFIDF.DOCNORM`, `DISMAX`, `DOCSCORE`, `HAMMING` (no payloads: 0). `TIMEOUT` is milliseconds, `0` no limit; omitted, `search-timeout` (`FT.CONFIG TIMEOUT`) is used, which is `0` unless set. The scan, the order of the matches (and `SORTBY`), and a filtered KNN's nearest-neighbour step are held to it. A query cut short: `search-on-timeout` (`FT.CONFIG ON_TIMEOUT`) `return` replies with what was found, `total_results` being that partial count (RESP3 puts `Timeout limit was reached` in `warning`; over RESP2 the client gets no signal); `fail` and `return_strict` reply with that as an error. A query that finishes, however late, is not reported as timed out. In a cluster, each master reports whether its part timed out and the coordinator applies `ON_TIMEOUT`",
+         "section": "Vector Search commands (FT.*)",
+         "subsection": "Search",
+         "syntax": "FT.SEARCH index query [VERBATIM] [LANGUAGE lang] [SCORER name] [PARAMS n k v ...] [RETURN n field ...] [LIMIT offset count] [TIMEOUT ms] [DIALECT 2]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Search an index; supports pure KNN (`*=>[KNN k @field $param AS alias]`), pure text/filter queries (`@field:token`, `@field:{tag}`, `@field:[lo hi]`, `*`), and hybrid pre-filter KNN. A word also finds its stem (`VERBATIM`: not; `LANGUAGE`: stemmed in that language). Scores are Redis 8.10's: `SCORER` `BM25STD` (default), `BM25STD.TANH`, `BM25`, `TFIDF`, `TFIDF.DOCNORM`, `DISMAX`, `DOCSCORE`, `HAMMING` (no payloads: 0). `TIMEOUT` is milliseconds, `0` no limit; omitted, `search-timeout` (`FT.CONFIG TIMEOUT`) is used, which is `0` unless set. The scan, the order of the matches (and `SORTBY`), and a filtered KNN's nearest-neighbour step are held to it. A query cut short: `search-on-timeout` (`FT.CONFIG ON_TIMEOUT`) `return` and `return-strict` (`return_strict` is the same) reply with what was found, `total_results` being that partial count (RESP3 puts `Timeout limit was reached` in `warning`; over RESP2 the client gets no signal); `fail` replies with that as an error. A query that finishes, however late, is not reported as timed out. In a cluster, each master reports whether its part timed out and the coordinator applies `ON_TIMEOUT`. Documents with equal `SORTBY` values come in the order they were written, as in Redis: `ASC` first written first, `DESC` the reverse, documents without the value last; without `SORTBY`, matches that score the same come in the order they were written, and so do vectors as near in an index with TAG, NUMERIC or TEXT fields. A write that names a field of the index makes its document the last written (see docs/SEARCH.md for the limits). A query that names no `DIALECT` is read in the default dialect, 1 unless `search-default-dialect` (or `FT.CONFIG SET DEFAULT_DIALECT`) says otherwise, as in Redis. `INFIELDS n field ...` limits the text clauses to the fields named; `GEOFILTER` is the same as an `@field:[lon lat radius unit]` clause. A hash field past its deadline is not found, matched or returned",
+         "section": "Vector Search commands (FT.*)",
+         "subsection": "Search",
+         "syntax": "FT.SEARCH index query [VERBATIM] [LANGUAGE lang] [SCORER name] [PARAMS n k v ...] [RETURN n field ...] [LIMIT offset count] [TIMEOUT ms] [INFIELDS n field ...] [GEOFILTER field lon lat radius unit] [DIALECT n]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -2682,12 +3282,64 @@
    "since": "1.1.0"
   },
   "HRANDFIELD": {
-   "changes": [],
+   "changes": [
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Return random field(s); negative count allows repeats",
+         "section": "Hash commands",
+         "subsection": null,
+         "syntax": "HRANDFIELD key [count [WITHVALUES]]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Return random field(s); negative count allows repeats; a count of the size or more returns all fields, in `HGETALL` order. Reads the fields it picks: O(count)",
+         "section": "Hash commands",
+         "subsection": null,
+         "syntax": "HRANDFIELD key [count [WITHVALUES]]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
+    }
+   ],
    "removed": null,
    "since": "1.1.0"
   },
   "HSCAN": {
-   "changes": [],
+   "changes": [
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Incrementally iterate fields and values; `NOVALUES` returns field names only. Cursors are stable positions, as for `SCAN`",
+         "section": "Hash commands",
+         "subsection": null,
+         "syntax": "HSCAN key cursor [MATCH pattern] [COUNT count] [NOVALUES]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Incrementally iterate fields and values; `NOVALUES` returns field names only. Cursors are stable positions, as for `SCAN`. A hash kept as a `listpack` or `listpackex` (see `OBJECT ENCODING`) comes back whole in one reply, in the order its fields were set, with cursor 0, whatever `COUNT` says, as in Redis",
+         "section": "Hash commands",
+         "subsection": null,
+         "syntax": "HSCAN key cursor [MATCH pattern] [COUNT count] [NOVALUES]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
+    }
+   ],
    "removed": null,
    "since": "1.1.0"
   },
@@ -2805,6 +3457,31 @@
       }
      ],
      "release": "1.2.1"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Return server info; sections include `server`, `keyspace`, `replication`, `errorstats` (per-error reply counters), `all`, etc. `INFO commandstats` has, for each command that has been called, `calls`, `usec`, `usec_per_call`, `rejected_calls` and `failed_calls`, and the Redis 8.8 slowlog fields `slowlog_count`, `slowlog_time_ms_sum` and `slowlog_time_ms_max`. `INFO memory` reports `used_memory` (allocated bytes \u2014 what `maxmemory` is compared with), `used_memory_rss`, `maxmemory_policy`, the slabs of string values (`value_slab_bytes`, and `value_slab_live_bytes` in them) and active defrag's `active_defrag_running`, `active_defrag_hits` (values moved), `active_defrag_misses` (left, being held), `active_defrag_panics` (passes that panicked: each panic is caught and logged at `ERROR` with its file and line, the slabs the pass was emptying are put back in use, and the next pass comes 1, 2, 4, then 8 seconds later) and `active_defrag_disabled_by_panics` (1 once 5 passes in a row have panicked with none ending between them: active defrag has then turned itself off, `CONFIG GET activedefrag` says `no`, and `CONFIG SET activedefrag yes` sent while it is off turns it back on and sets this to 0; sent while it is on, it changes nothing. It is not kept across a restart: after a `CONFIG REWRITE`, which writes `activedefrag no` then, the server starts with active defrag off and this at 0, and the `ERROR` line \"active defrag turned itself off\" in the log says why); `INFO stats` reports `evicted_keys`",
+         "section": "Server commands",
+         "subsection": null,
+         "syntax": "INFO [section [section ...]]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Return server info; sections include `server`, `keyspace`, `replication`, `errorstats` (per-error reply counters), `all`, etc. `INFO memory` has `value_slab_full_free_bytes` (the free blocks of the slabs too full to be used for blocks again) and `active_defrag_passes`, `active_defrag_slabs_emptied`, `active_defrag_last_pass_ms` beside the other `active_defrag_*` fields (see docs/CONFIGURATION.md, \"Active defrag\"). `INFO commandstats` has, for each command that has been called, `calls`, `usec`, `usec_per_call`, `rejected_calls` and `failed_calls`, and the Redis 8.8 slowlog fields `slowlog_count`, `slowlog_time_ms_sum` and `slowlog_time_ms_max`. `INFO memory` reports `used_memory` (allocated bytes \u2014 what `maxmemory` is compared with), `used_memory_rss`, `maxmemory_policy`, the slabs of string values (`value_slab_bytes`, and `value_slab_live_bytes` in them), `allocator_trims` (times free memory was given back to the system, once the server was idle, after a large delete or once RSS had grown far above `used_memory`, as on a replica that has applied a heavy stream; `allocator-give-back no` turns that off) and `allocator_trims_skipped_busy` (times it was put off because the server was busy), and active defrag's `active_defrag_running`, `active_defrag_hits` (values moved), `active_defrag_misses` (left, being held), `active_defrag_panics` (passes that panicked: each panic is caught and logged at `ERROR` with its file and line, the slabs the pass was emptying are put back in use, and the next pass comes 1, 2, 4, then 8 seconds later) and `active_defrag_disabled_by_panics` (1 once 5 passes in a row have panicked with none ending between them: active defrag has then turned itself off, `CONFIG GET activedefrag` says `no`, and `CONFIG SET activedefrag yes` sent while it is off turns it back on and sets this to 0; sent while it is on, it changes nothing. It is not kept across a restart: after a `CONFIG REWRITE`, which writes `activedefrag no` then, the server starts with active defrag off and this at 0, and the `ERROR` line \"active defrag turned itself off\" in the log says why); `INFO stats` reports `evicted_keys`, and, in a build with Lua, how scripts were run: `scripts_run_beside_others`, `scripts_run_alone_*` by reason, `scripts_handed_to_runner`, `scripts_offloaded_to_pool`, and `scripts_alone_runs` and `scripts_in_alone_runs` for the runs of quick scripts that run alone and the takes of the gate in them (see [docs/SCRIPTS.md](docs/SCRIPTS.md#seeing-how-scripts-run))",
+         "section": "Server commands",
+         "subsection": null,
+         "syntax": "INFO [section [section ...]]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -3127,6 +3804,31 @@
       }
      ],
      "release": "1.2.1"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Return all keys matching a glob pattern; O(N) over the full keyspace \u2014 avoid in production hot paths",
+         "section": "Generic commands",
+         "subsection": "Key iteration",
+         "syntax": "KEYS pattern"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Return all keys matching a glob pattern; O(N) over the full keyspace \u2014 avoid in production hot paths. Other commands do not wait for it: past 65,536 keys it runs on a thread of its own, and it lets a write that waits for a shard in between parts of the shard. So unlike Redis's it is not the keyspace at one instant: a key there, unchanged, for the whole command is listed, no key is listed twice, and a key written or deleted meanwhile may be listed or not. Inside `MULTI`/`EXEC` or a script it runs where it is called, on the thread of the connection or script. A write to a shard being walked waits at most for one part of 4,096 buckets of it, or for the whole shard when its table is resized during the walk",
+         "section": "Generic commands",
+         "subsection": "Key iteration",
+         "syntax": "KEYS pattern"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -3615,7 +4317,45 @@
    "since": "1.1.0"
   },
   "OBJECT|ENCODING": {
-   "changes": [],
+   "changes": [
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "The encoding Redis would use for the value, from its size and the `*-max-listpack-*` / `set-max-intset-entries` settings: `int`, `embstr` or `raw` for strings; `listpack` or `quicklist` for lists; `listpack`, `intset` or `hashtable` for sets; `listpack` or `hashtable` for hashes; `listpack` or `skiplist` for sorted sets; `stream`. KiviDB stores each type one way internally; the name is for clients and tests that look at it",
+         "section": "Generic commands",
+         "subsection": "Key introspection",
+         "syntax": "OBJECT ENCODING key"
+        },
+        {
+         "notes": "The encoding Redis would use for the value, from its size and the `*-max-listpack-*` / `set-max-intset-entries` settings: `int`, `embstr` or `raw` for strings; `listpack` or `quicklist` for lists; `listpack`, `intset` or `hashtable` for sets; `listpack` or `hashtable` for hashes; `listpack` or `skiplist` for sorted sets; `stream`. KiviDB stores each type one way internally; the name is for clients and tests that look at it",
+         "section": "Server commands",
+         "subsection": null,
+         "syntax": "OBJECT ENCODING key"
+        }
+       ],
+       "to": [
+        {
+         "notes": "The encoding Redis would use for the value, from its size and the `*-max-listpack-*` / `set-max-intset-entries` settings: `int`, `embstr` or `raw` for strings; `listpack` or `quicklist` for lists; `listpack`, `intset` or `hashtable` for sets; `listpack` or `hashtable` for hashes; `listpack` or `skiplist` for sorted sets; `stream`. For a set it is the form KiviDB keeps it in: `intset` for a sorted array of integers (up to `set-max-intset-entries` members, all canonical integers), `listpack` for one block of members (up to `set-max-listpack-entries` members of up to `set-max-listpack-value` bytes), `hashtable` for a table; a set goes from one to the next as members come and never back, as in Redis. For a hash too: `listpack` for one block of fields and values (up to `hash-max-listpack-entries` fields, no field or value longer than `hash-max-listpack-value` bytes), `listpackex` for such a block when a field has a TTL, `hashtable` for a table; never back. For a list too: `listpack` while its elements fit one chunk (up to 64 elements, none longer than 1,024 bytes), `quicklist` for several chunks or once an element longer than 1,024 bytes has made the list keep its elements apart; Redis decides by `list-max-listpack-size` (8 kB) instead, see [COMPATIBILITY](docs/COMPATIBILITY.md). For a sorted set too: `listpack` for one block of members and scores (up to `zset-max-listpack-entries` members of up to `zset-max-listpack-value` bytes), `skiplist` for a table and a tree; never back. KiviDB keeps every other type one way internally; for those the name is for clients and tests that look at it",
+         "section": "Generic commands",
+         "subsection": "Key introspection",
+         "syntax": "OBJECT ENCODING key"
+        },
+        {
+         "notes": "The encoding Redis would use for the value, from its size and the `*-max-listpack-*` / `set-max-intset-entries` settings: `int`, `embstr` or `raw` for strings; `listpack` or `quicklist` for lists; `listpack`, `intset` or `hashtable` for sets; `listpack` or `hashtable` for hashes; `listpack` or `skiplist` for sorted sets; `stream`. For a set it is the form KiviDB keeps it in: `intset` for a sorted array of integers (up to `set-max-intset-entries` members, all canonical integers), `listpack` for one block of members (up to `set-max-listpack-entries` members of up to `set-max-listpack-value` bytes), `hashtable` for a table; a set goes from one to the next as members come and never back, as in Redis. For a hash too: `listpack` for one block of fields and values (up to `hash-max-listpack-entries` fields, no field or value longer than `hash-max-listpack-value` bytes), `listpackex` for such a block when a field has a TTL, `hashtable` for a table; never back. For a list too: `listpack` while its elements fit one chunk (up to 64 elements, none longer than 1,024 bytes), `quicklist` for several chunks or once an element longer than 1,024 bytes has made the list keep its elements apart; Redis decides by `list-max-listpack-size` (8 kB) instead, see [COMPATIBILITY](docs/COMPATIBILITY.md). For a sorted set too: `listpack` for one block of members and scores (up to `zset-max-listpack-entries` members of up to `zset-max-listpack-value` bytes), `skiplist` for a table and a tree; never back. KiviDB keeps every other type one way internally; for those the name is for clients and tests that look at it",
+         "section": "Server commands",
+         "subsection": null,
+         "syntax": "OBJECT ENCODING key"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
+    }
+   ],
    "removed": null,
    "since": "1.1.0"
   },
@@ -4242,6 +4982,31 @@
       }
      ],
      "release": "1.2.1"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Deserialize a value from a `DUMP` payload and store it at key; ttl is in milliseconds (0 = no expiry); `REPLACE` overwrites an existing key; `ABSTTL` treats ttl as a Unix timestamp in milliseconds; returns `BUSYKEY` error if key exists without `REPLACE`",
+         "section": "Generic commands",
+         "subsection": "Serialization",
+         "syntax": "RESTORE key ttl serialized-value [REPLACE] [ABSTTL] [IDLETIME seconds] [FREQ frequency]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Deserialize a value from a `DUMP` payload and store it at key; ttl is in milliseconds (0 = no expiry); `REPLACE` overwrites an existing key; `ABSTTL` treats ttl as a Unix timestamp in milliseconds; returns `BUSYKEY` error if key exists without `REPLACE`. Takes payloads written by Redis up to 8.12 (RDB version 17), each encoding included; two 8.12 types are refused with an error that names them and no key made: a roaring bitmap, and a set in the encoding that keeps a time to live per member. A Count-min sketch made with 8.12's `CELL_SIZE` is read when its counters are 4 bytes (the default). A payload of a newer RDB version is refused, naming its version. `MIGRATE` takes the same payloads",
+         "section": "Generic commands",
+         "subsection": "Serialization",
+         "syntax": "RESTORE key ttl serialized-value [REPLACE] [ABSTTL] [IDLETIME seconds] [FREQ frequency]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -4723,7 +5488,33 @@
    "since": "1.1.0"
   },
   "SSCAN": {
-   "changes": [],
+   "changes": [
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Incrementally iterate members; cursor 0 begins and ends a full iteration. Cursors are stable positions, as for `SCAN`",
+         "section": "Set commands",
+         "subsection": null,
+         "syntax": "SSCAN key cursor [MATCH pattern] [COUNT count]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Incrementally iterate members; cursor 0 begins and ends a full iteration. Cursors are stable positions, as for `SCAN`. A set kept as an `intset` or a `listpack` (see `OBJECT ENCODING`) comes back whole in one reply, with cursor 0, whatever `COUNT` says, as in Redis",
+         "section": "Set commands",
+         "subsection": null,
+         "syntax": "SSCAN key cursor [MATCH pattern] [COUNT count]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
+    }
+   ],
    "removed": null,
    "since": "1.1.0"
   },
@@ -4819,6 +5610,76 @@
    "removed": null,
    "since": "1.1.0"
   },
+  "TDIGEST.ADD": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TDIGEST.BYRANK": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TDIGEST.BYREVRANK": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TDIGEST.CDF": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TDIGEST.CREATE": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TDIGEST.INFO": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TDIGEST.MAX": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TDIGEST.MERGE": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TDIGEST.MIN": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TDIGEST.QUANTILE": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TDIGEST.RANK": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TDIGEST.RESET": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TDIGEST.REVRANK": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TDIGEST.TRIMMED_MEAN": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
   "TIME": {
    "changes": [
     {
@@ -4840,6 +5701,41 @@
    ],
    "removed": null,
    "since": "1.1.0"
+  },
+  "TOPK.ADD": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TOPK.COUNT": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TOPK.INCRBY": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TOPK.INFO": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TOPK.LIST": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TOPK.QUERY": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "TOPK.RESERVE": {
+   "changes": [],
+   "removed": null,
+   "since": "1.3.0"
   },
   "TOUCH": {
    "changes": [
@@ -4893,6 +5789,31 @@
       }
      ],
      "release": "1.2.1"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Append a sample. Use `*` for current time. Auto-creates the key if absent, with the options given. `ON_DUPLICATE` is the policy for this sample alone; KiviDB's older `ON DUPLICATE policy`, and `DUPLICATE_POLICY`, make it the series' own. A sample the policy refuses changes nothing. Returns the stored timestamp",
+         "section": "Time Series commands (TS.*)",
+         "subsection": "Adding samples",
+         "syntax": "TS.ADD key timestamp value [RETENTION ms] [ENCODING ...] [CHUNK_SIZE size] [DUPLICATE_POLICY policy] [ON_DUPLICATE policy] [LABELS label value ...]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Append a sample. Use `*` for current time. Auto-creates the key if absent, with the options given. `ON_DUPLICATE` is the policy for this sample alone; KiviDB's older `ON DUPLICATE policy`, and `DUPLICATE_POLICY`, make it the series' own. `IGNORE` suppresses duplicate/near-duplicate samples within the thresholds; an ignored sample is not stored, replies with the series' last timestamp, and changes nothing. A sample the policy refuses changes nothing. Returns the stored timestamp",
+         "section": "Time Series commands (TS.*)",
+         "subsection": "Adding samples",
+         "syntax": "TS.ADD key timestamp value [RETENTION ms] [ENCODING ...] [CHUNK_SIZE size] [DUPLICATE_POLICY policy] [ON_DUPLICATE policy] [IGNORE maxTimeDiff maxValDiff] [LABELS label value ...]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -4924,6 +5845,31 @@
       }
      ],
      "release": "1.2.1"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Update retention, chunk size, duplicate policy, or labels; what is given is set, `RETENTION 0` and `LABELS` with no pairs too. Updating labels atomically rebuilds the label index",
+         "section": "Time Series commands (TS.*)",
+         "subsection": "Data lifecycle",
+         "syntax": "TS.ALTER key [RETENTION ms] [CHUNK_SIZE size] [DUPLICATE_POLICY policy] [LABELS label value ...]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Update retention, chunk size, duplicate policy, ignore thresholds, or labels; what is given is set, `RETENTION 0` and `LABELS` with no pairs too. Updating labels atomically rebuilds the label index",
+         "section": "Time Series commands (TS.*)",
+         "subsection": "Data lifecycle",
+         "syntax": "TS.ALTER key [RETENTION ms] [CHUNK_SIZE size] [DUPLICATE_POLICY policy] [IGNORE maxTimeDiff maxValDiff] [LABELS label value ...]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -4980,6 +5926,31 @@
       }
      ],
      "release": "1.2.1"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Create a new time series. ENCODING is accepted but ignored \u2014 storage is always BTreeMap. `CHUNK_SIZE` is a multiple of 8 from 48 to 1048576; it is reported by `TS.INFO`. Without `DUPLICATE_POLICY`, a series (made here or by `TS.ADD`) takes `ts-duplicate-policy`: `last` unless set; RedisTimeSeries's default is `block`. See [Time series options](#time-series-options)",
+         "section": "Time Series commands (TS.*)",
+         "subsection": "Data lifecycle",
+         "syntax": "TS.CREATE key [RETENTION ms] [ENCODING COMPRESSED|UNCOMPRESSED] [CHUNK_SIZE size] [DUPLICATE_POLICY BLOCK|FIRST|LAST|MIN|MAX|SUM] [LABELS label value ...]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Create a new time series. ENCODING is accepted but ignored \u2014 storage is always BTreeMap. `CHUNK_SIZE` is a multiple of 8 from 48 to 1048576; it is reported by `TS.INFO`. Without `DUPLICATE_POLICY`, a series (made here or by `TS.ADD`) takes `ts-duplicate-policy`: `last` unless set; RedisTimeSeries's default is `block`. `IGNORE` suppresses duplicate/near-duplicate samples within the given time and value thresholds. See [Time series options](#time-series-options)",
+         "section": "Time Series commands (TS.*)",
+         "subsection": "Data lifecycle",
+         "syntax": "TS.CREATE key [RETENTION ms] [ENCODING COMPRESSED|UNCOMPRESSED] [CHUNK_SIZE size] [DUPLICATE_POLICY BLOCK|FIRST|LAST|MIN|MAX|SUM] [IGNORE maxTimeDiff maxValDiff] [LABELS label value ...]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -5125,7 +6096,33 @@
    "since": "1.1.0"
   },
   "TS.MADD": {
-   "changes": [],
+   "changes": [
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Append samples to one or more series in a single call. Auto-creates missing series. Returns an array of stored timestamps",
+         "section": "Time Series commands (TS.*)",
+         "subsection": "Adding samples",
+         "syntax": "TS.MADD key timestamp value [key timestamp value ...]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Append samples to one or more series in a single call. Auto-creates missing series. Applies each series' duplicate policy and IGNORE settings. Returns an array of stored timestamps",
+         "section": "Time Series commands (TS.*)",
+         "subsection": "Adding samples",
+         "syntax": "TS.MADD key timestamp value [key timestamp value ...]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
+    }
+   ],
    "removed": null,
    "since": "1.1.0"
   },
@@ -5268,7 +6265,33 @@
    "since": "1.1.0"
   },
   "VADD": {
-   "changes": [],
+   "changes": [
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Add or update an element with its vector; `FP32` accepts raw little-endian bytes, `VALUES n` accepts space-separated floats; returns 1 if new, 0 if updated; AOF-logged",
+         "section": "Vector Set commands (V*)",
+         "subsection": "Core commands",
+         "syntax": "VADD key [REDUCE dim] [DISTANCE L2|COSINE|INNERPRODUCT] (FP32 | VALUES num) vector element [SETATTR json] [NOQUANT|Q8|BIN] [EF n] [M n]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Add or update an element with its vector; `FP32` accepts raw little-endian bytes, `VALUES n` accepts space-separated floats; returns 1 if new, 0 if updated; AOF-logged. `NOQUANT`, `Q8` (int8 with a norm and range, as Redis) or `BIN` (one bit per component) is chosen when the set is made; a set made without one keeps f32 (Redis's default is `Q8`) and accepts any of them later, as 1.2 did; a set made with one refuses another with Redis's `asked quantization mismatch` error; a `VADD` without one is accepted into any set, in its quantization (Redis accepts it only into a `Q8` set). `M` (4 to 4096, default 16) and `EF` (1 to 1,000,000, default 200) set the graph's links per node and the candidates an insert explores, for the set the `VADD` makes; another `M` than the set's (16 when none is given) is refused with Redis's `asked M value mismatch with existing vector set`. They are not saved: a set loaded from a snapshot, restored or copied has 16 and 200, and takes any `M` (replicated and replayed writes take any too). `CAS` is accepted and changes nothing (see [How VSIM searches](#how-vsim-searches) for how the graph is linked)",
+         "section": "Vector Set commands (V*)",
+         "subsection": "Core commands",
+         "syntax": "VADD key [REDUCE dim] [DISTANCE L2|COSINE|INNERPRODUCT] (FP32 | VALUES num) vector element [SETATTR json] [NOQUANT|Q8|BIN] [EF n] [M n]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
+    }
+   ],
    "removed": null,
    "since": "1.1.0"
   },
@@ -5283,7 +6306,33 @@
    "since": "1.1.0"
   },
   "VEMB": {
-   "changes": [],
+   "changes": [
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Return the vector as an array of float strings; with `RAW`, return raw little-endian FP32 bytes",
+         "section": "Vector Set commands (V*)",
+         "subsection": "Vector retrieval",
+         "syntax": "VEMB key element [RAW]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Return the vector as doubles (dequantized for `Q8`; +1/-1 for `BIN`, as Redis); with `RAW`, Redis's array: the quantization (`f32`, `int8`, `bin`), the stored bytes (unit length; `BIN` in 64-bit words), the L2 norm, and for `int8` the range",
+         "section": "Vector Set commands (V*)",
+         "subsection": "Vector retrieval",
+         "syntax": "VEMB key element [RAW]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
+    }
+   ],
    "removed": null,
    "since": "1.1.0"
   },
@@ -5318,6 +6367,31 @@
       }
      ],
      "release": "1.2.0"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Return metadata: `vector-dim`, `vector-count`, `quant-type` (always `f32`: vectors are kept at full precision, whatever `VADD` asked for), `index-type`, `max-level`",
+         "section": "Vector Set commands (V*)",
+         "subsection": "Inspection and traversal",
+         "syntax": "VINFO key"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Redis's fields, in its order (a map in RESP3): `quant-type` (`f32`, `int8` or `bin`, as the set stores its vectors), `hnsw-m`, `vector-dim`, `projection-input-dim` (always 0), `size`, `max-level` (the graph's top layer; 0 with no graph), `attributes-count`, `vset-uid`, `hnsw-max-node-uid` (graph node slots used so far); then KiviDB's `vector-count` (the size again), `index-type` (`HNSW` when a `VSIM` at the default `EF` searches the set's graph, `FLAT` when it scans: a set under 4,096 elements, one whose graph is being made, or one too small for `EF` 100) and `graph-state` (`none`, `building`, `ready`, or `failed` when the graph's build failed three times: `VSIM` then scans the set)",
+         "section": "Vector Set commands (V*)",
+         "subsection": "Inspection and traversal",
+         "syntax": "VINFO key"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -5329,7 +6403,33 @@
    "since": "1.1.0"
   },
   "VLINKS": {
-   "changes": [],
+   "changes": [
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Return nearest neighbours of an element (up to 16) as a single-layer array; approximated via brute-force cosine similarity",
+         "section": "Vector Set commands (V*)",
+         "subsection": "Inspection and traversal",
+         "syntax": "VLINKS key element [WITHSCORES]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "The element's links in the set's graph, one array per layer, the top layer first, as Redis replies; with `WITHSCORES` each neighbour's similarity beside it (a map in RESP3). A set with no graph (under 4,096 elements, or one being made), or an element not linked yet, gives one layer: its nearest `2 * M` elements, what layer 0 holds. Anything after `WITHSCORES` is a wrong number of arguments, as in Redis",
+         "section": "Vector Set commands (V*)",
+         "subsection": "Inspection and traversal",
+         "syntax": "VLINKS key element [WITHSCORES]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
+    }
+   ],
    "removed": null,
    "since": "1.1.0"
   },
@@ -5379,6 +6479,31 @@
       }
      ],
      "release": "1.2.0"
+    },
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Return elements ordered by cosine similarity to the query vector; `FILTER` keeps the elements whose JSON attributes pass Redis's expression (`.color == \"red\" and .size > 3`, `\"a\" in .tags`, `.year in [2024, 2025]`, arithmetic, `not`, `**`); an element without a field it asks for does not pass. The search is exact, so `EF` and `FILTER-EF` change nothing; `ELE` queries by an existing element's vector; `WITHSCORES` gives each a similarity from the set's metric: for cosine, the default and Redis's only one, `(1 + cosine) / 2` as in Redis (1 the same direction, 0.5 at right angles, 0 opposite); for `IP` the dot product; for `L2` `1 / (1 + distance)`",
+         "section": "Vector Set commands (V*)",
+         "subsection": "Similarity search",
+         "syntax": "VSIM key (ELE | FP32 | VALUES num) vector [WITHSCORES] [WITHATTRIBS] [COUNT num] [EF n] [FILTER expr] [FILTER-EF n] [NOTHREAD] [TRUTH]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Return elements ordered by cosine similarity to the query vector; `FILTER` keeps the elements whose JSON attributes pass Redis's expression (`.color == \"red\" and .size > 3`, `\"a\" in .tags`, `.year in [2024, 2025]`, arithmetic, `not`, `**`); an element without a field it asks for does not pass. A set of 4,096 elements or more is searched in its HNSW graph (see [How VSIM searches](#how-vsim-searches)): `EF` (1 to 1,000,000, default 100, and never less than `COUNT`) is how many candidates the search explores, which are then scored from the set's own vectors; `TRUTH` scans every element instead (exact), and so does every `VSIM` of a smaller set. `EPSILON` (more than 0) keeps the results whose distance, one less the score, is at most it, as in Redis. With `FILTER`, the graph search keeps only elements that pass, and after `FILTER-EF` (default `COUNT * 100`) nodes' worth of work it stops and the set is scanned instead, so a filter that passes few elements gets the exact answer. Options are checked as Redis checks them (`ERR invalid COUNT`, `ERR invalid EF`, `ERR invalid EPSILON`, `ERR invalid FILTER-EF`, `ERR syntax error in VSIM command`); `NOTHREAD` is accepted. `ELE` queries by an existing element's vector; `WITHSCORES` gives each a similarity from the set's metric: for cosine, the default and Redis's only one, `(1 + cosine) / 2` as in Redis (1 the same direction, 0.5 at right angles, 0 opposite); for `IP` the dot product; for `L2` `1 / (1 + distance)`. A `Q8` or `BIN` set quantizes the query as Redis does, so scores are Redis's to within 1e-6 (KiviDB computes the norm in f64, Redis in f32). Equal scores are ordered by element name. A query of another dimension than the set's is an error, as in Redis; `ELE` of an element the set does not hold is `ERR element not found in set`",
+         "section": "Vector Set commands (V*)",
+         "subsection": "Similarity search",
+         "syntax": "VSIM key (ELE | FP32 | VALUES num) vector [WITHSCORES] [WITHATTRIBS] [COUNT num] [EPSILON delta] [EF n] [FILTER expr] [FILTER-EF n] [NOTHREAD] [TRUTH]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
     }
    ],
    "removed": null,
@@ -5689,7 +6814,33 @@
    "since": "1.1.0"
   },
   "ZRANDMEMBER": {
-   "changes": [],
+   "changes": [
+    {
+     "diffs": [
+      {
+       "change": "COMMANDS.md row changed",
+       "field": "documented",
+       "from": [
+        {
+         "notes": "Return random members; positive count = distinct, negative = with repetition",
+         "section": "Sorted set commands",
+         "subsection": null,
+         "syntax": "ZRANDMEMBER key [count [WITHSCORES]]"
+        }
+       ],
+       "to": [
+        {
+         "notes": "Return random members; positive count = distinct, negative = with repetition; a count of the size or more returns all members, highest score first. Walks the member table up to the last member it picks (no index by position yet), so it costs more the bigger the set",
+         "section": "Sorted set commands",
+         "subsection": null,
+         "syntax": "ZRANDMEMBER key [count [WITHSCORES]]"
+        }
+       ]
+      }
+     ],
+     "release": "1.3.0"
+    }
+   ],
    "removed": null,
    "since": "1.1.0"
   },
@@ -6013,6 +7164,140 @@
    "release": "1.2.2",
    "settings_added": [],
    "settings_removed": []
+  },
+  {
+   "commands_added": [
+    "BF.ADD",
+    "BF.CARD",
+    "BF.DEBUG",
+    "BF.EXISTS",
+    "BF.INFO",
+    "BF.INSERT",
+    "BF.LOADCHUNK",
+    "BF.MADD",
+    "BF.MEXISTS",
+    "BF.RESERVE",
+    "BF.SCANDUMP",
+    "CF.ADD",
+    "CF.ADDNX",
+    "CF.COMPACT",
+    "CF.COUNT",
+    "CF.DEBUG",
+    "CF.DEL",
+    "CF.EXISTS",
+    "CF.INFO",
+    "CF.INSERT",
+    "CF.INSERTNX",
+    "CF.LOADCHUNK",
+    "CF.MEXISTS",
+    "CF.RESERVE",
+    "CF.SCANDUMP",
+    "CLUSTER|DROPORPHANS",
+    "CLUSTER|ORPHANSLOTS",
+    "CMS.INCRBY",
+    "CMS.INFO",
+    "CMS.INITBYDIM",
+    "CMS.INITBYPROB",
+    "CMS.MERGE",
+    "CMS.QUERY",
+    "TDIGEST.ADD",
+    "TDIGEST.BYRANK",
+    "TDIGEST.BYREVRANK",
+    "TDIGEST.CDF",
+    "TDIGEST.CREATE",
+    "TDIGEST.INFO",
+    "TDIGEST.MAX",
+    "TDIGEST.MERGE",
+    "TDIGEST.MIN",
+    "TDIGEST.QUANTILE",
+    "TDIGEST.RANK",
+    "TDIGEST.RESET",
+    "TDIGEST.REVRANK",
+    "TDIGEST.TRIMMED_MEAN",
+    "TOPK.ADD",
+    "TOPK.COUNT",
+    "TOPK.INCRBY",
+    "TOPK.INFO",
+    "TOPK.LIST",
+    "TOPK.QUERY",
+    "TOPK.RESERVE"
+   ],
+   "commands_changed": [
+    "CLIENT|NO-TOUCH",
+    "CLUSTER|FAILOVER",
+    "CLUSTER|MIGRATION",
+    "CLUSTER|MYSHARDID",
+    "CLUSTER|SHARDS",
+    "CONFIG|RESETSTAT",
+    "CONFIG|REWRITE",
+    "CONFIG|SET",
+    "DEBUG",
+    "DEBUG|OBJECT",
+    "DUMP",
+    "FT.AGGREGATE",
+    "FT.CREATE",
+    "FT.HYBRID",
+    "FT.INFO",
+    "FT.SEARCH",
+    "HRANDFIELD",
+    "HSCAN",
+    "INFO",
+    "KEYS",
+    "OBJECT|ENCODING",
+    "RESTORE",
+    "SSCAN",
+    "TS.ADD",
+    "TS.ALTER",
+    "TS.CREATE",
+    "TS.MADD",
+    "VADD",
+    "VEMB",
+    "VINFO",
+    "VLINKS",
+    "VSIM",
+    "ZRANDMEMBER"
+   ],
+   "commands_removed": [],
+   "defaults_changed": [
+    "bind"
+   ],
+   "release": "1.3.0",
+   "settings_added": [
+    "active-defrag-full-slab-free-percent",
+    "active-defrag-slab-waste-bytes",
+    "active-defrag-slab-waste-percent",
+    "allocator-give-back",
+    "appendfilename",
+    "bf-error-rate",
+    "bf-expansion-factor",
+    "bf-initial-size",
+    "bloom-max-filter-bytes",
+    "cf-bucket-size",
+    "cf-expansion-factor",
+    "cf-initial-size",
+    "cf-max-expansions",
+    "cf-max-iterations",
+    "client-output-buffer-limit",
+    "cluster-announce-client-ipv4",
+    "cluster-announce-client-ipv6",
+    "cluster-port",
+    "dbfilename",
+    "disable-thp",
+    "enable-debug-command",
+    "ping",
+    "ping-host",
+    "ping-port",
+    "rdbcompression",
+    "replica-serve-stale-data",
+    "search-default-dialect",
+    "search-flat-int8",
+    "search-geoshape-max-steps",
+    "search-index-threads",
+    "search-resp3-reply",
+    "slave-serve-stale-data",
+    "worker-cpu-affinity"
+   ],
+   "settings_removed": []
   }
  ],
  "settings": {
@@ -6046,6 +7331,16 @@
    "removed": null,
    "since": "1.2.0"
   },
+  "active-defrag-full-slab-free-percent": {
+   "defaults": [
+    {
+     "default": "12",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
   "active-defrag-ignore-bytes": {
    "defaults": [
     {
@@ -6055,6 +7350,26 @@
    ],
    "removed": null,
    "since": "1.2.0"
+  },
+  "active-defrag-slab-waste-bytes": {
+   "defaults": [
+    {
+     "default": "16777216",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "active-defrag-slab-waste-percent": {
+   "defaults": [
+    {
+     "default": "10",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
   },
   "active-defrag-threshold-lower": {
    "defaults": [
@@ -6089,6 +7404,16 @@
    ],
    "removed": null,
    "since": "1.1.0"
+  },
+  "allocator-give-back": {
+   "defaults": [
+    {
+     "default": "yes",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
   },
   "aof": {
    "defaults": [
@@ -6139,6 +7464,16 @@
    ],
    "removed": null,
    "since": "1.1.0"
+  },
+  "appendfilename": {
+   "defaults": [
+    {
+     "default": "appendonly.aof",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
   },
   "appendfsync": {
    "defaults": [
@@ -6230,15 +7565,59 @@
    "removed": null,
    "since": "1.1.0"
   },
+  "bf-error-rate": {
+   "defaults": [
+    {
+     "default": "0.01",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "bf-expansion-factor": {
+   "defaults": [
+    {
+     "default": "2",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "bf-initial-size": {
+   "defaults": [
+    {
+     "default": "100",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
   "bind": {
    "defaults": [
     {
      "default": "0.0.0.0",
      "release": "1.1.0"
+    },
+    {
+     "default": "* -::*",
+     "release": "1.3.0"
     }
    ],
    "removed": null,
    "since": "1.1.0"
+  },
+  "bloom-max-filter-bytes": {
+   "defaults": [
+    {
+     "default": "536870912",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
   },
   "busy-reply-threshold": {
    "defaults": [
@@ -6249,6 +7628,66 @@
    ],
    "removed": null,
    "since": "1.1.0"
+  },
+  "cf-bucket-size": {
+   "defaults": [
+    {
+     "default": "2",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "cf-expansion-factor": {
+   "defaults": [
+    {
+     "default": "1",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "cf-initial-size": {
+   "defaults": [
+    {
+     "default": "1024",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "cf-max-expansions": {
+   "defaults": [
+    {
+     "default": "32",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "cf-max-iterations": {
+   "defaults": [
+    {
+     "default": "20",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "client-output-buffer-limit": {
+   "defaults": [
+    {
+     "default": "normal 0 0 0 slave 268435456 0 0 pubsub 33554432 8388608 60",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
   },
   "client-query-buffer-limit": {
    "defaults": [
@@ -6279,6 +7718,26 @@
    ],
    "removed": null,
    "since": "1.1.0"
+  },
+  "cluster-announce-client-ipv4": {
+   "defaults": [
+    {
+     "default": "",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "cluster-announce-client-ipv6": {
+   "defaults": [
+    {
+     "default": "",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
   },
   "cluster-announce-client-port": {
    "defaults": [
@@ -6370,6 +7829,16 @@
    "removed": null,
    "since": "1.1.0"
   },
+  "cluster-port": {
+   "defaults": [
+    {
+     "default": "0",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
   "cluster-preferred-endpoint-type": {
    "defaults": [
     {
@@ -6440,6 +7909,16 @@
    "removed": null,
    "since": "1.1.0"
   },
+  "dbfilename": {
+   "defaults": [
+    {
+     "default": "dump.kdb",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
   "dir": {
    "defaults": [
     {
@@ -6449,6 +7928,26 @@
    ],
    "removed": null,
    "since": "1.1.0"
+  },
+  "disable-thp": {
+   "defaults": [
+    {
+     "default": "yes",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "enable-debug-command": {
+   "defaults": [
+    {
+     "default": "no",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
   },
   "hash-max-listpack-entries": {
    "defaults": [
@@ -6824,6 +8323,36 @@
    "removed": null,
    "since": "1.1.0"
   },
+  "ping": {
+   "defaults": [
+    {
+     "default": "no",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "ping-host": {
+   "defaults": [
+    {
+     "default": "127.0.0.1",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "ping-port": {
+   "defaults": [
+    {
+     "default": "0",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
   "port": {
    "defaults": [
     {
@@ -6863,6 +8392,16 @@
    ],
    "removed": null,
    "since": "1.1.0"
+  },
+  "rdbcompression": {
+   "defaults": [
+    {
+     "default": "no",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
   },
   "repl-backlog-size": {
    "defaults": [
@@ -6988,6 +8527,16 @@
    "removed": null,
    "since": "1.2.1"
   },
+  "replica-serve-stale-data": {
+   "defaults": [
+    {
+     "default": "yes",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
   "replicaof": {
    "defaults": [
     {
@@ -7018,6 +8567,46 @@
    "removed": null,
    "since": "1.1.0"
   },
+  "search-default-dialect": {
+   "defaults": [
+    {
+     "default": "1",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "search-flat-int8": {
+   "defaults": [
+    {
+     "default": "no",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "search-geoshape-max-steps": {
+   "defaults": [
+    {
+     "default": "134217728",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
+  "search-index-threads": {
+   "defaults": [
+    {
+     "default": "auto",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
+  },
   "search-min-stem-len": {
    "defaults": [
     {
@@ -7037,6 +8626,16 @@
    ],
    "removed": null,
    "since": "1.2.0"
+  },
+  "search-resp3-reply": {
+   "defaults": [
+    {
+     "default": "auto",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
   },
   "search-timeout": {
    "defaults": [
@@ -7097,6 +8696,16 @@
    ],
    "removed": null,
    "since": "1.2.1"
+  },
+  "slave-serve-stale-data": {
+   "defaults": [
+    {
+     "default": "yes",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
   },
   "slaveof": {
    "defaults": [
@@ -7367,6 +8976,16 @@
    ],
    "removed": null,
    "since": "1.1.0"
+  },
+  "worker-cpu-affinity": {
+   "defaults": [
+    {
+     "default": "off",
+     "release": "1.3.0"
+    }
+   ],
+   "removed": null,
+   "since": "1.3.0"
   },
   "zset-max-listpack-entries": {
    "defaults": [

@@ -276,7 +276,15 @@ def main():
     for name in ("port", "bind", "dir", "loglevel"):
         m = re.search(r"#\[arg\(long,\s*default_value(?:_t)?\s*=\s*(\"[^\"]*\"|[^,)\]]+)[^\]]*\)\]\s*pub " + name + r":", config_rs)
         if m and name in config:
-            config[name] = m.group(1).strip().strip('"')
+            value = m.group(1).strip().strip('"')
+            # A default can name a constant (`crate::listen::DEFAULT_BIND`).
+            const = re.fullmatch(r"crate::(\w+)::(\w+)", value)
+            if const:
+                mod_rs = Path(source) / "src" / (const.group(1) + ".rs")
+                found = re.search(r"pub const " + const.group(2) + r": &str = \"([^\"]*)\"",
+                                  mod_rs.read_text(encoding="utf-8")) if mod_rs.exists() else None
+                value = found.group(1) if found else value
+            config[name] = value
 
     # What each setting is, from the doc comment on its field in
     # src/config.rs: the field's name in kebab case is the setting's, for
@@ -303,7 +311,15 @@ def main():
     # CONFIG GET (`REMEMBERED_CONFIG` in src/commands/server.rs).
     server_rs = (Path(source) / "src" / "commands" / "server.rs").read_text(encoding="utf-8")
     block = server_rs.split("static REMEMBERED_CONFIG", 1)[-1].split(".into_iter()", 1)[0]
-    remembered = sorted(set(re.findall(r'\(\s*"([a-z0-9-]+)"\s*,\s*"[^"]*"\s*\)', block)) & set(config))
+    names = set(re.findall(r'\(\s*"([a-z0-9-]+)"\s*,\s*"[^"]*"\s*\)', block))
+    # Since 1.3 the list is `remembered_defaults()` in src/redis_settings.rs.
+    settings_rs = Path(source) / "src" / "redis_settings.rs"
+    if settings_rs.exists():
+        listed = settings_rs.read_text(encoding="utf-8").split("pub fn remembered_defaults", 1)[-1]
+        listed = listed.split("pub fn remembered_default(", 1)[0]
+        names |= set(re.findall(r'\(\s*"([a-z0-9-]+)"\s*,\s*"[^"]*"\s*\)', listed))
+        names |= set(re.findall(r'"([a-z0-9-]+)"\.to_string\(\)', listed))
+    remembered = sorted(names & set(config))
     (Path(out) / version).mkdir(parents=True, exist_ok=True)
     (Path(out) / version / "config_remembered.json").write_text(json.dumps(remembered, indent=1) + "\n", encoding="utf-8", newline="\n")
 
