@@ -40,6 +40,8 @@ A master asked for its vote refuses it to a replica that claims a slot of its ma
 - `OK`, before the failover is done.
 - `ERR You should send CLUSTER FAILOVER to a replica`.
 
+Since 1.3.1, `CLUSTER FAILOVER TAKEOVER` inside `MULTI`/`EXEC` answers an error while a full sync or a save is under way on the node. No config epoch is claimed, and the node is left as it was: send it again outside the transaction, or later.
+
 ## Examples
 
 ```

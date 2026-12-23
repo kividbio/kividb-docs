@@ -48,6 +48,8 @@ Command rules apply in order, so the last one that names a command decides for i
 - `OK`.
 - `ERR Error in ACL SETUSER modifier '...': Syntax error` for a rule that is not one; nothing changes.
 
+Since 1.3.1, `%R~pattern` and `%W~pattern` for the same pattern make `~pattern`: a user given both may run a command that reads and writes a key of that pattern (`LMOVE`, `SMOVE`, `INCR`), and [`ACL LIST`](acl-list.md) and [`ACL GETUSER`](acl-getuser.md) show `~pattern`, as in Redis. Two different patterns are still taken one at a time. `%R~*` and `%W~*` make every key, and more patterns may follow them. [`ACL SAVE`](acl-save.md) and `CONFIG REWRITE` write the two rules, so that a file reads back to the same user, and 1.3.0 reads it.
+
 ## Examples
 
 ```

@@ -30,6 +30,8 @@ Makes this node a replica of the master `master-id`. A node that owns slots is r
 - `ERR Can't replicate myself`.
 - `ERR Unknown node`.
 
+Since 1.3.1, inside `MULTI`/`EXEC` it answers an error while a full sync is putting a dataset in place on the node, and leaves the node as it was: send it again outside the transaction, or later.
+
 ## Examples
 
 ```

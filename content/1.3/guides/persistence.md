@@ -103,6 +103,8 @@ Background saving started
 (integer) 1793114399
 ```
 
+Since 1.3.1, a snapshot can capture one large hash in parallel (a hash of 65,536 fields or more shares the capture workers with large sorted sets), a packed list of 131,072 or more elements with at least four capture workers, and a sorted set of 131,072 or more members with at least two. The format of the snapshot is the same. `aof_last_rewrite_workers` can exceed one even for a database with a single key.
+
 ## The append-only file
 
 With the append-only file on, every write is appended to `appendonly.aof` as it happens. At startup the server loads `dump.kdb` and then replays `appendonly.aof` on top of it.
@@ -167,7 +169,7 @@ A replica with `appendfsync always` or `aof-ack-after-write yes` goes on applyin
 
 It costs the master little, and the replica a sync under `always`. On Azure `Standard_D4s_v5` VMs with premium SSDs for the master's file and the replica's, 50 connections writing 100-byte values and one more doing `SET` then `WAIT 1`: with `appendfsync always` on both, about 26,000 `SET`s a second and a `WAIT 1` of 12.0 ms at the median and 18.3 to 18.9 at p99; with `everysec` and the default `aof-ack-after-write yes`, about 270,000 `SET`s a second and a `WAIT 1` of 1.65 to 1.74 ms at the median and 5.0 to 5.5 at p99. A replica whose file shares a disk with its master's takes part of that disk's syncs from the master.
 
-`WAITAOF` counts the master's own file. The replicas element of its reply is `0` in 1.3.0, whatever the replicas hold.
+`WAITAOF` counts the master's own file. The replicas element of its reply is `0` in 1.3, whatever the replicas hold.
 
 ### When the disk does not take a write
 
@@ -219,6 +221,14 @@ With the append-only file off, no `appendonly.aof` is made or needed. [`CONFIG S
 A log that is not replayed is never deleted. Since 1.2.1, when a log in the directory does not go on from the snapshot that was loaded (the snapshot was saved later with the file off, say), the server moves it aside as `superseded.<time>.<n>.appendonly.aof` (or `.appendonly.aof.prev`), logs a warning that says whether its writes are already in the dataset, and lists such files at every start. `INFO persistence` counts them, as `aof_superseded_files` and `aof_superseded_bytes`. The server never removes them: once you have checked one, delete it yourself. Do not send its writes to the server if the warning says they are in the dataset already, which would apply them twice.
 
 Before 1.2.1, a restart with the file on, after a save made with it off, replayed the old log over the newer snapshot, and applied its writes twice. A directory left that way by 1.2.0 is recognised: the old log is kept aside, not replayed.
+
+### The checkpoint's turn-over
+
+Since 1.3.1, a checkpoint turns the log over in two renames, each on disk before the next step. Before writes are held, it writes and syncs the new, empty log as `appendonly.aof.rewrite.tmp`, moves `appendonly.aof` to `appendonly.aof.prev` and syncs the directory; the server goes on appending to the same file under its new name. At the turn-over the new log takes the name `appendonly.aof`, in one rename made with the log locked, and the directory is synced again before any write in the new log is reported synced. However a checkpoint stops, a power failure included, every log the dataset on disk goes on from is under `appendonly.aof`, `appendonly.aof.prev` or `appendonly.aof.rewrite.tmp`. The files are those 1.3.0 writes and reads.
+
+From the move to the turn-over, which takes as long as the capture of the dataset, the log is `appendonly.aof.prev` and there is no `appendonly.aof`. A copy of the data directory made then (a copy of the files, not a `BGSAVE` or a `BACKUP`) must take `appendonly.aof.prev` with `dump.kdb`, or it holds the dump without the writes since. A checkpoint that fails before its turn-over gives the log its name back; if that rename fails, the server goes on writing to `appendonly.aof.prev` (`aof_current_size` in `INFO` gives its size), a start replays it as the old log of a checkpoint that did not finish, and the next checkpoint turns the log over from there.
+
+A start that finds `appendonly.aof` on a later save number than the one on disk, with no `appendonly.aof.prev` beside it, stops, and says what to do. It does so also when there is no save number (`dump.kdb.gen`) and no dump on disk, as at the first checkpoint in a data directory. The message names the files found, the length the new log records for the old log, and the two ways on: put `appendonly.aof.prev` back and start again, or move `appendonly.aof` out of the data directory and start from `dump.kdb`. The files are left as they are. A dump and a log without `dump.kdb.gen`, as a restore leaves them, load as they are.
 
 ## Starting up
 

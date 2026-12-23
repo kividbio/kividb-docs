@@ -123,6 +123,12 @@ The password a replica gives its master, when the master has one.
 === masteruser
 @group Replication
 The user a replica logs in to its master as, with [`masterauth`](#masterauth). Empty, the default: `default`.
+=== replica-ignore-maxmemory
+@group Replication
+@file yes
+@runtime yes
+@default yes
+Accepted and reported, as in Redis, and it changes nothing: a replica leaves eviction to its master, whose deletes it applies, whatever this and [`maxmemory`](#maxmemory) say. Promoted, it evicts at its next command like any master. `slave-ignore-maxmemory` is the same setting. It takes `yes` or `no`. Listed by `CONFIG GET` since 1.3.1.
 === replica-priority
 @group Replication
 Where this replica stands when Redis Sentinel picks one to promote: a lower number goes first, and `0` is never promoted. `INFO replication` reports it as `slave_priority`, which is what Sentinel reads, and [`CONFIG REWRITE`](../commands/config-rewrite.md) keeps it. KiviDB's own failover, in a cluster, does not use it. Before 1.2.1, the setting was taken but `INFO replication` always said `slave_priority:100`, so Sentinel could promote a replica set to `0`.
@@ -142,6 +148,12 @@ Makes the server a replica of the master at `host port` when it starts. [`REPLIC
 @file yes
 @runtime no: use `REPLICAOF`
 Another name for [`replicaof`](#replicaof).
+=== replica-announce-ip
+@group Replication
+@file yes
+@runtime yes
+@default (empty)
+The address a replica tells its master it can be reached on, in `REPLCONF ip-address`. The master lists the replica by it in `INFO replication` and `ROLE`, which is where Redis Sentinel learns it: set it, with [`replica-announced-port`](#replica-announced-port), on a replica behind NAT or port mapping. Empty, the default: the master lists the address the replica connects from. `slave-announce-ip` is the same setting. `CONFIG SET` takes effect when the replica next connects; the link that is up stays as it is, and an empty value unsets it. The master refuses an address of 256 bytes or more, and one with a comma or a control character in it; the replica then replicates all the same, listed by the address it connects from. In effect since 1.3.1; before, it was accepted and did nothing, and an address already in a configuration file takes effect with that version. See [Sentinel](../guides/sentinel.md#addresses).
 === replica-announced-port
 @group Replication
 The port a replica tells its master it can be reached on, for `ROLE` and `INFO replication`. `0`, the default: the replica's own [`port`](#port).
@@ -176,6 +188,8 @@ Seconds a master that is shutting down (`SHUTDOWN`, `SIGTERM`) waits for its rep
 === repl-timeout
 @group Replication
 Seconds without a byte from its master before a replica takes the link to be down, and connects again. It is also the limit on each step of connecting. It is what notices a master that has been switched off or cut off by the network, which closes no connection.
+
+Since 1.3.1 it also covers a replica receiving a full sync: the master writes the payload in writes of at most 4 MB and notes each time the replica takes part of it, and a replica that takes no part of it for this long is disconnected, with a line in the log. A replica that takes the payload slowly but steadily is kept, however long the whole transfer lasts; one that closes its connection during the transfer is disconnected at once. And a replica of a Redis or Valkey master takes the empty line the master sends every second while it makes its snapshot as a sign of life that starts the count again, so a full sync from Redis waits for as long as the snapshot takes.
 
 It works the other way too, as in Redis: a master disconnects a replica that is online and has sent no acknowledgement (`REPLCONF ACK`) for this many seconds, and logs `Replication: disconnecting timedout replica <ip>:<port>: no REPLCONF ACK for {n} s (repl-timeout)`. That is since 1.1.3, and in 1.2; before, such a replica stayed listed as `state=online` until the master restarted. See [Replication](../guides/replication.md#a-replica-that-falls-behind).
 === lazyfree-lazy-expire
@@ -380,6 +394,12 @@ The shortest word, in bytes, that [stemming](../guides/search.md) reduces to its
 @runtime yes
 @default yes
 Whether scripts run beside each other. `yes`, the default (`true` is accepted): a script whose keys all carry a hash tag, and a script whose keys all lack one and whose source keeps to its keys, run at the same time as others, each holding the lock of its tag or keys. `tags`: only scripts whose keys all carry a hash tag do, which is how 1.2.2 behaves. `no` (`false` is accepted): every script runs alone, as in Redis. A script that runs beside others may not use a key outside its tag. Functions, scripts with no keys and scripts in `MULTI` always run alone. See [Parallel scripts](../guides/parallel-scripts.md). Only in builds with Lua.
+=== lua-connection-affinity
+@group Scripting
+@file yes; it means something only in builds with Lua, on io_uring
+@runtime yes
+@default no
+Whether the connections whose scripts keep one hash tag (or one key) busy are served by one worker thread, and busy tags are spread over the threads. `no`, the default: a connection stays on the thread it was given when it was accepted, and one that has moved goes back at its next script. `yes`: a tag whose scripts take a tenth of a CPU or more is given a thread, and the connections that run little else than scripts on it move there, between two requests, once in ten seconds at most. A connection in a transaction, that watches keys, is subscribed, is in `MONITOR`, tracks keys or has replies off stays where it is, and so does one over TLS. `INFO stats` counts the moves in `scripts_connections_moved`. It is for BullMQ and other loads that are nearly all scripts of 8 microseconds or more on a few hash tags; it does nothing for shorter scripts, and costs when the same server is kept busy by plain commands too. See [Scripts in parallel](../guides/parallel-scripts.md#connections-of-a-busy-tag). New in 1.3.1.
 === threads
 @group Server
 How many threads serve clients. `0`, the default: one for each CPU, less two on a machine with four or more CPUs; below four, all of them. The startup banner says which CPUs the process may use and how the count was chosen. Half the CPUs costs about 40% of throughput on a 32-core machine, so the default leaves only two; on a machine shared with its clients, `--threads` set lower can serve better.
@@ -716,4 +736,4 @@ The longest member, in bytes, a sorted set can have and still be kept in one pac
 Accepted and reported, as in Redis, and it changes nothing: a chunk of a list holds 64 elements. `list-max-ziplist-size` and `list-compress-depth` are the same.
 === client-query-buffer-limit
 @group Network
-The most unread input a client may hold, 1 GB by default (from 1 MB up). A client that holds more is closed, with a log line, and counted in `client_query_buffer_limit_disconnections` of `INFO stats`.
+The most unread input a client may hold, 1 GB by default (from 1 MB up). A client that holds more is closed, with a log line and no error reply, after the replies it is owed, and counted in `client_query_buffer_limit_disconnections` of `INFO stats`. Since 1.3.1 it holds every client, as in Redis: what counts is the argument still arriving, with its line end, and the arguments a `MULTI` has queued. The arguments of one request that have arrived whole, and the commands of a pipeline, are not added together, so an `MSET` of many values, or a pipeline, can come to more than the limit; one request holds 1 GB in all, or the limit if it is higher. For a client that waits (a blocking command, a pause), all it has sent meanwhile counts. The stream from a master is not held to the limit, and the source of a slot import is held to 1 GB instead, or to the limit if it is higher. `CONFIG SET` applies to the requests arriving at that moment.

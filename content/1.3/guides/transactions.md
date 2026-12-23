@@ -92,6 +92,8 @@ A transaction's writes, and those of a script that writes more than once, reach 
 
 Before 1.2, they went one by one: a reader on a replica could see half of a transfer, and a process killed between two of them left half the transaction in the file. A 1.1 replica of a 1.2 master still applies every write, one by one, and logs an error for each `MULTI` and `EXEC`: upgrade replicas before their master.
 
+Since 1.3.1, a role change inside `EXEC` (`REPLICAOF`, `CLUSTER REPLICATE`, `CLUSTER RESET`, `CLUSTER FAILOVER TAKEOVER`) while the node is receiving a full sync or saving is answered at once, as [Replication](replication.md#promoting-a-replica) describes.
+
 ## Time and WATCH in 1.3
 
 A transaction reads the clock once, at `EXEC`: `TIME` queued twice gives the same answer twice, and every key's deadline is judged against that one moment (see [Expiration](expiration.md#time-within-one-command)). Since 1.3.0, `WATCH` fails only when a key really changed: a key that had already expired when it was watched, or a write that changes nothing, such as `SINTERSTORE` into a key that stays empty, leaves the watch alone. `FLUSHALL`, `FLUSHDB` and `SWAPDB` fail it as in Redis.

@@ -63,7 +63,7 @@ Three ways, from the simplest to the one with the least downtime.
 OK
 ```
 
-with [`masterauth`](../reference/configuration.md#masterauth) if Redis has a password. It copies Redis's dataset, then follows its writes. Once the initial copy is complete, cut over in this order:
+with [`masterauth`](../reference/configuration.md#masterauth) if Redis has a password. It copies Redis's dataset, then follows its writes. Redis makes a snapshot first, and since 1.3.1 KiviDB waits for it however long that takes: Redis and Valkey send an empty line every second meanwhile, and [`repl-timeout`](../reference/configuration.md#repl-timeout) counts from the last one. Once the initial copy is complete, cut over in this order:
 
 1. Stop every application writer to Redis, including background jobs, and keep them stopped until the switch is complete.
 2. Check `INFO replication` on KiviDB: `master_link_status` must be `up` and `master_sync_in_progress` must be `0`. Record `master_repl_offset` from Redis's `INFO replication`, then wait for KiviDB's `slave_repl_offset` to reach at least that value. Compare `DBSIZE` and sample keys and their TTLs as additional checks; these do not replace the offset check.

@@ -101,6 +101,7 @@ A script that runs beside others is refused a command that looks at all the keys
 | `scripts_run_alone_no_tag` | scripts whose keys have no tag and that were not placed beside others |
 | `scripts_run_alone_not_quick` | scripts alone because they were not seen to be quick |
 | `scripts_run_by_turn_holder` | scripts run by the turn holder of their key or tag |
+| `scripts_connections_moved` | not a script: a connection moved to the thread that serves its scripts' hash tag, or back ([below](#connections-of-a-busy-tag)) |
 | `scripts_alone_runs`, `scripts_in_alone_runs` | runs of quick scripts that ran alone, and the scripts in them |
 | `untagged_key_locks`, `_on`, `_off`, `_off_later` | the locks on untagged keys, and how often they were switched on and off |
 
@@ -128,7 +129,29 @@ untagged_key_locks_off_later:0
 
 With `tags`, the lock-release script and the key-building one both count as `scripts_run_alone_no_tag`; with `no`, all of them count as `scripts_run_alone_parallel_off`.
 
+## Connections of a busy tag
+
+On io_uring each connection is served by one worker thread, the one with the fewest connections when it was accepted. Scripts on one hash tag (or one key) run one at a time whatever threads their connections are on, so with those connections on several threads the tag's values go from one CPU's cache to another's, and most replies are handed from the thread that ran the script to the connection's own. Which connections will be busy is not known when they are accepted, either: two busy queues can be on one thread while another has nothing to do.
+
+With [`lua-connection-affinity`](../reference/configuration.md#lua-connection-affinity) `yes` (new in 1.3.1; the default is `no`), in a build with Lua on io_uring, a tag whose scripts take a tenth of a CPU or more is given a thread, the one with the fewest such tags, and its connections move there. A connection moves when
+
+- its last 64 scripts were all on that tag, took 8 microseconds or more on average, and it sent little else meanwhile;
+- every request that has arrived has been answered; and
+- it is in no transaction, watches no key, has no subscription, is not in `MONITOR`, has `CLIENT TRACKING` off and replies on.
+
+It keeps everything else: its id, name, user, database, protocol, flags and counters. It moves to another thread once in ten seconds at most, and back from it once. Connections over TLS do not move. A thread that spends two fifths of its time or more on other connections is given no tag. A tag's connections go back to the threads they came from when its thread has no time left and several would serve it better, and the tag is then left alone for ten seconds, twice as long each time after.
+
+**Use it** for BullMQ and other job queues, limiters and the like whose load is nearly all scripts of some length on a few hash tags. **Leave it off** when the same server is kept busy by plain commands as well: connections that were accepted while a tag was on one thread are not moved when it leaves, and the threads then have unequal shares of them. It does nothing for scripts shorter than 8 microseconds, or for connections that run scripts of several tags in turn. `INFO stats` counts the moves in `scripts_connections_moved`. `CONFIG SET lua-connection-affinity no` ends them: each connection that has moved goes back when it has run its next script.
+
+For BullMQ, put each queue name in braces (`{emails}`, as BullMQ's `prefix` option) so that queues run in parallel, and turn `lua-connection-affinity` on.
+
 ## Other changes in 1.3
 
 - `KEYS` and `SCAN` do not stop every connection while they run.
 - In a cluster, a script that uses a key not named in `KEYS` while its slot is being moved is refused with `ERR Script attempted to access a non local key in a cluster node`, and `MIGRATE` is refused in a script beside others.
+
+## Other changes in 1.3.1
+
+- The order in which scripts hold the keys they declare is kept by a table of 65,536 locks (512 KiB) that keys are hashed to, where 1.3.0 had 4,096. Scripts whose keys share nothing rarely meet on one lock, so scripts on different hash tags wait for each other less often.
+- `cjson.encode` and `cmsgpack.unpack` read and make Lua's values where they are, on its stack, and take a fraction of the time they took. The text, the values and the errors are the same.
+- A script that calls through `server` is read for the keys it touches as one that calls through `redis`; `local s = server` and a local called `server` run alone.

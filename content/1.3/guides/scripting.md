@@ -13,7 +13,7 @@ Lua is in the `lua` and `full` builds only; see [Choose a build](../get-started/
 
 ```
 > EVAL "return 1" 0
-(error) ERR this build of KiviDB has no Lua: EVAL, SCRIPT, FUNCTION and FCALL need the lua or full variant (the kividb-full apt/dnf package, Docker image kividb/kividb:v1.3.0-lua, or a kividb-lua release file)
+(error) ERR this build of KiviDB has no Lua: EVAL, SCRIPT, FUNCTION and FCALL need the lua or full variant (the kividb-full apt/dnf package, Docker image kividb/kividb:v1.3.1-lua, or a kividb-lua release file)
 ```
 
 Job queues that run on scripts, BullMQ and Sidekiq among them, need a build with Lua. 
@@ -151,4 +151,9 @@ Before 1.2, a script could run all of these but `CLUSTER`, `HOTKEYS` and `BACKUP
 - `redis.set_repl()` takes only `redis.REPL_ALL`: a script cannot keep its writes from the replicas or the append-only file.
 - `allow-stale` and `no-cluster` are accepted, and do nothing.
 - [`SCRIPT DEBUG`](../commands/script-debug.md) replies `OK`: there is no debugger.
+- **The globals and the library tables are read-only (since 1.3.1)**, as in Redis 7 and later: `string`, `table`, `math`, `os`, `redis`, `cjson`, `cmsgpack`, `bit`, `struct`, and the global table. A script or a function that assigns to one, or changes one with `rawset`, `setmetatable`, a `table` function, `load` or through `getmetatable`, is answered `Attempt to modify a readonly table`, and nothing changes. `KEYS = {...}`, `string.format = ...` and `rawset(_G, ...)` are errors. Keep your own versions in locals (`local format = string.format`) or in a table of your own. `KEYS[1] = ...` changes the script's own table, and works. Reading the libraries works on every version. Two things differ from Redis: `next(_G)` and `next(string)` find nothing (`pairs` lists them), and `#` of a library table is 0. A script that assigns `_ENV` has that environment for that run only. Before 1.3.1, such an assignment was accepted.
+- **`server` is `redis` (since 1.3.1)**, the name Valkey's scripts use: `server.call`, `server.pcall`, `server.sha1hex`, `server.error_reply`, `server.status_reply`, `server.log` and the rest are the functions of `redis`, in `EVAL`, in a library's code and its functions, in every thread's VM and after `SCRIPT FLUSH` and `FUNCTION FLUSH`. `server == redis` is true, and `server` is read-only as `redis` is. A script that names `server` as a local or a parameter of its own keeps it. The constants are Redis's: there is no `server.SERVER_NAME` or `server.VALKEY_VERSION`. A script that calls through `server` is read for the keys it touches as one that calls through `redis` ([Scripts in parallel](parallel-scripts.md)).
+- **What a script changes with `collectgarbage` ends with the script (since 1.3.1).** A collector it stops, tunes or switches to another mode is as a new VM has it once the script ends, however it ends. The options and what they return are Lua 5.4's.
+- **A `SCRIPT FLUSH` that arrives while a script holds the VM replaces the VM when that script ends (since 1.3.1).**
+- What a command refuses inside a script (`redis.call('incr', 'k')` on a text) is replied in the command's own words, without the `script: <sha>, on @user_script:N.` that Redis puts after them. The code and the words before that are Redis's.
 - Scripts run more slowly than in Redis: about a third of Redis's rate for small scripts, in the 1.1.0 measurement. A command does the same work faster where there is one.

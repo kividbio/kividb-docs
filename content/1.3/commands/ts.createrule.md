@@ -33,6 +33,8 @@ A rule links two keys, and goes with them only where both go together: `RENAME` 
 
 Before 1.2, the destination got the open bucket written as samples arrived, and `LATEST` changed nothing. A snapshot with a compaction rule in it, written by 1.2, cannot be read by 1.1.2 and older.
 
+Since 1.3.1, a compaction rule kept as 1.1 kept it (on its source alone) is linked without a `TS.CREATERULE`: a node that starts as a master on such a `dump.kdb` or append-only file gives each compaction its source, with writes held, before it serves a client, and sends each link to its replicas and its append-only file as a `TS.CREATERULE`. A replica takes the links from its master, and links them itself when it is promoted. Buckets that closed while a rule was not linked are not computed afterwards.
+
 ## Reply
 
 - `OK`.

@@ -35,6 +35,8 @@ A node keeps its shard ID when a replica is promoted ([`CLUSTER MYSHARDID`](clus
 - `OK`.
 - `ERR CLUSTER RESET can't be called with master nodes containing keys`.
 
+Since 1.3.1, inside `MULTI`/`EXEC` while a full sync or a save runs on the node, it answers `OK` at once, and the reset completes when the full sync or the save is done; see [Replication](../guides/replication.md#promoting-a-replica).
+
 ## Examples
 
 ```

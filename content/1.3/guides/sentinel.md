@@ -120,12 +120,12 @@ Start the killed node again from its config file. It had been the master, so its
 
 ## Addresses
 
-Sentinel learns each replica's address from its master's `INFO replication`, which gives the address the replica connected from. Sentinel and the clients must be able to reach each replica at that address.
+Sentinel learns each replica's address from its master's `INFO replication`, which gives the address the replica connected from, or, since 1.3.1, the one it announces with [`replica-announce-ip`](../reference/configuration.md#replica-announce-ip). Sentinel and the clients must be able to reach each replica at that address.
 
 - **They can** on one network, with host networking, or with Sentinel and the clients inside the same Kubernetes cluster (pod IPs).
-- **They cannot** behind NAT or Docker's port mapping. There, the master reports a replica at its container address, with the port [`replica-announced-port`](../reference/configuration.md#replica-announced-port) gives, for example `172.22.0.3:17602`, and no one outside reaches that.
+- **They cannot**, unless `replica-announce-ip` is set (below), behind NAT or Docker's port mapping. There, the master reports a replica at its container address, with the port [`replica-announced-port`](../reference/configuration.md#replica-announced-port) gives, for example `172.22.0.3:17602`, and no one outside reaches that.
 
-KiviDB accepts `replica-announce-ip` but does not act on it, so no setting changes the address a replica is reported at. Run the nodes with host networking, or on addresses everyone can reach.
+Behind NAT or port mapping, set `replica-announce-ip` and [`replica-announced-port`](../reference/configuration.md#replica-announced-port) on each replica to the address and port the others reach it on. The replica sends them to its master when it connects; after a `CONFIG SET replica-announce-ip`, the master lists the new address once the replica reconnects, as in Redis. An address with a comma or a control character in it, or of 256 bytes or more, is refused by the master: the replica logs the refusal and replicates all the same, listed by the address it connects from. `replica-announced-port` is read only when the server starts: `CONFIG SET replica-announced-port` answers `OK` but does not change the port the replica announces. To change it, set it in the configuration file and restart the replica. Until 1.3.0, `replica-announce-ip` was accepted and did nothing: run the nodes with host networking, or on addresses everyone can reach.
 
 ## Clients
 
@@ -142,7 +142,7 @@ These three are the ones tested. A write sent while the master is down fails, an
 On Linux, with Docker, Python 3, Node and Maven:
 
 ```bash
-KIVIDB_IMAGE=kividb/kividb:v1.3.0 scripts/sentinel/run.sh
+KIVIDB_IMAGE=kividb/kividb:v1.3.1 scripts/sentinel/run.sh
 ```
 
 Or with binaries, on Linux or macOS:

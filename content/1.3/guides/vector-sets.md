@@ -274,3 +274,8 @@ A set of fewer than 4,096 elements is searched by reading every vector, which at
 ## Mixed versions
 
 `Q8` and `BIN` sets are kept in a snapshot format 1.2 does not read, and are sent to replicas only that announce they can take them. Upgrade replicas first, and create quantized sets once every node runs 1.3. A 1.2 node refuses a snapshot that holds one rather than load it as something else. Sets without quantization load in 1.2 as before.
+
+## Changes in 1.3.1
+
+- Over RESP3, `VSIM` with `WITHSCORES` or `WITHATTRIBS` answers a map, as Redis does: the scores are doubles, and an element without attributes has a null. Over RESP2 the reply is the flat array it was.
+- `VADD` refuses a vector with an infinite component (`ERR invalid vector specification`), into a plain set as into a `Q8` or `BIN` one.

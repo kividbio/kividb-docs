@@ -46,7 +46,7 @@ A set of fewer than 4,096 elements, or one whose graph is not ready, is searched
 
 ## Reply
 
-An array of elements; with `WITHSCORES` or `WITHATTRIBS`, each followed by its score or attributes. Scores are strings with six decimals, as a flat array over RESP3 too.
+An array of elements; with `WITHSCORES` or `WITHATTRIBS`, each followed by its score or attributes. Over RESP2 the scores are strings with six decimals, in one flat array, and an element without attributes has `{}`. Since 1.3.1, over RESP3 the reply is Redis's: a map from each element to its score (a double), to its attributes (null if it has none), or to an array of the two. 1.3.0 sent the flat array over RESP3 too, which client libraries written for Redis, such as redis-py 8.1, do not read.
 
 ## Errors
 

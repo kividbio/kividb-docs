@@ -64,6 +64,8 @@ While the replica loads the copy, it reads nothing of its master's stream, so th
 
 A replica stopped in the middle of a copy keeps its last good `dump.kdb`, rather than saving the half-loaded dataset over it.
 
+Since 1.3.1, [`repl-timeout`](../reference/configuration.md#repl-timeout) also covers a replica receiving a copy. The master writes the payload in writes of at most 4 MB and notes each time the replica takes part of it; a replica that takes no part of it for `repl-timeout` seconds is disconnected, with a line in the log, and the payload and the writes queued for it are freed then. A replica that takes the payload slowly but steadily is kept, however long the whole transfer lasts, and one that closes its connection during the transfer is disconnected at once. A copy from a Redis or Valkey master waits for as long as the master takes to make its snapshot: it sends an empty line every second meanwhile, and the replica takes each as a sign of life ([Migrating from Redis](migrating-from-redis.md#4-move-the-data)).
+
 ### Catching up after a break
 
 A master keeps the last [`repl-backlog-size`](../reference/configuration.md#repl-backlog-size) bytes of writes: 64 MB by default, 1 MB before 1.2 and in Redis. A replica that reconnects, after a dropped connection or a clean restart, asks to carry on from where it was. If the master still has every write since then, it sends only those; otherwise it sends a full copy again. A busy master, or replicas that are away for long, need a bigger backlog: give it a few seconds of writes. A master keeps the backlog only while it has replicas, and for [`repl-backlog-ttl`](../reference/configuration.md#repl-backlog-ttl) (an hour) after the last one has gone, so a server that never has a replica uses none of it.
@@ -154,6 +156,13 @@ The new master keeps the old master's stream as well as its own, as Redis does, 
 
 A master made a replica, by `REPLICAOF` or a cluster failover, ends its clients blocked in `BLPOP`, `XREAD ... BLOCK`, `WAIT` and the other blocking commands with `UNBLOCKED force unblock from blocking operation, instance state changed (master -> replica?)` and closes their connections, as Redis does. Before 1.2.1 they stayed blocked.
 
+**Role changes inside `MULTI`/`EXEC` (since 1.3.1).** While a full sync or a save runs on the node, a role change sent inside a transaction, as Sentinel sends a promotion, does not wait for it: `EXEC` answers at once.
+
+- `REPLICAOF NO ONE` and `CLUSTER RESET` answer `OK`. Until the full sync or the save is done, the node reports itself a master (`ROLE`, `INFO`), applies nothing more from its old master, and refuses writes (`READONLY`) and `WAIT`; a replica that connects meanwhile is refused and tries again. Then the promotion completes. A `CONFIG REWRITE` in that time keeps the `replicaof` line, and the file is written again without it once the promotion completes, so a node restarted before then starts as the replica it still is. If the full sync dropped the dataset and could not load the master's, the promotion is not completed: the node stays a replica and refuses writes.
+- `REPLICAOF host port` and `CLUSTER REPLICATE` answer an error while a full sync is putting a dataset in place, and `CLUSTER FAILOVER TAKEOVER` while a full sync or a save is under way, and leave the node as it was: send them again outside the transaction, or later. A `REPLICAOF host port` in that time supersedes a promotion that waits.
+
+Outside a transaction each of these waits for the full sync or the save.
+
 Redis Sentinel reads `slave_priority` and `replica_announced` from `INFO replication`. Since 1.2.1 they report [`replica-priority`](../reference/configuration.md#replica-priority) and `replica-announced` as set, so a replica set to priority `0` is not promoted; before, `INFO` always said `slave_priority:100`.
 
 ## Replicas of replicas
@@ -189,6 +198,10 @@ HyperLogLogs: keep [`hll-write-format`](../reference/configuration.md#hll-write-
 ## Redis and KiviDB
 
 A KiviDB replica can follow a Redis master, from Redis 6.2 to 8.10: it reads Redis's copy of the dataset. Search indexes are not built from it. A Redis replica cannot follow a KiviDB master, which sends its copy in KiviDB's own format.
+
+A replica serves its clients while it saves (since 1.3.1). `BGSAVE` on a replica, and the save after a full sync with the append-only file on, hold the stream from the master only for the capture of the dataset and of the stream position saved beside it. The stream goes on being applied while the snapshot is written to disk, so an `EXEC` or a script on the replica, and every client behind it, is answered during the save. The position in `dump.kdb.repl` is that of the dataset in `dump.kdb`.
+
+`SORT ... STORE` reaches replicas as the list it stored (a `DEL` and one `RPUSH`, between `MULTI` and `EXEC`), where earlier versions send the `SORT` itself. A replica on 1.3.1 of a master on an earlier version runs each `SORT` as it comes; once the master is upgraded, run again the `SORT ... STORE` commands whose results you keep, so that replicas hold the master's list.
 
 ## Persistence on a replica
 

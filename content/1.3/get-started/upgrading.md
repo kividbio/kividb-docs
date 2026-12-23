@@ -1,13 +1,14 @@
 ---
 title: "Upgrading"
-description: "Upgrading to KiviDB 1.3.0 from 1.2.x or 1.1: the order to upgrade in, what applications, clients and operators will notice, and going back."
+description: "Upgrading to KiviDB 1.3 from 1.2.x or 1.1, and from 1.3.0 to 1.3.1: the order to upgrade in, what applications, clients and operators will notice, and going back."
 version: "1.3"
 weight: 50
 ---
 
-This page is for those who run KiviDB 1.2.0, 1.2.1, 1.2.2 or 1.1 and move to 1.3.0.
+This page is for those who run KiviDB 1.2.0, 1.2.1, 1.2.2, 1.1 or 1.3.0 and move to 1.3.1, the newest 1.3 release.
 
-- From 1.2.x: read this page from [In short](#in-short). Upgrade straight to 1.3.0, from any 1.2 release.
+- From 1.3.0: read [Upgrading from 1.3.0 to 1.3.1](#upgrading-from-130-to-131).
+- From 1.2.x: read this page from [In short](#in-short), and then the 1.3.1 section. Upgrade straight to 1.3.1, from any 1.2 release.
 - From 1.1: read [Upgrading from 1.1 to 1.2](#upgrading-from-11-to-12) first, then this page. There is no need to stop at a 1.2 release.
 
 ## In short
@@ -67,6 +68,44 @@ This page is for those who run KiviDB 1.2.0, 1.2.1, 1.2.2 or 1.1 and move to 1.3
 - A master propagates an `XADD ... IDMP` that was a duplicate. A 1.2.x replica refuses it, logs one warning for each and goes on; only its `iids-duplicates` count stays behind.
 - The append-only file's new log opens with a record of where the old log ended; see [going back](#going-back-to-12x).
 
+## Upgrading from 1.3.0 to 1.3.1
+
+1.3.1 is a patch release of 1.3.0. It has fixes, and speed for loads made of Lua scripts such as BullMQ. Everyone on 1.3.0 and earlier should upgrade, and first of all: clusters, and deployments whose replicas are promoted by Sentinel or by `MULTI`/`EXEC` scripts; servers that run scripts or take `RESTORE` from users who are not fully trusted; applications that give hashes field TTLs on a server that also runs `DUMP`, `MIGRATE`, slot migrations, `HGETDEL` or `RENAMENX`; anyone who uses `SORT ... STORE` with replicas or the append-only file; anyone who runs BullMQ; anyone with time series data that came from 1.1.
+
+**Order.** Upgrade replicas before their master. Upgrade each replica and wait until it has synced (`master_link_status:up` in `INFO replication`), then fail over to an upgraded replica and upgrade the old master last. In a cluster, do the same shard by shard.
+
+**Check your scripts.** A script that assigns to a global or to a library table gets an error, `Attempt to modify a readonly table`: `KEYS = {...}`, `string.format = ...`, `rawset(_G, ...)`. Keep your own versions in locals or in a table of your own. `KEYS[1] = ...` changes the script's own table and works. See [Scripting](../guides/scripting.md#differences-from-redis).
+
+**Check your configuration.**
+
+- [`replica-announce-ip`](../reference/configuration.md#replica-announce-ip): an address already in a configuration file takes effect with this version. Make sure that it is the right one before you upgrade, since Sentinel and clients will use it.
+- [`client-query-buffer-limit`](../reference/configuration.md#client-query-buffer-limit): a client that sends one argument larger than the limit (1 GB unless you set it), or that queues more than the limit inside `MULTI`, is disconnected, with no error reply. If you set a low limit, check it against your largest values.
+- ACL users with both `%R~p` and `%W~p` for one pattern may run commands that read and write a key of that pattern, as in Redis. Look through your users if you relied on the two being apart.
+- [`repl-timeout`](../reference/configuration.md#repl-timeout) also covers a replica receiving a full sync: a replica that takes no part of the payload for that long is disconnected. The default is 60 seconds.
+
+**Check your clients.**
+
+- `VSIM` over RESP3 answers `WITHSCORES` and `WITHATTRIBS` with a map: scores are doubles, and an element without attributes has a null. Client libraries written for Redis read it. Code of your own that reads 1.3.0's flat array needs a change. RESP2 replies are the same as in 1.3.0.
+- `VADD` refuses a vector with an infinite component.
+- `FT.AGGREGATE`: a `LIMIT` just before a `SORTBY` pages the sorted rows, `MAX 0` is no limit, and the total leaves out the rows a later `FILTER` drops.
+- `SMOVE` announces the emptied source (`del`) before the destination's `sadd`.
+
+**`SORT ... STORE`.** 1.3.1 sends the stored list to replicas and to the append-only file, where earlier versions send the `SORT` itself. While a master runs an earlier version, a replica on 1.3.1 runs each `SORT` as it comes. Once the master is upgraded, run again the `SORT ... STORE` commands whose results you keep, so that replicas hold the master's list. A very large result counts by its size towards `client-output-buffer-limit replica`.
+
+**The append-only file.** A checkpoint now moves `appendonly.aof` to `appendonly.aof.prev` and syncs the directory before the new log takes its name; the files are those 1.3.0 writes and reads. From the move to the turn-over, which takes as long as the capture of the dataset, the log is `appendonly.aof.prev` only: a copy of the data directory made then must take it with `dump.kdb`. A start on a checkpoint's new log without its old log stops, also when there is no save number (`dump.kdb.gen`) and no dump on disk, and says how to go on. See [Persistence](../guides/persistence.md#the-checkpoints-turn-over).
+
+**Searches in a cluster.**
+
+- While some nodes run 1.3.0, a search that runs as slots move can still return a document twice or count it twice. Finish the upgrade before you move slots.
+- A search answers `CLUSTERDOWN` while a node may hold only part of its documents, for instance after a master came back without its data. Retry it.
+- `FT.CREATE`, `FT.ALTER` and `FT.DROPINDEX` answer an error when a master has not replied for 5 seconds.
+
+**Time series from 1.1.** 1.3.0 asked for [`TS.CREATERULE`](../commands/ts.createrule.md) to be run again for each compaction rule of a series written by 1.1. 1.3.1 links those rules itself, so upgrading from 1.1 there is nothing to run by hand. A rule run again on 1.3.0 is kept as it is. 1.3.1 links rules only in a dataset where no series names its source: if you ran `TS.CREATERULE` again on 1.3.0 for some rules and not others, run it for the rest. Buckets that closed while a rule was not linked are not computed afterwards.
+
+**Running BullMQ.** Put each queue name in braces, such as `{emails}`: queues then run in parallel, and without braces their scripts run one at a time. Use a build with Lua and turn on [`lua-connection-affinity`](../reference/configuration.md#lua-connection-affinity), in the configuration file or with `CONFIG SET lua-connection-affinity yes`. It is off by default, because a server that mostly runs plain commands has nothing to gain from it. It needs io_uring. See [Scripts in parallel](../guides/parallel-scripts.md#connections-of-a-busy-tag).
+
+**What else is in it.** Role changes inside `MULTI`/`EXEC` while a full sync or a save runs on the node ([Replication](../guides/replication.md#promoting-a-replica)); a cluster takeover that keeps the slots; searches in a cluster that return each document once ([Cluster](../guides/cluster.md#changes-in-131)); full syncs from a live Redis or Valkey that succeed however long the source takes to write its snapshot; a replica that serves its clients while it saves; a hash given its first field TTL that keeps every field for `DUMP`, `MIGRATE` (slot migration included), `HGETDEL` and `RENAMENX` that run at that moment; compressed values decoded into memory as their data arrives, in `RESTORE`, RDB files and full syncs; `server.call(...)` in scripts; and vectors indexed beside KNN searches ([Search](../guides/search.md#changes-in-131)). The [changelog](https://github.com/kividbio/kividb/blob/v1.3.1/CHANGELOG.md) has the details.
+
 ## Going back to 1.2.x
 
 - **Snapshots.** The files 1.3.0 writes by default are the ones 1.2.x reads. [`rdbcompression`](../reference/configuration.md#rdbcompression) is `no` until you set it.
@@ -78,11 +117,18 @@ This page is for those who run KiviDB 1.2.0, 1.2.1, 1.2.2 or 1.1 and move to 1.3
 
 KiviDB 1.1 gets no further release. From 1.1, upgrade to 1.3.0 in one step, and read the [1.2 upgrading page](../../1.2/get-started/upgrading.md#upgrading-from-11-to-12) as well: it lists what 1.2 changed (the append-only file, shutdown and replication, scripts, search, memory, and the removal of `GEODELBYMEMBER`), and all of it applies to a server that comes from 1.1. The order is the same: replicas first, then their master.
 
-## Known issues in 1.3.0
+## Known issues in 1.3
 
-- **`repl-timeout` applies to a replica that is online** ([kividb#1176](https://github.com/kividbio/kividb/issues/1176)). A replica whose connection takes no bytes in the middle of a full sync is disconnected when its connection closes, which can take minutes after the replica's host has gone. `CLIENT KILL ADDR` on the replica (`state=send_bulk` in `INFO replication`) disconnects it at once.
-- **`replica-announce-ip` is accepted and not used during replication** ([kividb#1157](https://github.com/kividbio/kividb/issues/1157)).
-- **`FT.AGGREGATE` with `LIMIT` before `SORTBY`, or `SORTBY ... MAX` before `FILTER`, orders its steps differently from Redis** ([kividb#1135](https://github.com/kividbio/kividb/issues/1135)).
+Fixed in 1.3.1:
+
+- **`repl-timeout` did not apply to a replica receiving a full sync** ([kividb#1176](https://github.com/kividbio/kividb/issues/1176)). A replica whose connection took no bytes in the middle of a full sync was disconnected when its connection closed, which could take minutes after the replica's host had gone. In 1.3.1 the master disconnects a replica that takes no part of the payload for `repl-timeout`.
+- **`replica-announce-ip` was accepted and not used during replication** ([kividb#1157](https://github.com/kividbio/kividb/issues/1157)). In 1.3.1 it is sent to the master and listed in `INFO replication` and `ROLE`.
+- **`TS.CREATERULE` had to be run again for each compaction rule of a series written by 1.1.** In 1.3.1 the rules are linked when a node starts as a master, or is promoted.
+- **A hash given its first field TTL could be read without some of its fields** by `DUMP`, `MIGRATE`, `HGETDEL` and `RENAMENX` that ran at that moment.
+
+Known in 1.3.0 and 1.3.1:
+
+- **`FT.AGGREGATE` with `SORTBY ... FILTER ... LIMIT` pages what the filter left, where Redis pages first** ([kividb#1135](https://github.com/kividbio/kividb/issues/1135)). A `LIMIT` just before `SORTBY`, and `SORTBY ... MAX`, are fixed in 1.3.1.
 - **The first million keys take more resident memory than in 1.2.2:** 160.6 bytes a key against 153.5 at 1M keys of 100 B. From 5M keys on, 1.3.0 takes the same or less.
 - **`redis-cli --cluster reshard` under heavy writes** ([kividb#310](https://github.com/kividbio/kividb/issues/310)), known in 1.2: a reshard of 128 slots from a node with 2 million keys, under 100,000 writes a second, took 12 to 27 minutes, and the node's write p99 rose to about a second with the io_uring I/O model. No write was dropped. 1.3.0 keeps each key in the store shard of its slot, so `CLUSTER GETKEYSINSLOT` and `COUNTKEYSINSLOT` look at one shard, and a reshard of 1,200 slots takes 28 to 36 seconds on the release's test cluster; it was not measured again under 100,000 writes a second.
 - **A cache under eviction serves fewer reads a second than Redis 8.10** ([kividb#251](https://github.com/kividbio/kividb/issues/251)), known in 1.2: 3 to 9% fewer on one thread under `allkeys-lfu` or `allkeys-lru` at its `maxmemory`, with the same hit rate and memory and a lower P99 latency, because choosing a key to evict costs more than in Redis. It was not measured again on 1.3.0.

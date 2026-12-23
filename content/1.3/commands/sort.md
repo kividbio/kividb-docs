@@ -78,6 +78,8 @@ OK
 
 Before 1.2, `STORE` kept the destination's time to live, so the stored list expired when the old value would have.
 
+Since 1.3.1, `SORT ... STORE` reaches replicas and the append-only file as the list it stored: a `DEL` of the destination and one `RPUSH` of the elements, between `MULTI` and `EXEC`, or the `DEL` alone when nothing was stored. Keyspace events on a replica are those of the two commands. A replica on 1.3.1 whose master runs an earlier version runs each `SORT` as it comes; a `SORT` in the append-only file of an earlier version runs as it was written. A very large result counts by its size towards [`client-output-buffer-limit`](../reference/configuration.md#client-output-buffer-limit) for replicas and towards the replication backlog.
+
 ## ACL
 
 A `BY` pattern with a `*`, and any `GET` other than `GET #`, read the keys the pattern names, so they need read access to every key, as in Redis. A user whose ACL is limited to some keys gets `ERR BY option of SORT denied due to insufficient ACL permissions.` or `ERR GET option of SORT denied due to insufficient ACL permissions.`; `BY nosort` and `GET #` need nothing more. Before 1.2, such a user could read any key this way.

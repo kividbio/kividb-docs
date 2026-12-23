@@ -45,6 +45,8 @@ They run in the order given.
 
 The reducers are `COUNT`, `COUNT_DISTINCT`, `COUNT_DISTINCTISH`, `SUM`, `AVG`, `MIN`, `MAX`, `STDDEV`, `QUANTILE`, `TOLIST` (the distinct values), `FIRST_VALUE [BY @prop [ASC \| DESC]]`, `RANDOM_SAMPLE`, and `COLLECT` (Redis 8.8: the group's documents, with `FIELDS * | n @field ...`, and `SORTBY`, `LIMIT` and `DISTINCT` inside the group). `QUANTILE q` is the value at rank ceil(q·n) of the group's n values; `AVG` and `SUM` count only the values that are numbers.
 
+Since 1.3.1, a `LIMIT` just before or just after `SORTBY`, and `SORTBY`'s `MAX`, page the sorted rows, the last one given counting (`MAX 0` is no limit). A `FILTER` after the sort takes the rows it drops off the total. Any other step runs where it is written, so `SORTBY ... FILTER ... LIMIT` pages what the filter left: Redis pages first, and filters the page. Each chunk of a `WITHCURSOR` reply reports its own rows.
+
 ## Rows and numbers
 
 Computed values are written as Redis 8.10 writes them: an integer when the number is one (`"4"`, `"30.5"`), else with 12 significant digits; `nan`, `inf` or `-inf` when there is no number, such as a division by zero or a sum over a field no document has. A group's columns come in the order the `GROUPBY` and its `REDUCE`s name them.

@@ -497,3 +497,11 @@ What a search application may notice after moving from 1.2.x to 1.3.0:
 - `FT.SPELLCHECK` scores a suggestion by the documents that hold it.
 - `GEOSHAPE` differences (spherical edges, size limits, `POINT EMPTY`): see [Hybrid and geo search](hybrid-and-geo-search.md#shapes-geoshape-fields).
 - In a cluster, `FT.HYBRID` is refused across masters, and `FT.SPELLCHECK`, `FT.PROFILE` and `FT.SYNDUMP` answer from one node.
+
+## Changes in 1.3.1
+
+- **`SKIPINITIALSCAN` on an index of `TEXT` fields** does not return the documents that were there before it, and `FT.TAGVALS` does not give their tags. The first write to one, whichever fields it names, indexes the whole document, and so does an `FT.ALTER` without `SKIPINITIALSCAN`.
+- **A distance is yielded by every `VECTOR_RANGE` clause with a `$YIELD_DISTANCE_AS`**, under a `|` or a `~`, beside another clause and beside a `KNN` clause. Of several clauses with one name, the `KNN` clause's distance is shown, or the first that matched.
+- **`FT.AGGREGATE`**: a `LIMIT` just before a `SORTBY` pages the sorted rows, as one after it does; of a `LIMIT` and a `MAX` the last given counts; `MAX 0` is no limit; and a `FILTER` after the sort takes the rows it drops off the total. A `SORTBY ... FILTER ... LIMIT` still pages what the filter left, where Redis pages first.
+- **Vectors written while KNN searches keep the server busy do not wait behind them.** While vectors are being written and KNN `FT.SEARCH`es keep the workers busy, the searches and the links of the written vectors run on threads of their own, as many as `--threads`. While searches wait, the links have a third of those threads' time, and a client that writes as fast as it is answered is held to their pace. With no vector written, nothing changes. The slow log's time for such a search or write includes what it waited. `FT.AGGREGATE`, `FT.HYBRID`, `VSIM` and searches across a cluster run where they ran in 1.3.0.
+- **In a cluster**, a search counts each document once while slots move, and is not answered from a node that may hold only part of its documents: see [Cluster](cluster.md#changes-in-131).
