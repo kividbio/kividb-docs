@@ -109,7 +109,23 @@ OK
 
 ## Tags
 
-A TAG field holds exact values, separated by commas. `@field:{value}` matches a value, in any case; `@field:{a|b}` any of several.
+A TAG field holds exact values, separated by commas. `@field:{value}` matches a value, in any case; `@field:{a|b}` any of several. In the braces a `*` at the end of a tag makes it a prefix, and a `$` at its start names a parameter.
+
+Since 1.3.1 an escaped or quoted character is a character of the tag, as in Redis:
+
+| Clause | Finds |
+|---|---|
+| `{US*}`, `{"US"*}` | the tags that start with `US` |
+| `{US\*}`, `{"US*"}` | the tag `US*` |
+| `{US\**}` | the tags that start with `US*` |
+| `{\$US}`, `{"$US"}` | the tag `$US` (`{$US}` names a parameter) |
+| `{\*}` | the tag `*` |
+| `{US\ }` | the tag `US `, with its space |
+| `{US \| BG}` | the tags `US` and `BG`; spaces at the ends of a tag are trimmed |
+
+In quotes, and in a tag given as a parameter, a backslash before punctuation or a space is an escape, and before anything else it is a character: with `PARAMS 2 c "US\*"`, `{$c}` finds the tag `US*`, and `{"a\b"}` finds `a\b`. A parameter's value is one tag: a `*`, a `$`, a `|` or a `}` in it is a character of the tag. The same holds in `FT.SEARCH`, `FT.AGGREGATE`, `FT.HYBRID`, `FT.PROFILE` and `FT.EXPLAIN`, on `HASH` and `JSON` indexes and in every dialect.
+
+A client that puts text from elsewhere into a clause escapes every character that is not a letter, a digit or `_`, or, better, gives the tag as a parameter: `@category:{$c}` with `PARAMS 2 c <tag>`.
 
 ```
 > FT.SEARCH products @category:{furniture} RETURN 1 name

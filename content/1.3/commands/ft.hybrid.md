@@ -45,6 +45,8 @@ Searches an index by text and by vector together, and fuses the two rankings int
 
 `WINDOW` is how many documents of each list take part in the fusion. The vector similarity is 1 − d/2 for a `COSINE` field, 1 / (1 + d) for `L2` and (1 + d) / 2 for `IP`, d being the distance. Both queries are read in the default dialect ([`search-default-dialect`](../reference/configuration.md#search-default-dialect)).
 
+A TAG clause in `SEARCH` or in a `FILTER` reads escaped and quoted characters as `FT.SEARCH` does: see [Tag filters](../guides/search.md#tag-filters).
+
 ## Reply
 
 Redis 8.10's: `total_results`, the number of rows the steps leave before `LIMIT`; `results`, each row with `__key` and `__score` or, with `LOAD`, only the fields loaded (`@__key` and `@__score` among them if named); `warnings`, one for each part a `TIMEOUT` cut short under `ON_TIMEOUT return`; and `execution_time`, in milliseconds. Over RESP3 it is a map. Numbers are written as `FT.AGGREGATE` writes them. A client answered in valkey-search's shape (see [`search-resp3-reply`](../reference/configuration.md#search-resp3-reply)) gets the count, then each row as a flat array.

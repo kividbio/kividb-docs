@@ -133,7 +133,7 @@ With `tags`, the lock-release script and the key-building one both count as `scr
 
 On io_uring each connection is served by one worker thread, the one with the fewest connections when it was accepted. Scripts on one hash tag (or one key) run one at a time whatever threads their connections are on, so with those connections on several threads the tag's values go from one CPU's cache to another's, and most replies are handed from the thread that ran the script to the connection's own. Which connections will be busy is not known when they are accepted, either: two busy queues can be on one thread while another has nothing to do.
 
-With [`lua-connection-affinity`](../reference/configuration.md#lua-connection-affinity) `yes` (new in 1.3.1; the default is `no`), in a build with Lua on io_uring, a tag whose scripts take a tenth of a CPU or more is given a thread, the one with the fewest such tags, and its connections move there. A connection moves when
+With [`lua-connection-affinity`](../reference/configuration.md#lua-connection-affinity) `yes` (new in 1.3.1; the default is PENDING-131-AFFINITY), in a build with Lua on io_uring, a tag whose scripts take a tenth of a CPU or more is given a thread, the one with the fewest such tags, and its connections move there. A connection moves when
 
 - its last 64 scripts were all on that tag, took 8 microseconds or more on average, and it sent little else meanwhile;
 - every request that has arrived has been answered; and
@@ -143,7 +143,7 @@ It keeps everything else: its id, name, user, database, protocol, flags and coun
 
 **Use it** for BullMQ and other job queues, limiters and the like whose load is nearly all scripts of some length on a few hash tags. **Leave it off** when the same server is kept busy by plain commands as well: connections that were accepted while a tag was on one thread are not moved when it leaves, and the threads then have unequal shares of them. It does nothing for scripts shorter than 8 microseconds, or for connections that run scripts of several tags in turn. `INFO stats` counts the moves in `scripts_connections_moved`. `CONFIG SET lua-connection-affinity no` ends them: each connection that has moved goes back when it has run its next script.
 
-For BullMQ, put each queue name in braces (`{emails}`, as BullMQ's `prefix` option) so that queues run in parallel, and turn `lua-connection-affinity` on.
+For BullMQ, put each queue name in braces (`{emails}`, as BullMQ's `prefix` option) so that queues run in parallel, and turn `lua-connection-affinity` on (PENDING-131-AFFINITY: say this only if it is not the default).
 
 ## Other changes in 1.3
 

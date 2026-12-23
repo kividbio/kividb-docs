@@ -43,6 +43,8 @@ Searches an index and returns the matching documents. See [Search queries](../re
 | `TIMEOUT ms` | Cut the query short after this long; `0` is no limit. Without it, [`search-timeout`](../reference/configuration.md#search-timeout). |
 | `DIALECT n` | How the query is read, 1 to 4. Without it, [`search-default-dialect`](../reference/configuration.md#search-default-dialect), 1 by default. KNN and shape clauses need 2 or more. |
 
+Since 1.3.1, an escaped or quoted character in a TAG clause is a character of the tag, as in Redis: `@country:{US\*}` and `@country:{"US*"}` find the tag `US*`, and `@country:{US*}` the tags that start with `US`. To filter on a value that comes from elsewhere, give it as a parameter, `@country:{$c}` with `PARAMS 2 c <value>`: the value is one tag. See [Tag filters](../guides/search.md#tag-filters).
+
 Results are ranked by score, as Redis 8.10 scores them, and by distance for KNN; results that score the same come in the order they were last written. See [Search](../guides/search.md#scores).
 
 A query that names no `DIALECT` is read in dialect 1, as in Redis: there, `-` and `~` take the rest of the query, up to a `)`, as their operand, so `-lamp desk` means "not (lamp and desk)". Until 1.2.2 such a query was read in dialect 2, where it means "desk, not lamp". Name `DIALECT 2`, or set the default, to keep the 1.2 reading. See [Query dialect](../guides/search.md#query-dialect).

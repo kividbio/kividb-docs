@@ -257,6 +257,26 @@ UNION {
 
 **Upgrading from 1.2:** 1.2 accepted `PHONETIC` and indexed nothing for it. In 1.3 a phonetic field holds an extra term for each word of three bytes or more, indexed as the data loads (so the first start of 1.3 takes a little longer and the index a little more room), and queries on it find words that sound alike, with other scores.
 
+### Tag filters
+
+`@category:{audio | video}` finds the documents with one of the tags named. In the braces `|` separates the tags, spaces at the ends of a tag are trimmed, a `*` at the end of a tag makes it a prefix (`{aud*}`) and a `$` at its start names a parameter (`{$c}`, with `PARAMS`). Since 1.3.1 an escaped or quoted character is a character of the tag, as in Redis:
+
+| Clause | Finds |
+|---|---|
+| `{US*}`, `{"US"*}` | the tags that start with `US` |
+| `{US\*}`, `{"US*"}` | the tag `US*` |
+| `{US\**}` | the tags that start with `US*` |
+| `{\$US}`, `{"$US"}` | the tag `$US` (`{$US}` names a parameter) |
+| `{\*}` | the tag `*` |
+| `{US\ }` | the tag `US `, with its space |
+| `{US \| BG}` | the tags `US` and `BG`; spaces at the ends of a tag are trimmed |
+
+In quotes, and in a tag given as a parameter, a backslash before punctuation or a space is an escape, and before anything else it is a character: with `PARAMS 2 c "US\*"`, `{$c}` finds the tag `US*`, and `{"a\b"}` finds `a\b`. A parameter's value is one tag: a `*`, a `$`, a `|` or a `}` in it is a character of the tag. The same holds in `FT.SEARCH`, `FT.AGGREGATE`, `FT.HYBRID`, `FT.PROFILE` and `FT.EXPLAIN`, on `HASH` and `JSON` indexes and in every dialect.
+
+A client that puts text from elsewhere into a clause escapes every character that is not a letter, a digit or `_`, or, better, gives the tag as a parameter: `@category:{$c}` with `PARAMS 2 c <tag>`.
+
+The full list of clauses is in [Search queries](../reference/search-queries.md#tags).
+
 ## Vector search
 
 Store each document's embedding in the vector field as its floats, little-endian, and query with the query's embedding as a parameter:
@@ -495,6 +515,7 @@ What a search application may notice after moving from 1.2.x to 1.3.0:
 - `FT.AGGREGATE` with a `GROUPBY` and no `LIMIT` returns every group (Redis, 10); `COUNT_DISTINCTISH` and `QUANTILE` are exact.
 - Without `RETURN`, `FT.SEARCH` gives a hash's fields in the order of their names.
 - `FT.SPELLCHECK` scores a suggestion by the documents that hold it.
+- A TAG filter reads escapes and quotes as Redis does (from 1.3.1): see [Tag filters](#tag-filters).
 - `GEOSHAPE` differences (spherical edges, size limits, `POINT EMPTY`): see [Hybrid and geo search](hybrid-and-geo-search.md#shapes-geoshape-fields).
 - In a cluster, `FT.HYBRID` is refused across masters, and `FT.SPELLCHECK`, `FT.PROFILE` and `FT.SYNDUMP` answer from one node.
 
@@ -502,6 +523,8 @@ What a search application may notice after moving from 1.2.x to 1.3.0:
 
 - **`SKIPINITIALSCAN` on an index of `TEXT` fields** does not return the documents that were there before it, and `FT.TAGVALS` does not give their tags. The first write to one, whichever fields it names, indexes the whole document, and so does an `FT.ALTER` without `SKIPINITIALSCAN`.
 - **A distance is yielded by every `VECTOR_RANGE` clause with a `$YIELD_DISTANCE_AS`**, under a `|` or a `~`, beside another clause and beside a `KNN` clause. Of several clauses with one name, the `KNN` clause's distance is shown, or the first that matched.
+- **TAG filters** take an escaped or quoted character as a character of the tag, as Redis does, so `@category:{audio\*}` finds the tag `audio*`: see [Tag filters](#tag-filters). A client that builds a filter from text it was given escapes every character that is not a letter, a digit or `_`, or passes the tag as a parameter.
+- **An index made since the last snapshot has all its documents after a crash.** PENDING-131-INDEX
 - **`FT.AGGREGATE`**: a `LIMIT` just before a `SORTBY` pages the sorted rows, as one after it does; of a `LIMIT` and a `MAX` the last given counts; `MAX 0` is no limit; and a `FILTER` after the sort takes the rows it drops off the total. A `SORTBY ... FILTER ... LIMIT` still pages what the filter left, where Redis pages first.
-- **Vectors written while KNN searches keep the server busy do not wait behind them.** While vectors are being written and KNN `FT.SEARCH`es keep the workers busy, the searches and the links of the written vectors run on threads of their own, as many as `--threads`. While searches wait, the links have a third of those threads' time, and a client that writes as fast as it is answered is held to their pace. With no vector written, nothing changes. The slow log's time for such a search or write includes what it waited. `FT.AGGREGATE`, `FT.HYBRID`, `VSIM` and searches across a cluster run where they ran in 1.3.0.
+- **Vectors written while KNN searches keep the server busy do not wait behind them.** While vectors are being written and KNN `FT.SEARCH`es keep the workers busy, the searches and the links of the written vectors run on threads of their own, as many as `--threads`. While searches wait, the links have a third of those threads' time, and a client that writes as fast as it is answered is held to their pace. With no vector written, nothing changes. The slow log's time for such a search or write includes what it waited. PENDING-131-1209 (figures, and how small vectors behave). `FT.AGGREGATE`, `FT.HYBRID`, `VSIM` and searches across a cluster run where they ran in 1.3.0.
 - **In a cluster**, a search counts each document once while slots move, and is not answered from a node that may hold only part of its documents: see [Cluster](cluster.md#changes-in-131).

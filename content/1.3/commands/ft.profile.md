@@ -28,6 +28,8 @@ Runs a query, `SEARCH`, `AGGREGATE` or `HYBRID`, and returns its result with a p
 - After `QUERY` comes what [`FT.SEARCH`](ft.search.md), [`FT.AGGREGATE`](ft.aggregate.md) or [`FT.HYBRID`](ft.hybrid.md) takes after the index name: `FT.PROFILE products HYBRID QUERY SEARCH usb VSIM @embedding $q PARAMS 2 q ...`. Without `QUERY` it is the error `The QUERY keyword is expected`.
 - Times are in milliseconds, of the query as a whole, not of each iterator.
 
+The query is read as `FT.SEARCH` and `FT.AGGREGATE` read it, TAG clauses included: see [Tag filters](../guides/search.md#tag-filters).
+
 ## Reply
 
 An array of the command's own reply and the profile, which is Redis 8's: `Shards`, with one profile for the node, and `Coordinator`. Under RESP3 it is a map of `Results` and `Profile`. A client answered in valkey-search's shape (see [`search-resp3-reply`](../reference/configuration.md#search-resp3-reply)) gets the reply, then `parse.time`, `total.time` and `all.count`. The profile of an `FT.HYBRID` lists no iterators.

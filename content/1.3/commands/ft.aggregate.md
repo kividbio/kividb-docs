@@ -59,6 +59,8 @@ With `ADDSCORES`, every row starts with `__score`, whatever the command loads, s
 
 Until 1.2.2, numbers were written with six decimals (`"30.500000"`) and a group's columns came sorted by name.
 
+A TAG clause in the query reads escaped and quoted characters as `FT.SEARCH` does: see [Tag filters](../guides/search.md#tag-filters). Since 1.3.1 an escaped or quoted character is a character of the tag.
+
 ## Errors
 
 - `SEARCH_INDEX_NOT_FOUND Index not found: <index>`: no such index.
