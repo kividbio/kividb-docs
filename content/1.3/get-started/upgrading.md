@@ -83,7 +83,7 @@ This page is for those who run KiviDB 1.2.0, 1.2.1, 1.2.2, 1.1 or 1.3.0 and move
 - Full syncs from a live Redis or Valkey succeed however long the source takes to write its snapshot.
 - [`replica-announce-ip`](../reference/configuration.md#replica-announce-ip) takes effect, so Sentinel reaches replicas behind NAT or port mapping.
 - An AOF rewrite keeps a complete log on disk at every step, whenever the power goes ([Persistence](../guides/persistence.md#the-checkpoints-turn-over)).
-- Every write a promoted replica takes reaches the other replicas. See [Give replicas a full copy first](#give-replicas-a-full-copy-first-if-there-has-been-a-failover) for groups that have had a failover.
+- Every write a promoted replica takes reaches the other replicas. See [Give replicas a full copy first](#give-replicas-a-full-copy-first-if-one-of-these-happened) for groups that have had a failover.
 - A master that frees its replication backlog takes a new replication ID, and a replica keeps its backlog for as long as it is a replica ([Replication](../guides/replication.md#after-a-promotion)).
 - A start on a Redis data directory refuses when it would not read the data. Redis 7 and later keep the append-only file in `appendonlydir/`, which KiviDB does not read. The message names the folder and says how to go on ([Migrating from Redis](../guides/migrating-from-redis.md#4-move-the-data), [Persistence](../guides/persistence.md#a-directory-redis-wrote)).
 - A replica serves its clients while it saves, and `SORT ... STORE` reaches replicas and the AOF as the list it stored.
@@ -125,9 +125,14 @@ Everyone on 1.3.0 and earlier, and first of all:
 
 **Order.** Upgrade replicas before their master. Upgrade each replica and wait until it has synced (`master_link_status:up` in `INFO replication`), then fail over to an upgraded replica and upgrade the old master last. In a cluster, do the same shard by shard, and wait after each restart until `CLUSTER INFO` says `cluster_state:ok`. Coming from 1.2.x, the notes of 1.3.0 apply as well.
 
-#### Give replicas a full copy first, if there has been a failover
+#### Give replicas a full copy first, if one of these happened
 
-This is for groups in which a replica was promoted (by a failover or `REPLICAOF NO ONE`) while clients were writing, on 1.3.0 or earlier. The other replicas can lack the first writes that the new master took, and so can the old master once it follows the new one. They show no sign of it: the link is up and the offsets are equal. From 1.3.1 on, a promoted node sends every write it takes. The upgrade does not add the writes a replica lacks; a full copy does.
+On 1.3.0 or earlier, a replica can lack writes for good in two cases:
+
+- **A replica was promoted** (by a failover or `REPLICAOF NO ONE`) while clients were writing. The other replicas can lack the first writes that the new master took, and so can the old master once it follows the new one.
+- **The append-only file is off, and the master had no replica attached for more than an hour** ([`repl-backlog-ttl`](../reference/configuration.md#repl-backlog-ttl)). If a replica then attached and another one came back after it, the one that came back can lack what was written while it was away.
+
+Such a replica shows no sign of it: the link is up and the offsets are equal. 1.3.1 closes both cases. The upgrade does not add the writes a replica lacks; a full copy does.
 
 **Do this before you fail over to a replica**, since a replica that is promoted passes on what it has. Do it for every replica of the group, one at a time, with the master up:
 
@@ -138,7 +143,7 @@ This is for groups in which a replica was promoted (by a failover or `REPLICAOF 
 
   Clients of the replica get `LOADING` while it loads. The configuration file is not changed: a `replicaof` line that names this master stays right, and no `CONFIG REWRITE` is needed.
 - **In a cluster:** one stop does both. Take the replica out of your read traffic, since after the start it answers reads as if it had no keys until the copy is in. Stop it, delete `dump.*` and `appendonly*` in its data directory, **keep `nodes.conf*`**, and start it with 1.3.1.
-- **With the KiviDB operator:** delete the replica's volume claim and its pod together, never the master's: `kubectl delete pvc data-<pod> --wait=false`, then `kubectl delete pod <pod>`. The pod comes back empty, and the operator puts it behind the master again.
+- **With the KiviDB operator:** delete the replica's volume claim and its pod together, never the master's (`kubectl get pods -L kividb.io/role` shows which is which): `kubectl delete pvc data-<pod> --wait=false`, then `kubectl delete pod <pod>`. The pod comes back empty, and the operator puts it behind the master again.
 
 Go on to the next replica once `INFO replication` says `master_link_status:up`. Then fail over to an upgraded replica and upgrade the old master. The old master needs no full copy after that: it had every write, and 1.3.1 sends it the ones that follow. A restart alone, or `REPLICAOF` or `CLUSTER REPLICATE` to the same master, does not make a full copy.
 
