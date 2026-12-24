@@ -171,7 +171,7 @@ A replica that becomes a master (`REPLICAOF NO ONE`, a failover) sets its own st
 
 A replica keeps its replication backlog for as long as it is a replica, as Redis does. [`repl-backlog-ttl`](../reference/configuration.md#repl-backlog-ttl) counts from the moment a node is a master without replicas, so a node promoted after following its master for longer than that continues the master's other replicas instead of sending them the dataset.
 
-A master that frees its backlog after that time without a replica takes a new replication ID, as Redis does, and clears its second ID. A replica that was away for longer takes a full copy when it comes back, whether or not another replica has attached in the meantime. See also [Upgrading](../get-started/upgrading.md#give-replicas-a-full-copy-first-if-there-has-been-a-failover).
+A master that frees its backlog after that time without a replica takes a new replication ID, as Redis does, and clears its second ID. A replica that was away for longer takes a full copy when it comes back, whether or not another replica has attached in the meantime. See also [Upgrading](../get-started/upgrading.md#give-replicas-a-full-copy-first-if-one-of-these-happened).
 
 ## Replicas of replicas
 

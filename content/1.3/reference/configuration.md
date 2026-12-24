@@ -31,7 +31,7 @@ A replica's hard limit is [`repl-replica-max-backlog-bytes`](#repl-replica-max-b
 
 **Default:** `1073741824` · **Since:** 1.1.0 · **Command line:** no · **Config file:** yes · **`CONFIG SET`:** yes
 
-The most unread input a client may hold, 1 GB by default (from 1 MB up). A client that holds more is closed, with a log line, and counted in `client_query_buffer_limit_disconnections` of `INFO stats`.
+The most unread input a client may hold, 1 GB by default (from 1 MB up). A client that holds more is closed, with a log line and no error reply, after the replies it is owed, and counted in `client_query_buffer_limit_disconnections` of `INFO stats`. Since 1.3.1 it holds every client, as in Redis: what counts is the argument still arriving, with its line end, and the arguments a `MULTI` has queued. The arguments of one request that have arrived whole, and the commands of a pipeline, are not added together, so an `MSET` of many values, or a pipeline, can come to more than the limit; one request holds 1 GB in all, or the limit if it is higher. For a client that waits (a blocking command, a pause), all it has sent meanwhile counts. The stream from a master is not held to the limit, and the source of a slot import is held to 1 GB instead, or to the limit if it is higher. `CONFIG SET` applies to the requests arriving at that moment.
 
 ### `maxclients`
 
@@ -230,7 +230,7 @@ The default is 64 MB, a few seconds of heavy writing. Redis's default, and KiviD
 
 **Default:** `3600` · **Since:** 1.1.0 · **Command line:** `--repl-backlog-ttl <REPL_BACKLOG_TTL>` · **Config file:** yes · **`CONFIG SET`:** yes
 
-Seconds a master with no replicas keeps the backlog before it frees it. `0` keeps it.
+Seconds a master with no replicas keeps the backlog before it frees it and takes a new replication ID: a replica that comes back later takes a full copy. `0` keeps it. A replica keeps its backlog for as long as it is a replica, and counts the time from when it becomes a master without replicas (since 1.3.1).
 
 ### `repl-diskless-load`
 
@@ -267,7 +267,15 @@ The most bytes a master queues for a replica during its full sync: from the mome
 
 Seconds without a byte from its master before a replica takes the link to be down, and connects again. It is also the limit on each step of connecting. It is what notices a master that has been switched off or cut off by the network, which closes no connection.
 
+Since 1.3.1 it also covers a replica receiving a full sync: the master writes the payload in writes of at most 4 MB and notes each time the replica takes part of it, and a replica that takes no part of it for this long is disconnected, with a line in the log. A replica that takes the payload slowly but steadily is kept, however long the whole transfer lasts; one that closes its connection during the transfer is disconnected at once. And a replica of a Redis or Valkey master takes the empty line the master sends every second while it makes its snapshot as a sign of life that starts the count again, so a full sync from Redis waits for as long as the snapshot takes.
+
 It works the other way too, as in Redis: a master disconnects a replica that is online and has sent no acknowledgement (`REPLCONF ACK`) for this many seconds, and logs `Replication: disconnecting timedout replica <ip>:<port>: no REPLCONF ACK for {n} s (repl-timeout)`. That is since 1.1.3, and in 1.2; before, such a replica stayed listed as `state=online` until the master restarted. See [Replication](../guides/replication.md#a-replica-that-falls-behind).
+
+### `replica-announce-ip`
+
+**Default:** `(empty)` · **Since:** 1.3.1 · **Command line:** `--replica-announce-ip <REPLICA_ANNOUNCE_IP>` · **Config file:** yes · **`CONFIG SET`:** yes
+
+The address a replica tells its master it can be reached on, in `REPLCONF ip-address`. The master lists the replica by it in `INFO replication` and `ROLE`, which is where Redis Sentinel learns it: set it, with [`replica-announced-port`](#replica-announced-port), on a replica behind NAT or port mapping. Empty, the default: the master lists the address the replica connects from. `slave-announce-ip` is the same setting. `CONFIG SET` takes effect when the replica next connects; the link that is up stays as it is, and an empty value unsets it. The master refuses an address of 256 bytes or more, and one with a comma or a control character in it; the replica then replicates all the same, listed by the address it connects from. In effect since 1.3.1; before, it was accepted and did nothing, and an address already in a configuration file takes effect with that version. See [Sentinel](../guides/sentinel.md#addresses).
 
 ### `replica-announced`
 
@@ -300,6 +308,12 @@ A refused copy keeps the replica's dataset and is tried again. It guards against
 The percentage for `replica-full-sync-guard shrink`.
 
 Since 1.1.3, and in 1.2, it is also used whatever `replica-full-sync-guard` says, in one case: a replica does not drop its dataset for the master it followed until a moment ago (within [`repl-timeout`](#repl-timeout)) when that master comes back under a replication ID that does not continue its stream, and holds fewer than this percentage of the replica's keys. In a cluster the replica takes over from it instead; see [Cluster](../guides/cluster.md#a-master-back-without-its-data).
+
+### `replica-ignore-maxmemory`
+
+**Default:** `yes` · **Since:** 1.3.1 · **Command line:** no · **Config file:** yes · **`CONFIG SET`:** yes
+
+Accepted and reported, as in Redis, and it changes nothing: a replica leaves eviction to its master, whose deletes it applies, whatever this and [`maxmemory`](#maxmemory) say. Promoted, it evicts at its next command like any master. `slave-ignore-maxmemory` is the same setting. It takes `yes` or `no`. Listed by `CONFIG GET` since 1.3.1.
 
 ### `replica-priority`
 
@@ -683,7 +697,7 @@ In Redis, how many times a second background tasks run. KiviDB's run on their ow
 
 **Default:** `auto` · **Since:** 1.1.0 · **Command line:** `--io-model <IO_MODEL>` · **Config file:** yes · **`CONFIG SET`:** no: at startup only
 
-How the server does network I/O: `uring`, Linux's io_uring; `tokio`, the portable way; or `auto`, the default, io_uring where the kernel has it. On other systems than Linux it is always `tokio`.
+How the server does network I/O: `uring`, Linux's io_uring; `tokio`, the portable way; or `auto`, the default, io_uring where the kernel has it. On other systems than Linux it is always `tokio`. Which one runs is in the start-up log (`I/O model`) and in `multiplexing_api` of `INFO server`. Since 1.3.1 the Tokio loop serves hundreds of busy connections in turn: see [Containers](../guides/containers.md#hundreds-of-busy-connections-on-the-tokio-loop).
 
 ### `ping`
 
@@ -747,9 +761,11 @@ It also decides what a replica acknowledges to its master. With `yes`, or with `
 
 ### `aof-preamble`
 
-**Default:** `true` · **Since:** 1.1.0 · **Command line:** `--aof-preamble <AOF_PREAMBLE>` · **Config file:** yes · **`CONFIG SET`:** no: not a `CONFIG` setting
+**Default:** `yes` · **Since:** 1.1.0 · **Command line:** `--aof-preamble <AOF_PREAMBLE>` · **Config file:** yes · **`CONFIG SET`:** no: not a `CONFIG` setting
 
-Whether a rewrite of the append-only file starts the dataset from a snapshot image. Given at startup only: it is not a `CONFIG` parameter (`CONFIG GET aof-preamble` answers nothing and `CONFIG SET` refuses it as immutable). `aof-use-rdb-preamble` is the same setting. On the command line `--aof-preamble` takes `true` or `false`; in the configuration file, `yes` or `no`.
+The default became `yes` in 1.3.1.
+
+Whether a rewrite of the append-only file starts the dataset from a snapshot image. Given at startup only: it is not a `CONFIG` parameter (`CONFIG GET aof-preamble` answers nothing and `CONFIG SET` refuses it as immutable). `aof-use-rdb-preamble` is the same setting. On the command line `--aof-preamble` takes `true` or `false`, and since 1.3.1 `yes` or `no` as well; in the configuration file, `yes` or `no`.
 
 In 1.3.0, a rewrite (`BGREWRITEAOF`, or a checkpoint) writes the dataset to `dump.kdb` and starts a new `appendonly.aof` that holds only the writes after it. With `aof-preamble no` the files have the same names and `dump.kdb` is byte for byte the same; the new log differs in one byte of its 16-byte `KIVIDLT1` header, and a restart loads the same dataset either way. Files written with either value are read whichever value the server starts with.
 
@@ -1033,6 +1049,12 @@ The longest, in milliseconds, an [`FT.SEARCH`](../commands/ft.search.md), [`FT.A
 
 Milliseconds a script may run before other clients are answered `BUSY`, and [`SCRIPT KILL`](../commands/script-kill.md) or [`FUNCTION KILL`](../commands/function-kill.md) can stop it. `0`: never. Once it has passed, `TIME` in the script moves again. In builds without Lua it has no effect, and `CONFIG GET` gives back what was set. It cannot be given on the command line.
 
+### `lua-connection-affinity`
+
+**Default:** `yes` · **Since:** 1.3.1 · **Command line:** `--lua-connection-affinity <LUA_CONNECTION_AFFINITY>` · **Config file:** yes; it means something only in builds with Lua, on io_uring · **`CONFIG SET`:** yes
+
+Whether the connections that keep one hash tag (or one key) busy with pipelined scripts, as BullMQ's do, are served by one worker thread, and busy tags are spread over the threads. `yes`, the default: a tag whose scripts take a tenth of a CPU or more is given a thread, and the connections that send them, several together, move there between two requests, once in ten seconds at most. A connection that sends one script at a time stays where it is, and so does one that runs no scripts, is in a transaction, watches keys, is subscribed, is in `MONITOR`, tracks keys, has replies off, or is over TLS. `INFO stats` counts the moves in `scripts_connections_moved`. `no`: a connection stays on the thread that accepted it, and one that has moved goes back at its next script. It does nothing in a build without Lua or on Tokio, and costs a few percent of plain commands on a server that is kept busy by scripts and plain commands together. See [Scripts in parallel](../guides/parallel-scripts.md#connections-of-a-busy-tag). New in 1.3.1.
+
 ### `lua-parallel-scripts`
 
 **Default:** `yes` · **Since:** 1.1.0 · **Command line:** `--lua-parallel-scripts <LUA_PARALLEL_SCRIPTS>` · **Config file:** yes; it means something only in builds with Lua · **`CONFIG SET`:** yes
@@ -1095,6 +1117,20 @@ The most members a sorted set can have and still be kept in one packed block (`O
 
 The longest member, in bytes, a sorted set can have and still be kept in one packed block. Default 64, also the highest it can be. `zset-max-ziplist-value` is the same setting.
 
+## Other
+
+### `appenddirname`
+
+**Default:** `appendonlydir` · **Since:** 1.3.1 · **Command line:** `--appenddirname <APPENDDIRNAME>` · **Config file:** yes · **`CONFIG SET`:** no: not a `CONFIG` setting
+
+The folder Redis 7 and later (and Valkey) keep the append-only file in (`appenddirname`). KiviDB writes nothing there: a start with no `dump.kdb` is refused when it holds data (see `aof::check_unread_redis_files`)
+
+### `slave-announce-ip`
+
+**Default:** (empty) · **Since:** 1.3.1 · **Command line:** no · **Config file:** yes · **`CONFIG SET`:** yes
+
+*To be written.*
+
 ## Accepted for compatibility with Redis
 
 These are Redis settings that mean nothing in KiviDB: how Redis encodes small values, sizes its buffers, and the like. `CONFIG SET` accepts them, so that clients and tools that set them do not fail, and `CONFIG GET` answers with what was set, but they change nothing.
@@ -1112,5 +1148,6 @@ These are Redis settings that mean nothing in KiviDB: how Redis encodes small va
 | `maxmemory-clients` | `0` | 1.1.0 | yes |
 | `proto-max-bulk-len` | `536870912` | 1.1.0 | yes |
 | `save` | (empty) | 1.1.0 | accepted, but has no effect |
+| `slave-ignore-maxmemory` | `yes` | 1.3.1 | yes |
 | `zset-max-ziplist-entries` | `128` | 1.1.0 | accepted, but has no effect |
 | `zset-max-ziplist-value` | `64` | 1.1.0 | accepted, but has no effect |
