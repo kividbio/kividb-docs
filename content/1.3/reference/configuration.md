@@ -339,6 +339,12 @@ Makes the server a replica of the master at `host port` when it starts. [`REPLIC
 
 Seconds a master that is shutting down (`SHUTDOWN`, `SIGTERM`) waits for its replicas to have every write it acknowledged, before it saves and exits, as in Redis. Clients are paused while it waits. A replica that has every write carries on after the restart with a partial resync, instead of being sent the whole dataset again. The default is 10; in our tests the wait took tens of milliseconds. `0` does not wait, and neither does `SHUTDOWN NOW`. `SHUTDOWN NOSAVE` waits as well, for at most this long, as in Redis. A replica counts for the wait by the offset it has acknowledged itself, which, with the append-only file on, means the offset its own file holds: see [Replication](../guides/replication.md#how-safe-a-write-is).
 
+### `slave-announce-ip`
+
+**Default:** `(empty)` · **Since:** 1.3.1 · **Command line:** no · **Config file:** yes · **`CONFIG SET`:** yes
+
+The older name of [`replica-announce-ip`](#replica-announce-ip).
+
 ### `slave-priority`
 
 **Default:** `100` · **Since:** 1.2.1 · **Command line:** no · **Config file:** yes · **`CONFIG SET`:** yes
@@ -763,8 +769,6 @@ It also decides what a replica acknowledges to its master. With `yes`, or with `
 
 **Default:** `yes` · **Since:** 1.1.0 · **Command line:** `--aof-preamble <AOF_PREAMBLE>` · **Config file:** yes · **`CONFIG SET`:** no: not a `CONFIG` setting
 
-The default became `yes` in 1.3.1.
-
 Whether a rewrite of the append-only file starts the dataset from a snapshot image. Given at startup only: it is not a `CONFIG` parameter (`CONFIG GET aof-preamble` answers nothing and `CONFIG SET` refuses it as immutable). `aof-use-rdb-preamble` is the same setting. On the command line `--aof-preamble` takes `true` or `false`, and since 1.3.1 `yes` or `no` as well; in the configuration file, `yes` or `no`.
 
 In 1.3.0, a rewrite (`BGREWRITEAOF`, or a checkpoint) writes the dataset to `dump.kdb` and starts a new `appendonly.aof` that holds only the writes after it. With `aof-preamble no` the files have the same names and `dump.kdb` is byte for byte the same; the new log differs in one byte of its 16-byte `KIVIDLT1` header, and a restart loads the same dataset either way. Files written with either value are read whichever value the server starts with.
@@ -780,6 +784,12 @@ Another name for [`auto-aof-rewrite-min-size`](#auto-aof-rewrite-min-size), and 
 **Default:** `100` · **Since:** 1.1.0 · **Command line:** `--aof-rewrite-percentage <AOF_REWRITE_PERCENTAGE>` · **Config file:** yes · **`CONFIG SET`:** no: not a `CONFIG` setting
 
 Another name for [`auto-aof-rewrite-percentage`](#auto-aof-rewrite-percentage), and the only one on the command line. `CONFIG SET` takes either name; `CONFIG GET` lists only the `auto-` one.
+
+### `appenddirname`
+
+**Default:** `appendonlydir` · **Since:** 1.3.1 · **Command line:** `--appenddirname <APPENDDIRNAME>` · **Config file:** yes · **`CONFIG SET`:** no: not a `CONFIG` setting
+
+The name of the folder in which Redis 7 and later, and Valkey, keep their append-only file. KiviDB writes nothing there and does not read it: with no `dump.kdb` in the data directory, it does not start when this folder holds data that it would not load. See [A directory Redis wrote](../guides/persistence.md#a-directory-redis-wrote).
 
 ### `appendfilename`
 
@@ -1116,20 +1126,6 @@ The most members a sorted set can have and still be kept in one packed block (`O
 **Default:** `64` · **Since:** 1.1.0 · **Command line:** no · **Config file:** yes · **`CONFIG SET`:** yes
 
 The longest member, in bytes, a sorted set can have and still be kept in one packed block. Default 64, also the highest it can be. `zset-max-ziplist-value` is the same setting.
-
-## Other
-
-### `appenddirname`
-
-**Default:** `appendonlydir` · **Since:** 1.3.1 · **Command line:** `--appenddirname <APPENDDIRNAME>` · **Config file:** yes · **`CONFIG SET`:** no: not a `CONFIG` setting
-
-The folder Redis 7 and later (and Valkey) keep the append-only file in (`appenddirname`). KiviDB writes nothing there: a start with no `dump.kdb` is refused when it holds data (see `aof::check_unread_redis_files`)
-
-### `slave-announce-ip`
-
-**Default:** (empty) · **Since:** 1.3.1 · **Command line:** no · **Config file:** yes · **`CONFIG SET`:** yes
-
-*To be written.*
 
 ## Accepted for compatibility with Redis
 

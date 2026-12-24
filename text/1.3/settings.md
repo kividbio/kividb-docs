@@ -737,3 +737,14 @@ Accepted and reported, as in Redis, and it changes nothing: a chunk of a list ho
 === client-query-buffer-limit
 @group Network
 The most unread input a client may hold, 1 GB by default (from 1 MB up). A client that holds more is closed, with a log line and no error reply, after the replies it is owed, and counted in `client_query_buffer_limit_disconnections` of `INFO stats`. Since 1.3.1 it holds every client, as in Redis: what counts is the argument still arriving, with its line end, and the arguments a `MULTI` has queued. The arguments of one request that have arrived whole, and the commands of a pipeline, are not added together, so an `MSET` of many values, or a pipeline, can come to more than the limit; one request holds 1 GB in all, or the limit if it is higher. For a client that waits (a blocking command, a pause), all it has sent meanwhile counts. The stream from a master is not held to the limit, and the source of a slot import is held to 1 GB instead, or to the limit if it is higher. `CONFIG SET` applies to the requests arriving at that moment.
+
+=== slave-announce-ip
+@group Replication
+@default (empty)
+
+The older name of [`replica-announce-ip`](#replica-announce-ip).
+
+=== appenddirname
+@group Persistence
+
+The name of the folder in which Redis 7 and later, and Valkey, keep their append-only file. KiviDB writes nothing there and does not read it: with no `dump.kdb` in the data directory, it does not start when this folder holds data that it would not load. See [A directory Redis wrote](../guides/persistence.md#a-directory-redis-wrote).
