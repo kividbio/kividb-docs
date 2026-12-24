@@ -334,6 +334,8 @@ Distances are computed with the CPU's vector instructions, AVX-512, AVX2 with FM
 
 A vector written to an HNSW index is put in its graph's backlog, and helper threads link it into the graph, so that one client loading documents does not build the graph on one CPU. A search measures every vector of the backlog exactly, beside what it finds in the graph, so a document is found from the moment its `HSET` is answered. The backlog holds at most 1,024 vectors and 128 Ki floats; a writer that finds it full links its vector itself. `FT.CREATE` over existing keys, a restart and a replica's full sync hand their vectors over the same way.
 
+A small `M` leaves some documents out of reach. An HNSW search follows links from vector to vector, and a vector to which no other keeps a link is found by no unfiltered search, whatever its `EF_RUNTIME`. That is so for any HNSW graph; the rarer, the more links there are. In one test set: about 4 % of 10,000 with `M 4 EF_CONSTRUCTION 16`, 37 of 25,000 with `M 8 EF_CONSTRUCTION 64`, 1 of 25,000 with `M 16 EF_CONSTRUCTION 200`. Keep `M` at 16 or more where each document has to be found, or use a `FLAT` index, which measures them all.
+
 How many helpers there are is [`search-index-threads`](../reference/configuration.md#search-index-threads), read at startup: a number, or `auto`, the default. `auto` starts none on a machine of fewer than 8 CPUs or under a CPU quota (a container's `--cpus`, a Kubernetes CPU limit), where each write links its own vector, as in 1.2; otherwise one fewer than the CPUs, of which (CPUs - 2) / 2 link while the server serves clients, and all while it does nothing but load. `FT.INFO` shows `hnsw_backlog`, `hnsw_backlog_bytes`, `hnsw_index_threads` (started) and `hnsw_index_threads_active` (linking now). On an Azure D8s_v5, one client loading 50,000 384-dimension documents builds the graph about 4 times as fast as 1.2.2 did.
 
 ## Aggregating
@@ -398,6 +400,29 @@ A KNN clause keeps the nearest `k` documents of those the filter before it leave
    3) "name"
    4) "Bluetooth speaker"
 ```
+
+### Expressions
+
+`FILTER` and `APPLY` of `FT.AGGREGATE` and `FT.HYBRID`, and `FILTER` of `FT.CREATE`, take an expression over a row's fields: `@status == "open" && @price * 1.2 < 100`.
+
+A string is in double or in single quotes, and ends at the first quote of its own kind that is not escaped. The other kind is a character of it. A backslash before punctuation or a space is an escape, and before anything else a character, as in Redis:
+
+| String | Text |
+|---|---|
+| `"it's"`, `'it\'s'` | `it's` |
+| `"say \"hi\""`, `'say "hi"'` | `say "hi"` |
+| `"a\\b"`, `"a\b"` | `a\b` |
+| `"$US"`, `'US*'` | `$US`, `US*` |
+
+`$name` is not a parameter in an expression, in a string or outside one, in Redis as here. Text from elsewhere is best matched in the query, where `PARAMS` gives it as it is (`@country:{$c}`: see [Tag filters](#tag-filters)). In an expression, put a backslash before each backslash and each quote of the text and the whole in quotes.
+
+An expression is read whole. A string that is not closed, a character that is no part of an expression, something after its end, a function that does not exist or one with too few or too many arguments is an error, such as `Syntax error at offset 6 near '$p'`, given before any row is read; so is `AS` with no name. `@a\.b` names the field `a.b`, `^` is a power and `case` is `if`. An expression has at most 1024 parts and nests at most 64 deep, and each part is evaluated once for a row, however deep it is. The texts that `+` and `format` make in one query, over what its rows hold, come to 256 MB at most; past that the query is an error. `TIMEOUT` holds within a row whose texts are large.
+
+`==`, `!=`, `<`, `<=`, `>` and `>=` compare two texts byte by byte, and two values of which one is a number as numbers. A NUMERIC field, a number written without quotes, and what a function, a reducer or an `APPLY` computed are numbers. Any other field, and a field that is not in the schema, is a text, also when it holds digits: with `100` and `1e2` in a TAG field, `@code == "100"` is true of the first and `@code == 100` of both, and `@code < "9"` is true of both. A text that is no number is neither below, above nor equal to one. Two TEXT fields that hold numbers are two texts: `@qty * 1 < @max * 1` compares them as numbers. In an index's `FILTER`, a comparison with a field the document does not have is false.
+
+`FILTER` and `APPLY` take one argument (`FILTER '@t == "US"'`): sent as several, it is answered `Unknown argument`, and so is a clause that is misspelt. `INKEYS` and `INFIELDS`, which `FT.AGGREGATE` does not have here, are refused.
+
+The `FILTER` of an index made by 1.3.0 or earlier keeps the meaning it had there: strings have no escapes, and two texts that read as numbers compare as numbers. Drop the index and create it again to have it read as above. An index whose `FILTER` cannot be read does not stop a start: the log names it, it holds no document, and the rest is loaded. A snapshot, a log or a stream can hold a `FILTER` that 1.3.0 does not read (single quotes, `^`, or a comparison or an escape it reads otherwise): 1.3.0 refuses such a snapshot, and a replica on 1.3.0 that gets the `FT.CREATE` in the stream logs a warning and goes on without that index. Upgrade replicas before their master, and keep a copy of the snapshot from before the upgrade if you may go back.
 
 ## Hybrid search
 
@@ -516,6 +541,7 @@ What a search application may notice after moving from 1.2.x to 1.3.0:
 - Without `RETURN`, `FT.SEARCH` gives a hash's fields in the order of their names.
 - `FT.SPELLCHECK` scores a suggestion by the documents that hold it.
 - A TAG filter reads escapes and quotes as Redis does (from 1.3.1): see [Tag filters](#tag-filters).
+- In expressions, a text that is not a number is 0 in arithmetic and on no side of a number in `<` and `>` (Redis refuses both); the text `0` is false as a condition (Redis: true); the escapes of a string are read once (Redis reads `"a\\*"` as `a*`); `"price $5"` finds a document that holds `price $5` (Redis, from dialect 2 on, looks for the word `$5`): see [Expressions](#expressions).
 - `GEOSHAPE` differences (spherical edges, size limits, `POINT EMPTY`): see [Hybrid and geo search](hybrid-and-geo-search.md#shapes-geoshape-fields).
 - In a cluster, `FT.HYBRID` is refused across masters, and `FT.SPELLCHECK`, `FT.PROFILE` and `FT.SYNDUMP` answer from one node.
 
@@ -524,7 +550,9 @@ What a search application may notice after moving from 1.2.x to 1.3.0:
 - **`SKIPINITIALSCAN` on an index of `TEXT` fields** does not return the documents that were there before it, and `FT.TAGVALS` does not give their tags. The first write to one, whichever fields it names, indexes the whole document, and so does an `FT.ALTER` without `SKIPINITIALSCAN`.
 - **A distance is yielded by every `VECTOR_RANGE` clause with a `$YIELD_DISTANCE_AS`**, under a `|` or a `~`, beside another clause and beside a `KNN` clause. Of several clauses with one name, the `KNN` clause's distance is shown, or the first that matched.
 - **TAG filters** take an escaped or quoted character as a character of the tag, as Redis does, so `@category:{audio\*}` finds the tag `audio*`: see [Tag filters](#tag-filters). A client that builds a filter from text it was given escapes every character that is not a letter, a digit or `_`, or passes the tag as a parameter.
-- **An index made since the last snapshot has all its documents after a crash.** PENDING-131-INDEX
+- **A node that starts from a checkpoint's old log indexes the documents of every index the log creates.** A checkpoint moves the log to `appendonly.aof.prev` and starts a new one; killed before its snapshot is in place, the node replays the old log at its next start, and then the new one. Every index there is after that is filled from the documents, also when nothing was written to the new log: `FT.SEARCH` finds each document once, and `FT.INFO` counts it.
+- **Expressions** of `FT.AGGREGATE` and `FT.HYBRID` are read as Redis reads them: see [Expressions](#expressions). `COUNT` and `COUNT_DISTINCT` give numbers to the steps after them, and the NUMERIC fields and scores of `FT.HYBRID` are numbers in its steps. A `$name` in a quoted phrase of a text query is text, not a parameter.
+- **A small `M` leaves some documents out of reach** of an unfiltered HNSW search: see [Building HNSW indexes](#building-hnsw-indexes).
 - **`FT.AGGREGATE`**: a `LIMIT` just before a `SORTBY` pages the sorted rows, as one after it does; of a `LIMIT` and a `MAX` the last given counts; `MAX 0` is no limit; and a `FILTER` after the sort takes the rows it drops off the total. A `SORTBY ... FILTER ... LIMIT` still pages what the filter left, where Redis pages first.
-- **Vectors written while KNN searches keep the server busy do not wait behind them.** While vectors are being written and KNN `FT.SEARCH`es keep the workers busy, the searches and the links of the written vectors run on threads of their own, as many as `--threads`. While searches wait, the links have a third of those threads' time, and a client that writes as fast as it is answered is held to their pace. With no vector written, nothing changes. The slow log's time for such a search or write includes what it waited. PENDING-131-1209 (figures, and how small vectors behave). `FT.AGGREGATE`, `FT.HYBRID`, `VSIM` and searches across a cluster run where they ran in 1.3.0.
+- **Vectors written while KNN searches keep the server busy do not wait behind them.** While vectors are being written and KNN `FT.SEARCH`es of 0.3 ms or more on average keep the workers busy, the searches and the links of the written vectors run on threads of their own, as many as `--threads`; every search measures a written vector from the moment its write is answered. While searches wait, the links have a third of those threads' time, and a client that writes as fast as it is answered is held to their pace. With 1,536 dimensions and 4 workers, unfiltered or with a filter that lets in a tenth: one writer at 500 writes a second beside 32 searchers completes them where it completed 141 and 20 (Redis 8.12: 318 and 46), with 29 and 30% fewer searches; one writer with no pace makes 567 to 660 writes a second (before: 22 to 285), with 25 to 38% fewer searches. Many writers beside few searchers lose writes and the searches gain: 8 writers beside 8 unfiltered searchers make 555 writes a second for 1,358, and the searches go from 1,540 a second to 3,628. Shorter searches (128 and 384 dimensions unfiltered, a filter that lets in 100 documents) and the links beside them stay on the workers, and with no vector written nothing changes. The writes of a transaction are linked once it has ended, and every search measures them meanwhile. The slow log's time for such a search or write includes what it waited. `FT.AGGREGATE`, `FT.HYBRID`, `VSIM` and searches across a cluster run where they ran in 1.3.0. The figures come from `scripts/perf/knn-writes.sh` on an Azure D8s_v5, the server on 4 vCPUs.
 - **In a cluster**, a search counts each document once while slots move, and is not answered from a node that may hold only part of its documents: see [Cluster](cluster.md#changes-in-131).

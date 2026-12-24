@@ -133,17 +133,24 @@ With `tags`, the lock-release script and the key-building one both count as `scr
 
 On io_uring each connection is served by one worker thread, the one with the fewest connections when it was accepted. Scripts on one hash tag (or one key) run one at a time whatever threads their connections are on, so with those connections on several threads the tag's values go from one CPU's cache to another's, and most replies are handed from the thread that ran the script to the connection's own. Which connections will be busy is not known when they are accepted, either: two busy queues can be on one thread while another has nothing to do.
 
-With [`lua-connection-affinity`](../reference/configuration.md#lua-connection-affinity) `yes` (new in 1.3.1; the default is PENDING-131-AFFINITY), in a build with Lua on io_uring, a tag whose scripts take a tenth of a CPU or more is given a thread, the one with the fewest such tags, and its connections move there. A connection moves when
+With [`lua-connection-affinity`](../reference/configuration.md#lua-connection-affinity) `yes` (new in 1.3.1, and the default), in a build with Lua on io_uring, a tag whose scripts take a tenth of a CPU or more is given a thread. If several connections send them, that is the thread with the fewest such tags, and the connections move there. If one does, as with one BullMQ worker process for each queue, it is the thread the connection is on.
+
+The busy tags are kept spread over the threads: when a thread with two or more has little time left (it is busy for three quarters of it or more) and another has a good deal less to do, or two busy tags fewer, for half a second, one of them goes there with its connections. So eight busy queues end up two on each of four threads, wherever their connections were accepted. A tag that has gone from one thread to another stays for ten seconds at least, and twice as long each time after.
+
+A connection moves when
 
 - its last 64 scripts were all on that tag, took 8 microseconds or more on average, and it sent little else meanwhile;
+- each read of its socket brought two scripts or more, on average, or scripts that took 45 microseconds or more together;
 - every request that has arrived has been answered; and
 - it is in no transaction, watches no key, has no subscription, is not in `MONITOR`, has `CLIENT TRACKING` off and replies on.
 
-It keeps everything else: its id, name, user, database, protocol, flags and counters. It moves to another thread once in ten seconds at most, and back from it once. Connections over TLS do not move. A thread that spends two fifths of its time or more on other connections is given no tag. A tag's connections go back to the threads they came from when its thread has no time left and several would serve it better, and the tag is then left alone for ten seconds, twice as long each time after.
+BullMQ sends its scripts so: a worker with some concurrency, or a producer that adds many jobs, has many under way on one connection. A connection that sends a short script only when the one before it is answered stays where it is: one thread would do the reads and writes of all of them one after the other, and that takes longer than handing short scripts between threads does. So does one that runs scripts of several tags in turn, or scripts shorter than 8 microseconds, or mostly plain commands.
 
-**Use it** for BullMQ and other job queues, limiters and the like whose load is nearly all scripts of some length on a few hash tags. **Leave it off** when the same server is kept busy by plain commands as well: connections that were accepted while a tag was on one thread are not moved when it leaves, and the threads then have unequal shares of them. It does nothing for scripts shorter than 8 microseconds, or for connections that run scripts of several tags in turn. `INFO stats` counts the moves in `scripts_connections_moved`. `CONFIG SET lua-connection-affinity no` ends them: each connection that has moved goes back when it has run its next script.
+A connection that has moved keeps everything else: its id, name, user, database, protocol, flags and counters. It moves to another thread once in ten seconds at most, and back from it once: when its last 512 scripts were short and nearly all sent one at a time (unless it is the only one of its tag), or when its tag is left to several threads. Connections over TLS do not move. In a build without Lua, and on Tokio (`--io-model tokio`, which is what runs under Docker's default settings), the setting does nothing.
 
-For BullMQ, put each queue name in braces (`{emails}`, as BullMQ's `prefix` option) so that queues run in parallel, and turn `lua-connection-affinity` on (PENDING-131-AFFINITY: say this only if it is not the default).
+**What it costs beside plain commands.** Connections of plain commands on the same thread as a busy tag wait for its scripts, and connections that were accepted while a tag was on one thread are not moved when it leaves. On a server that is kept busy by both, plain commands can be a few percent slower with it. `lua-connection-affinity no`, in the configuration file, on the command line or with `CONFIG SET`, leaves every connection on the thread that accepted it: each one that has moved goes back when it has run its next script. `INFO stats` counts the moves in `scripts_connections_moved`: where it stays 0, the setting changes nothing.
+
+For BullMQ, put each queue name in braces (`{emails}`, as BullMQ's `prefix` option) so that queues run in parallel; the affinity is on by default.
 
 ## Other changes in 1.3
 

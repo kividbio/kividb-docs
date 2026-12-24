@@ -44,6 +44,8 @@ Only one of `NX`, `XX`, `IFEQ`, `IFNE`, `IFDEQ` and `IFDNE` can be given, and on
 
 A time that is not a 64-bit signed integer is `ERR value is not an integer or out of range`. A deadline past 2^63 - 1 milliseconds after the epoch, a time of zero or below, and `EXAT 0` or `PXAT 0` are `ERR invalid expire time in 'set' command`. These are Redis's checks, since 1.2.1: before, some of these closed the connection with no reply, some set a deadline that read back negative, `EXAT 0` set the key and it was gone at once, and of two times the last was taken.
 
+Since 1.3.1 a value of 1 MB or more (128 KB on the Tokio I/O model) is read from the socket into the memory the key keeps: see [Memory](../guides/memory.md#large-values-on-the-wire).
+
 ## Reply
 
 - `OK` if the value was set.

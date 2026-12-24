@@ -175,6 +175,8 @@ kividb --tls-port 6390 --tls-cert-file /etc/kividb/tls/server.crt \
   --tls-key-file /etc/kividb/tls/server.key --tls-ca-cert-file /etc/kividb/tls/ca.crt
 ```
 
+Since 1.3.1 a reply over TLS is sent whole at once, also to a client that reads slowly. The same holds for messages, a replica's stream and what cluster nodes send each other.
+
 TLS 1.2 and 1.3 are accepted. The plain port stays open beside it: keep it to the local machine with a firewall, or close it (below). With [`tls-ca-cert-file`](../reference/configuration.md#tls-ca-cert-file), clients must present a certificate signed by that CA; [`tls-auth-clients`](../reference/configuration.md#tls-auth-clients) `optional` lets them choose. A certificate lets a client connect; it still logs in with `AUTH`.
 
 Each TLS handshake runs on its own, and a client that has not finished it within 10 seconds is disconnected. TLS clients count against [`maxclients`](../reference/configuration.md#maxclients) from the start of their handshake, so a flood of connections that never finish one is bounded too. That is since 1.1.3; before it, handshakes ran one at a time.

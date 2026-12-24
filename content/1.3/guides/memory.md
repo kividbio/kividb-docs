@@ -131,6 +131,14 @@ Known limits: after light churn, 10 to 20% of the keys deleted and written again
 
 Memory held for each connection is small, about 4 KiB for an idle one.
 
+## Large values on the wire
+
+A `GET` of a value of 64 KB or more is written from the value itself: the reply is not built in memory first, and the value's shard is not locked while it is copied. In LMCache's own benchmark (8 connections, loopback, a c7i.8xlarge) 32 MB `GET`s from a server on one core go from 0.84 to 5.5 GB/s, on four cores from 3.0 to 18. The client is sent the value as it was when the command ran, whatever is done to the key meanwhile. A connection writes such a reply before it runs its next command, so a pipeline of them holds one value at a time; other clients of the thread are served between two writes of at most 1 MB (4 MB on a server with one worker). The reply is built in memory in a script or in `MULTI`, for the other commands that reply with values, and where `client-output-buffer-limit` sets a limit for the client's class (`normal` has none by default).
+
+A `SET` of a value of 1 MB or more (128 KB on the Tokio I/O model) is read into the memory the key keeps. The value goes from the socket to its place, without the connection's buffer and a second copy between: in the same benchmark 32 MB `SET`s to a server on one core go from 1.0 to 2.2 GB/s, on four cores from 3.5 to 8.5. A length that is only declared reserves 32 MB at most, and takes none of it before the bytes come. In `MULTI`, and for other commands, a large argument is read into the connection's buffer. Over TLS what is written is handed to the socket whole.
+
+`omem` in `CLIENT LIST` and `mem_clients_normal` in `INFO` count a value sent in place for each client being sent it, though they share it: their sum can be more than the memory in use. `used_memory` and `mem_clients_normal` show the room reserved for a large value on its way in a `SET`, 32 MB at most before that much has come; `maxmemory` does not count what has not come.
+
 ## Freeing large values
 
 [`UNLINK`](../commands/unlink.md), `FLUSHALL ASYNC` and `FLUSHDB ASYNC` free large collections in the background, on a thread of their own, so that the command replies at once: a list, set, hash or sorted set of more than 64 elements, or a big stream. A string is freed in the command, whatever its size, and so is everything [`DEL`](../commands/del.md) deletes: `lazyfree-lazy-user-del` is `no`, and setting it changes nothing.

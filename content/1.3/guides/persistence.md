@@ -273,6 +273,17 @@ A Redis `dump.rdb` in the working directory is loaded when there is no `dump.kdb
 
 Bloom filters, Cuckoo filters, Count-min sketches and Top-K sketches load and answer as they did on Redis. [Migrating from Redis](migrating-from-redis.md) lists what comes across and what does not. KiviDB does not write RDB files, and does not read Redis 7's multi-part append-only files. To load one Redis snapshot from anywhere, start the server with [`preload-file`](../reference/configuration.md#preload-file) `rdb:/path/to/dump.rdb`.
 
+### A directory Redis wrote
+
+Redis 7 and later, and Valkey, keep their append-only file in a folder, `appendonlydir/` (the name `appenddirname` gives it), with a `.manifest` file in it. KiviDB does not read it. Before anything is loaded or written, a start with **no `dump.kdb`** looks at the folder, and at an `appendonly.aof` that Redis 6 or earlier wrote with an RDB preamble (it begins with `REDIS`):
+
+- If `appendonly.aof` is KiviDB's (its own header), KiviDB started in this directory before: it starts as usual and logs one warning naming the folder that is not read.
+- If the folder holds no data (a base file with no key, and empty logs), the start goes on.
+- If `dump.rdb` holds everything, it is loaded as always, and the log says the folder is not read. That is so when the `ctime` inside `dump.rdb` (seconds, written by Redis when the save began) is later, by a whole second, than the modification time of every file in the folder (but the manifest, which Redis 8.12 writes again as it stops). The file times of `dump.rdb` are not used, since a copy changes them. A copy that changes the times of the folder's files makes the dump look older: the start is refused, although the dump is current.
+- Otherwise the server exits with status 1 and changes nothing. The message gives the path and three ways to go on: `SAVE` in Redis, a clean stop, and the folder moved out of the data directory; or an empty directory with `REPLICAOF` to the running Redis; or, to start without the data, the folder moved away. There is no setting: moving the folder is the switch.
+
+With a `dump.kdb` the directory is KiviDB's and nothing of this applies; neither with `--preload-file`. A node with `replicaof` in its configuration logs a warning where the others refuse. A log of Redis 6 or earlier without a preamble is replayed like any other log when the AOF is on; with it off the server logs that `appendonly.aof` is not read. See [Migrating from Redis](migrating-from-redis.md#4-move-the-data).
+
 ## The replication point across a restart
 
 A replica saves where it was in its master's stream in `dump.kdb.repl`, so after a restart it asks its master to carry on from there rather than copy everything again. A master that stops cleanly and starts again from the same files resumes from the point it saved. It takes a new replication id for that, and keeps the old one as `master_replid2` with `second_repl_offset`, so a replica that was following the old id still continues by a partial resync. For example, after a clean `SHUTDOWN` and a start of a master:

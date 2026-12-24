@@ -31,7 +31,7 @@ Creates a search index over the hashes, or JSON documents, whose keys start with
 |---|---|
 | `ON HASH \| JSON` | Index hashes, by field name, or JSON documents, by JSONPath. Hashes with field expiry are indexed too; a field past its deadline is left out. |
 | `PREFIX n prefix ...` | The key prefixes to index. |
-| `FILTER expr` | Index only the documents for which the expression holds, as an [`FT.AGGREGATE`](ft.aggregate.md) `FILTER` reads it, such as `@price < 100`; a document that stops matching leaves the index when written. A filter that does not parse is `Invalid filter expression`. |
+| `FILTER expr` | Index only the documents for which the expression holds, as an [`FT.AGGREGATE`](ft.aggregate.md) `FILTER` reads it ([Expressions](../guides/search.md#expressions); an index made by an earlier release keeps the meaning its `FILTER` had there), such as `@price < 100`; a document that stops matching leaves the index when written. A filter that does not parse is `Invalid filter expression`. |
 | `LANGUAGE lang` | The language TEXT fields are stemmed in: English by default. See [How words match](../guides/search.md#how-words-match). |
 | `LANGUAGE_FIELD field` | A document field that names the document's own language. |
 | `NOFREQS` | Keep no word counts: every word scores as if it were in its document once. Saves memory where counts do not matter. |

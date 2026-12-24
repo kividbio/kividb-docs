@@ -165,7 +165,7 @@ How many bytes of writes a master keeps for its replicas. A replica that reconne
 The default is 64 MB, a few seconds of heavy writing. Redis's default, and KiviDB's before 1.2, is 1 MB. A master keeps the backlog only from its first replica's sync (or its promotion) until [`repl-backlog-ttl`](#repl-backlog-ttl) after its last replica has gone. It counts in `used_memory` but not against [`maxmemory`](#maxmemory): what the backlog has allocated is left out of the count and reported as `mem_replication_backlog`, so deleting keys gives none of it back. Under heavier writes, or for replicas that are away longer, give it a few seconds of writes.
 === repl-backlog-ttl
 @group Replication
-Seconds a master with no replicas keeps the backlog before it frees it. `0` keeps it.
+Seconds a master with no replicas keeps the backlog before it frees it and takes a new replication ID: a replica that comes back later takes a full copy. `0` keeps it. A replica keeps its backlog for as long as it is a replica, and counts the time from when it becomes a master without replicas (since 1.3.1).
 === repl-replica-max-backlog-bytes
 @group Replication
 @runtime yes
@@ -398,8 +398,8 @@ Whether scripts run beside each other. `yes`, the default (`true` is accepted): 
 @group Scripting
 @file yes; it means something only in builds with Lua, on io_uring
 @runtime yes
-@default PENDING-131-AFFINITY
-Whether the connections whose scripts keep one hash tag (or one key) busy are served by one worker thread, and busy tags are spread over the threads. `no` (PENDING-131-AFFINITY: say which of the two is the default): a connection stays on the thread it was given when it was accepted, and one that has moved goes back at its next script. `yes`: a tag whose scripts take a tenth of a CPU or more is given a thread, and the connections that run little else than scripts on it move there, between two requests, once in ten seconds at most. A connection in a transaction, that watches keys, is subscribed, is in `MONITOR`, tracks keys or has replies off stays where it is, and so does one over TLS. `INFO stats` counts the moves in `scripts_connections_moved`. It is for BullMQ and other loads that are nearly all scripts of 8 microseconds or more on a few hash tags; it does nothing for shorter scripts, and costs when the same server is kept busy by plain commands too. See [Scripts in parallel](../guides/parallel-scripts.md#connections-of-a-busy-tag). New in 1.3.1.
+@default yes
+Whether the connections that keep one hash tag (or one key) busy with pipelined scripts, as BullMQ's do, are served by one worker thread, and busy tags are spread over the threads. `yes`, the default: a tag whose scripts take a tenth of a CPU or more is given a thread, and the connections that send them, several together, move there between two requests, once in ten seconds at most. A connection that sends one script at a time stays where it is, and so does one that runs no scripts, is in a transaction, watches keys, is subscribed, is in `MONITOR`, tracks keys, has replies off, or is over TLS. `INFO stats` counts the moves in `scripts_connections_moved`. `no`: a connection stays on the thread that accepted it, and one that has moved goes back at its next script. It does nothing in a build without Lua or on Tokio, and costs a few percent of plain commands on a server that is kept busy by scripts and plain commands together. See [Scripts in parallel](../guides/parallel-scripts.md#connections-of-a-busy-tag). New in 1.3.1.
 === threads
 @group Server
 How many threads serve clients. `0`, the default: one for each CPU, less two on a machine with four or more CPUs; below four, all of them. The startup banner says which CPUs the process may use and how the count was chosen. Half the CPUs costs about 40% of throughput on a 32-core machine, so the default leaves only two; on a machine shared with its clients, `--threads` set lower can serve better.
@@ -407,7 +407,7 @@ How many threads serve clients. `0`, the default: one for each CPU, less two on 
 @group Server
 @file yes
 @runtime no: at startup only
-How the server does network I/O: `uring`, Linux's io_uring; `tokio`, the portable way; or `auto`, the default, io_uring where the kernel has it. On other systems than Linux it is always `tokio`.
+How the server does network I/O: `uring`, Linux's io_uring; `tokio`, the portable way; or `auto`, the default, io_uring where the kernel has it. On other systems than Linux it is always `tokio`. Which one runs is in the start-up log (`I/O model`) and in `multiplexing_api` of `INFO server`. Since 1.3.1 the Tokio loop serves hundreds of busy connections in turn: see [Containers](../guides/containers.md#hundreds-of-busy-connections-on-the-tokio-loop).
 === hz
 @group Server
 In Redis, how many times a second background tasks run. KiviDB's run on their own schedule; `CONFIG GET` gives back what was set.

@@ -165,6 +165,14 @@ Outside a transaction each of these waits for the full sync or the save.
 
 Redis Sentinel reads `slave_priority` and `replica_announced` from `INFO replication`. Since 1.2.1 they report [`replica-priority`](../reference/configuration.md#replica-priority) and `replica-announced` as set, so a replica set to priority `0` is not promoted; before, `INFO` always said `slave_priority:100`.
 
+### After a promotion
+
+A replica that becomes a master (`REPLICAOF NO ONE`, a failover) sets its own stream up before it accepts the first write: each write it acknowledges is in the stream that the old master's other replicas are continued from with a partial resync (since 1.3.1).
+
+A replica keeps its replication backlog for as long as it is a replica, as Redis does. [`repl-backlog-ttl`](../reference/configuration.md#repl-backlog-ttl) counts from the moment a node is a master without replicas, so a node promoted after following its master for longer than that continues the master's other replicas instead of sending them the dataset.
+
+A master that frees its backlog after that time without a replica takes a new replication ID, as Redis does, and clears its second ID. A replica that was away for longer takes a full copy when it comes back, whether or not another replica has attached in the meantime. See also [Upgrading](../get-started/upgrading.md#give-replicas-a-full-copy-first-if-there-has-been-a-failover).
+
 ## Replicas of replicas
 
 KiviDB does not chain replicas, as Redis can: make every replica a replica of the master. A replica refuses a server that asks it for a copy, with `ERR this server is a replica, and KiviDB does not chain replicas: replicate from its master instead`. The server that asked keeps trying, its `ROLE` says `connect` rather than `connected`, and its log says why:
