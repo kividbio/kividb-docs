@@ -207,7 +207,7 @@ Where io_uring is not allowed, every busy connection now has its turn. With two 
 
 ### Vectors written while clients search
 
-Indexing takes CPU time that searches would otherwise have. While clients write vectors, searches on a server whose CPUs are all busy get slower; with no writes, their speed is the same as in 1.3.0. The figures for both are in [Search](../guides/search.md#changes-in-131). `FT.AGGREGATE`, `FT.HYBRID`, `VSIM` and searches across a cluster run where they ran in 1.3.0.
+Indexing takes CPU time that searches would otherwise have. While clients write vectors, searches on a server whose CPUs are all busy get slower; with no writes, or with writes to a `FLAT` index in transactions, their speed is the same as in 1.3.0. The figures for both are in [Search](../guides/search.md#changes-in-131). `FT.AGGREGATE`, `FT.HYBRID`, `VSIM` and searches across a cluster run where they ran in 1.3.0.
 
 ## Going back to 1.2.x
 
