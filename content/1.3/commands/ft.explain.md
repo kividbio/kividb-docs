@@ -44,6 +44,8 @@ The query is read in the default dialect, 1 unless [`search-default-dialect`](..
 
 The reply is one string, its lines ending in a newline; [`FT.EXPLAINCLI`](ft.explaincli.md) returns the lines as an array. redis-cli prints the string with its newlines as `\n`; the examples show the lines.
 
+The query is read as `FT.SEARCH` reads it, TAG clauses included: see [Tag filters](../guides/search.md#tag-filters).
+
 ## Examples
 
 ```

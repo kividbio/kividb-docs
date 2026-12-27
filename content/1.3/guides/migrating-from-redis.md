@@ -63,7 +63,7 @@ Three ways, from the simplest to the one with the least downtime.
 OK
 ```
 
-with [`masterauth`](../reference/configuration.md#masterauth) if Redis has a password. It copies Redis's dataset, then follows its writes. Once the initial copy is complete, cut over in this order:
+with [`masterauth`](../reference/configuration.md#masterauth) if Redis has a password. It copies Redis's dataset, then follows its writes. Redis makes a snapshot first, and since 1.3.1 KiviDB waits for it however long that takes: Redis and Valkey send an empty line every second meanwhile, and [`repl-timeout`](../reference/configuration.md#repl-timeout) counts from the last one. Once the initial copy is complete, cut over in this order:
 
 1. Stop every application writer to Redis, including background jobs, and keep them stopped until the switch is complete.
 2. Check `INFO replication` on KiviDB: `master_link_status` must be `up` and `master_sync_in_progress` must be `0`. Record `master_repl_offset` from Redis's `INFO replication`, then wait for KiviDB's `slave_repl_offset` to reach at least that value. Compare `DBSIZE` and sample keys and their TTLs as additional checks; these do not replace the offset check.
@@ -102,6 +102,8 @@ HyperLogLogs come across, sparse and dense, and are counted as Redis counts them
 redis> MIGRATE kividb.internal 6380 "" 0 5000 KEYS user:1 user:2
 OK
 ```
+
+**A Redis 7 or later data directory.** Redis 7 and later, and Valkey, keep the append-only file in a folder, `appendonlydir/`, beside `dump.rdb`. KiviDB reads `dump.rdb` and does not read the folder, so a Redis run with `appendonly yes` and `save ""` leaves no snapshot to read, and one killed between two saves leaves a snapshot older than the folder. A KiviDB started on such a directory with no `dump.kdb` refuses to start (exit status 1), names the folder and changes nothing, unless the folder holds no data or `dump.rdb` holds all of it. To go on: (a) in Redis, run `SAVE`, stop it cleanly (`SHUTDOWN`), move `appendonlydir` out of the data directory and start KiviDB again: it loads `dump.rdb`, and `dump.kdb` from its first save on; (b) start KiviDB on an empty directory with `REPLICAOF` to the running Redis; (c) to start without that data, move the folder away. If you copied the directory without keeping the files' times (`cp -r` without `-p`), KiviDB cannot tell that `dump.rdb` is current and refuses: copy with `cp -a` or `rsync -a`, or take (a) or (c). The same goes for the folder that `appenddirname` names, and for the `appendonly.aof` of Redis 6 and earlier when it begins with an RDB preamble. See [Persistence](persistence.md#a-directory-redis-wrote).
 
 ## 5. Persistence
 

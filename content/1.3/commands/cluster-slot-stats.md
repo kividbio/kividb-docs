@@ -26,7 +26,7 @@ Returns statistics for each slot this node owns: for slots `start` to `end`, or 
 
 Each slot has `key-count`, `cpu-usec`, `network-bytes-in` and `network-bytes-out`. Only `key-count` is measured; the other three are `0`, and `ORDERBY` takes only `key-count`.
 
-`ORDERBY` sorts descending, the busiest slots first, unless given `ASC`. On a server that is not a cluster node it is not a subcommand: `ERR unknown subcommand 'SLOT-STATS'. Try CLUSTER HELP.`
+`ORDERBY` sorts descending, the busiest slots first, unless given `ASC`. On a server that is not a cluster node it answers that cluster support is disabled, as Redis does (since 1.3.1; 1.3.0 answered `ERR unknown subcommand 'SLOT-STATS'. Try CLUSTER HELP.`).
 
 ## Reply
 

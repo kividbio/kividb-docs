@@ -23,7 +23,7 @@ GET key
 
 **Available since:** 1.1.0 · **ACL categories:** `@fast`, `@read`, `@string`
 <!-- generated: end -->
-Returns the string stored at `key`.
+Returns the string stored at `key`. Since 1.3.1 a value of 64 KB or more is written to the socket from the value itself: see [Memory](../guides/memory.md#large-values-on-the-wire).
 
 ## Reply
 

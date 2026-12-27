@@ -5,7 +5,7 @@ version: "1.3"
 weight: 0
 ---
 
-These pages document KiviDB 1.3: 1.3.0, released on 16 December 2026. Read [Upgrading](get-started/upgrading.md) first if you run 1.2 or 1.1: it says what to update before the servers (the Kubernetes operator, to 0.7.2), the order to upgrade in, and what you will notice. A page says what 1.3.0 added or changed where it did.
+These pages document KiviDB 1.3: 1.3.0, released on 16 December 2026, and its patch release 1.3.1, released on 27 December 2026. 1.3.1 is the current release: use it. Read [Upgrading](get-started/upgrading.md) first if you run 1.3.0, 1.2 or 1.1: it says what to update before the servers (the Kubernetes operator, to 0.7.2 or later), the order to upgrade in, and what you will notice. A page says what 1.3.0 or 1.3.1 added or changed where it did.
 
 1.3 is mostly about memory, scripts, search and being a better Redis:
 
@@ -23,11 +23,11 @@ These pages document KiviDB 1.3: 1.3.0, released on 16 December 2026. Read [Upgr
 - [Quick start](get-started/quick-start.md): connect and store some data.
 - [Choose a build](get-started/builds.md): the default build, or one with Lua scripting, TLS, or both.
 - [Client libraries](get-started/clients.md).
-- [Upgrading](get-started/upgrading.md): from 1.2 or 1.1 to 1.3.0: the order to upgrade in, going back, what you will notice, and known issues.
+- [Upgrading](get-started/upgrading.md): from 1.3.0, 1.2 or 1.1 to 1.3.1: the order to upgrade in, going back, what you will notice, and known issues.
 
 ## Reference
 
-- [What changed](changes.md): the commands and settings 1.3.0 adds, removes and changes.
+- [What changed](changes.md): the commands and settings 1.3.0 and 1.3.1 add, remove and change.
 - [Commands](commands/index.md): every command, by group.
 - [Configuration](reference/configuration.md): every setting, its default, how it is given, and what it does.
 - [Errors and warnings](reference/errors.md), [JSON paths](reference/json-paths.md), [Search queries](reference/search-queries.md).

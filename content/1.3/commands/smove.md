@@ -30,6 +30,8 @@ Moves `member` from the set at `source` to the set at `destination`, in one step
 - `1` if the member was moved.
 - `0` if it was not in `source`; nothing changes.
 
+Since 1.3.1, when the move empties the source, its keyspace event (`del`) comes before the destination's `sadd`, as in Redis.
+
 ## Examples
 
 ```

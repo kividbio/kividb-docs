@@ -26,7 +26,7 @@ Empties the script cache: every script loaded with [`SCRIPT LOAD`](script-load.m
 - `ASYNC`: the scripts are gone when the reply comes; with more than 64 of them, the memory is freed in the background.
 - `SYNC`, or nothing: the memory is freed before the reply.
 
-`SCRIPT FLUSH` empties the cache of the server that gets it only, as in Redis 7: it is not sent to replicas, and a replica takes it, read-only or not. It does not move `master_repl_offset`, and it is answered at once during a slot handoff or a manual failover. Before 1.3, a flush on the master emptied its replicas' caches too, and a replica refused it with `READONLY`. While a script or a function is running, it is refused with `BUSY`, and nothing is forgotten.
+`SCRIPT FLUSH` empties the cache of the server that gets it only, as in Redis 7: it is not sent to replicas, and a replica takes it, read-only or not. It does not move `master_repl_offset`, and it is answered at once during a slot handoff or a manual failover. Before 1.3, a flush on the master emptied its replicas' caches too, and a replica refused it with `READONLY`. While a script or a function is running, it is refused with `BUSY`, and nothing is forgotten. A `SCRIPT FLUSH` that comes while a script holds the VM replaces the VM when that script ends (since 1.3.1).
 
 `SCRIPT FLUSH` is in the `lua` and `full` builds only. The default build answers it, like every `SCRIPT` subcommand, with `ERR this build of KiviDB has no Lua: ...`. See [Scripting](../guides/scripting.md#scripts).
 

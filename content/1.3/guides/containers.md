@@ -7,7 +7,7 @@ weight: 170
 
 The image is `ghcr.io/kividbio/kividb`, also on Docker Hub as `kividb/kividb`, for `amd64` and `arm64`; [Install](../get-started/install.md#docker) lists its tags. Pin a version tag, not `latest`.
 
-The tags for 1.3.0 are `v1.3.0` (the default build, without Lua), `v1.3.0-lua`, `v1.3.0-tls` and `v1.3.0-full`, and `1.3`, which follows the latest 1.3 release; `latest` is the newest release. Each is built for `amd64` and `arm64`. `-lua` adds Lua scripting and functions, `-tls` adds TLS, and `-full` has both.
+The tags for 1.3.1 are `v1.3.1` (the default build, without Lua), `v1.3.1-lua`, `v1.3.1-tls` and `v1.3.1-full`, and `1.3`, which follows the latest 1.3 release; `latest` is the newest release. Each is built for `amd64` and `arm64`. `-lua` adds Lua scripting and functions, `-tls` adds TLS, and `-full` has both.
 
 ## What the image is
 
@@ -21,7 +21,7 @@ The tags for 1.3.0 are `v1.3.0` (the default build, without Lua), `v1.3.0-lua`, 
 ```bash
 docker run -d --name kividb -p 6380:6380 \
   -v kividb-data:/home/kividb \
-  ghcr.io/kividbio/kividb:v1.3.0 --requirepass "change-me" --aof --maxmemory 1gb
+  ghcr.io/kividbio/kividb:v1.3.1 --requirepass "change-me" --aof --maxmemory 1gb
 ```
 
 ## Keeping data
@@ -54,7 +54,7 @@ In Docker Compose:
 ```yaml
 services:
   kividb:
-    image: kividb/kividb:v1.3.0
+    image: kividb/kividb:v1.3.1
     command: ["--requirepass", "change-me"]
     environment:
       KIVIDB_PASSWORD: change-me
@@ -100,6 +100,34 @@ docker run --rm -it --network container:kividb redis redis-cli -p 6380 -a change
 ## io_uring
 
 On Linux, KiviDB uses io_uring when the kernel allows it, which is faster, and Tokio otherwise. Docker's default seccomp profile blocks io_uring, and so does Kubernetes's `RuntimeDefault` profile, so there it uses Tokio. `--security-opt seccomp=unconfined` lets it use io_uring; understand what that allows before using it in production. [`io-model`](../reference/configuration.md#io-model) chooses one.
+
+The calls to allow are `io_uring_setup`, `io_uring_enter` and `io_uring_register`: add them to a copy of Docker's default seccomp profile (`--security-opt seccomp=profile.json`), or use `--security-opt seccomp=unconfined`, which allows every call. To see which loop runs, read the start-up log line `I/O model      : io_uring` (or `tokio (io_uring unavailable)`), or `multiplexing_api` in `INFO server`: `io_uring`, or `epoll` for Tokio.
+
+### Hundreds of busy connections on the Tokio loop
+
+The Tokio loop is what runs where io_uring is not allowed. In 1.3.0 a worker with more than 256 ready connections served part of them again and again while the rest waited. Since 1.3.1 each ready connection has its turn in every round. One worker on one CPU of a Standard_D8s_v5, memtier_benchmark on the others, 100,000 keys of 100 B, snapshots off, the servers up side by side and measured in turn, medians of 5 runs of 2 s in December 2026; thousands of operations a second, p99 in ms:
+
+| connections, pipeline | command | 1.3.0 | 1.3.1 | Redis 8.12.2 |
+|---|---|---:|---:|---:|
+| 50, 1 | `GET` | 142, 0.44 | **148**, 0.46 | 141, 0.71 |
+| 50, 1 | `SET` | 139, 0.45 | **145**, 0.47 | 137, 0.73 |
+| 50, 16 | `GET` | 1,018, 0.97 | **1,206**, 0.98 | 1,094, 1.13 |
+| 50, 16 | `SET` | 873, 1.11 | **1,025**, 1.27 | 923, 1.29 |
+| 500, 1 | `GET` | 134, 67 | **144**, 4.0 | 142, 6.3 |
+| 500, 1 | `SET` | 131, 68 | 139, 4.1 | **142**, 5.0 |
+| 500, 16 | `GET` | 962, 72 | **1,206**, 8.1 | 1,069, 11.8 |
+| 500, 16 | `SET` | 827, 75 | **992**, 9.5 | 895, 13.6 |
+| 1,000, 1 | `GET` | **134**, 166 | 130, 9.2 | 132, 10.2 |
+| 1,000, 1 | `SET` | 131, 166 | 128, 9.3 | **132**, 12.4 |
+| 1,000, 16 | `GET` | 959, 172 | **1,100**, 16.6 | 1,005, 26.4 |
+| 1,000, 16 | `SET` | 839, 156 | **936**, 18.8 | 855, 29.3 |
+
+Runs differ by up to about 10 %: at pipeline 1 with 500 connections or more, 1.3.1 and Redis are level. Two loads pay for the turns:
+
+- **Two workers and 2,000 connections at pipeline 1:** `GET` is 4 to 10 % slower than on 1.3.0 and `SET` 5 to 8 %. The p99 is four to five times lower (47 to 11 ms for `GET`). A worker that serves 1,000 connections in turn finds less of each in its CPU's cache than one that serves 200 of them over and over.
+- **One worker that 1,000 connections keep busy with pipelines:** the request of another client waits for a round of theirs. The median of its `PING` rises from 3.1 to 16.7 ms, and its p99 falls from 174 to 18 ms.
+
+A server with one worker (`--threads 1`) writes the replies of the requests that were ready one after another once they have run, as Redis does. On both loops the keys of the next 16 requests of a pipeline are looked for ahead, so that a pipeline over a large keyspace does not wait for memory at each key. If you need the rate of such loads, give the server more worker threads or allow io_uring.
 
 ## CPU
 

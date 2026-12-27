@@ -103,6 +103,8 @@ Background saving started
 (integer) 1793114399
 ```
 
+Since 1.3.1, a snapshot can capture one large hash in parallel (a hash of 65,536 fields or more shares the capture workers with large sorted sets), a packed list of 131,072 or more elements with at least four capture workers, and a sorted set of 131,072 or more members with at least two. The format of the snapshot is the same. `aof_last_rewrite_workers` can exceed one even for a database with a single key.
+
 ## The append-only file
 
 With the append-only file on, every write is appended to `appendonly.aof` as it happens. At startup the server loads `dump.kdb` and then replays `appendonly.aof` on top of it.
@@ -167,7 +169,7 @@ A replica with `appendfsync always` or `aof-ack-after-write yes` goes on applyin
 
 It costs the master little, and the replica a sync under `always`. On Azure `Standard_D4s_v5` VMs with premium SSDs for the master's file and the replica's, 50 connections writing 100-byte values and one more doing `SET` then `WAIT 1`: with `appendfsync always` on both, about 26,000 `SET`s a second and a `WAIT 1` of 12.0 ms at the median and 18.3 to 18.9 at p99; with `everysec` and the default `aof-ack-after-write yes`, about 270,000 `SET`s a second and a `WAIT 1` of 1.65 to 1.74 ms at the median and 5.0 to 5.5 at p99. A replica whose file shares a disk with its master's takes part of that disk's syncs from the master.
 
-`WAITAOF` counts the master's own file. The replicas element of its reply is `0` in 1.3.0, whatever the replicas hold.
+`WAITAOF` counts the master's own file. The replicas element of its reply is `0` in 1.3, whatever the replicas hold.
 
 ### When the disk does not take a write
 
@@ -220,6 +222,14 @@ A log that is not replayed is never deleted. Since 1.2.1, when a log in the dire
 
 Before 1.2.1, a restart with the file on, after a save made with it off, replayed the old log over the newer snapshot, and applied its writes twice. A directory left that way by 1.2.0 is recognised: the old log is kept aside, not replayed.
 
+### The checkpoint's turn-over
+
+Since 1.3.1, a checkpoint turns the log over in two renames, each on disk before the next step. Before writes are held, it writes and syncs the new, empty log as `appendonly.aof.rewrite.tmp`, moves `appendonly.aof` to `appendonly.aof.prev` and syncs the directory; the server goes on appending to the same file under its new name. At the turn-over the new log takes the name `appendonly.aof`, in one rename made with the log locked, and the directory is synced again before any write in the new log is reported synced. However a checkpoint stops, a power failure included, every log the dataset on disk goes on from is under `appendonly.aof`, `appendonly.aof.prev` or `appendonly.aof.rewrite.tmp`. The files are those 1.3.0 writes and reads.
+
+From the move to the turn-over, which takes as long as the capture of the dataset, the log is `appendonly.aof.prev` and there is no `appendonly.aof`. A copy of the data directory made then (a copy of the files, not a `BGSAVE` or a `BACKUP`) must take `appendonly.aof.prev` with `dump.kdb`, or it holds the dump without the writes since. A checkpoint that fails before its turn-over gives the log its name back; if that rename fails, the server goes on writing to `appendonly.aof.prev` (`aof_current_size` in `INFO` gives its size), a start replays it as the old log of a checkpoint that did not finish, and the next checkpoint turns the log over from there.
+
+A start that finds `appendonly.aof` on a later save number than the one on disk, with no `appendonly.aof.prev` beside it, stops, and says what to do. It does so also when there is no save number (`dump.kdb.gen`) and no dump on disk, as at the first checkpoint in a data directory. The message names the files found, the length the new log records for the old log, and the two ways on: put `appendonly.aof.prev` back and start again, or move `appendonly.aof` out of the data directory and start from `dump.kdb`. The files are left as they are. A dump and a log without `dump.kdb.gen`, as a restore leaves them, load as they are.
+
 ## Starting up
 
 At startup the server loads, in order:
@@ -262,6 +272,17 @@ A Redis `dump.rdb` in the working directory is loaded when there is no `dump.kdb
 - a Dragonfly `.dfs` file and its Bloom filters, and the data of another module.
 
 Bloom filters, Cuckoo filters, Count-min sketches and Top-K sketches load and answer as they did on Redis. [Migrating from Redis](migrating-from-redis.md) lists what comes across and what does not. KiviDB does not write RDB files, and does not read Redis 7's multi-part append-only files. To load one Redis snapshot from anywhere, start the server with [`preload-file`](../reference/configuration.md#preload-file) `rdb:/path/to/dump.rdb`.
+
+### A directory Redis wrote
+
+Redis 7 and later, and Valkey, keep their append-only file in a folder, `appendonlydir/` (the name `appenddirname` gives it), with a `.manifest` file in it. KiviDB does not read it. Before anything is loaded or written, a start with **no `dump.kdb`** looks at the folder, and at an `appendonly.aof` that Redis 6 or earlier wrote with an RDB preamble (it begins with `REDIS`):
+
+- If `appendonly.aof` is KiviDB's (its own header, or, beside the folder, a first command: releases before 1.2 wrote no header), KiviDB started in this directory before: it starts as usual, with the AOF on or off, and logs one warning naming the folder that is not read. A log that cannot be opened or read is not looked at here: with the AOF on, the load reports it.
+- If the folder holds no data (a base file with no key, and empty logs), the start goes on.
+- If `dump.rdb` holds everything, it is loaded as always, and the log says the folder is not read. That is so when the `ctime` inside `dump.rdb` (seconds, written by Redis when the save began) is later, by a whole second, than the modification time of every file in the folder (but the manifest, which Redis 8.12 writes again as it stops). The file times of `dump.rdb` are not used, since a copy changes them. A copy that changes the times of the folder's files makes the dump look older: the start is refused, although the dump is current.
+- Otherwise the server exits with status 1 and changes nothing. The message gives the path and three ways to go on: `SAVE` in Redis, a clean stop, and the folder moved out of the data directory; or an empty directory with `REPLICAOF` to the running Redis; or, to start without the data, the folder moved away. There is no setting: moving the folder is the switch. A folder that cannot be listed is refused the same way, and the message says so. A folder with data Redis never saved to `dump.rdb` stays refused where KiviDB ran with the AOF off and never saved either (it wrote no `dump.kdb`): move the folder away to go on.
+
+With a `dump.kdb` the directory is KiviDB's and nothing of this applies; neither with `--preload-file`. A node with `replicaof` in its configuration logs a warning where the others refuse. A log of Redis 6 or earlier without a preamble is replayed like any other log when the AOF is on; with it off the server logs that `appendonly.aof` is not read. See [Migrating from Redis](migrating-from-redis.md#4-move-the-data).
 
 ## The replication point across a restart
 

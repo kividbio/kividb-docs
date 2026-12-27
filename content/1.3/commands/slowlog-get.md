@@ -25,6 +25,8 @@ Returns the newest entries of the slow log: 10, `count`, or all of them with `-1
 
 Each entry has its ID, the Unix time it was logged, how many microseconds the command took, the command and its arguments, the client's address, the client's name, and how many arguments the command had.
 
+Since 1.3.1, the time of a command that waited, for work on another thread or because it blocks, is the time it took and waited, whatever other commands ran on its connection's thread meanwhile.
+
 ## Examples
 
 ```

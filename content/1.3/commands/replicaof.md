@@ -33,6 +33,8 @@ KiviDB does not chain replicas: give a replica's address, and the link does not 
 
 A server made a replica keeps its data until the full copy is loaded. After a restart a replica carries on from where it was, from `dump.kdb.repl` ([Persistence](../guides/persistence.md#the-replication-point-across-a-restart)). While its link to its master is down, a replica answers most commands with `MASTERDOWN` if `replica-serve-stale-data` is `no` ([Replication](../guides/replication.md#what-a-replica-serves)). [Sentinel](../guides/sentinel.md) uses this command to fail over.
 
+Since 1.3.1, `REPLICAOF host port` inside `MULTI`/`EXEC` answers an error (`ERR` and the reason) while a full sync is putting a dataset in place on the node, and leaves the node as it was: send it again outside the transaction, or later. `REPLICAOF NO ONE` inside `MULTI`/`EXEC` while a full sync or a save runs answers `OK` at once, and the promotion completes when the full sync or the save is done; see [Replication](../guides/replication.md#promoting-a-replica). Outside a transaction, each of these waits for the full sync or the save.
+
 ## Examples
 
 ```

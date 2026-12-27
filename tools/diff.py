@@ -93,6 +93,8 @@ def main():
                     entry["commands_removed"].append(name)
         for name, value in cfg.items():
             h = settings.setdefault(name, {"since": release, "removed": None, "defaults": []})
+            # A flag's help says `true` in one release and `yes` in another: one default.
+            value = {"true": "yes", "false": "no"}.get(value, value)
             if not h["defaults"] or h["defaults"][-1]["default"] != value:
                 h["defaults"].append({"release": release, "default": value})
                 if previous_cfg is not None and name in previous_cfg:

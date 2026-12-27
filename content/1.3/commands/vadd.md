@@ -58,7 +58,7 @@ Until 1.2.2, `NOQUANT`, `Q8` and `BIN` were accepted and every vector was kept a
 
 The errors are Redis 8.10's, except those for `DISTANCE` and `REDUCE`.
 
-A set kept as 32-bit floats (the default and `NOQUANT`) accepts a component of `inf`: `VADD` replies `1` and `VEMB` returns it. While the set holds such a vector, [`VSIM`](vsim.md) on it replies with an empty array; [`VREM`](vrem.md) of that element brings the replies back. A `Q8` set refuses an infinite component, as every set refuses `nan`.
+Since 1.3.1, a set kept as 32-bit floats (the default and `NOQUANT`) refuses a component of `inf`, as a `Q8` or `BIN` set does and every set does for `nan`: `ERR invalid vector specification`. No distance to such a vector is a number. A set that holds one already (made by 1.3.0 or earlier) keeps it, and a replica, the append-only file and a snapshot still take one that is there: [`VSIM`](vsim.md) on that set can reply with an empty array until [`VREM`](vrem.md) of the element puts that right.
 
 ## Examples
 

@@ -48,6 +48,8 @@ Since 1.2.1 it also takes the payloads of Valkey 9.0 and 9.1, KeyDB's, and Drago
 - `ERR DUMP payload version or checksum are wrong` if the payload is too short, has an unsupported version, or fails checksum validation.
 - `ERR Bad data format` if the version and checksum are accepted but the value cannot be decoded, including unsupported encodings.
 
+Since 1.3.1, a value stored LZF-compressed in the payload is decoded into memory as its data arrives, and one that decompresses to a length other than the one it states is refused with `ERR Bad data format`, as Redis refuses it. A string longer than 512 MiB in a payload is refused.
+
 ## Examples
 
 ```

@@ -188,7 +188,7 @@ From 1.3.0 the exporter reports 130 of the 164 metrics it reports for Redis 8.10
 
 ### The dashboard
 
-The Grafana dashboard [`kividb.json`](https://github.com/kividbio/kividb/blob/v1.3.0/examples/monitoring/grafana/dashboards/kividb.json) shows these metrics. Import it (Dashboards, New, Import) and pick your Prometheus data source. It has:
+The Grafana dashboard [`kividb.json`](https://github.com/kividbio/kividb/blob/v1.3.1/examples/monitoring/grafana/dashboards/kividb.json) shows these metrics. Import it (Dashboards, New, Import) and pick your Prometheus data source. It has:
 
 - **Overview:** up, uptime, role, clients, keys, memory and hit ratio, per node;
 - **Commands:** commands per second, in all and by command, mean time per call, p99 latency, errors by type, failed and rejected calls;
@@ -196,7 +196,7 @@ The Grafana dashboard [`kividb.json`](https://github.com/kividbio/kividb/blob/v1
 - **Clients and network:** connected and blocked clients, connections accepted and rejected, bytes in and out;
 - **Persistence and replication:** time since the last save and its result, the append-only file, each replica's link, connected replicas and their lag.
 
-To try it, [`examples/monitoring`](https://github.com/kividbio/kividb/tree/v1.3.0/examples/monitoring) runs a master and a replica (`kividb/kividb:v1.3.0`), an exporter for each (redis_exporter v1.66.0), Prometheus and Grafana:
+To try it, [`examples/monitoring`](https://github.com/kividbio/kividb/tree/v1.3.1/examples/monitoring) runs a master and a replica (`kividb/kividb:v1.3.1`), an exporter for each (redis_exporter v1.66.0), Prometheus and Grafana:
 
 ```bash
 cd examples/monitoring

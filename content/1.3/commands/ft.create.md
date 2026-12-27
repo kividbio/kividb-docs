@@ -23,7 +23,7 @@ FT.CREATE index ON HASH|JSON PREFIX n prefix [...] [LANGUAGE lang] [LANGUAGE_FIE
 
 **Available since:** 1.1.0 · **ACL categories:** `@search`, `@slow`, `@write`
 <!-- generated: end -->
-Creates a search index over the hashes, or JSON documents, whose keys start with the given prefixes. Existing keys are indexed before the command replies, and keys written later as they are written. With `SKIPINITIALSCAN` the existing keys are not indexed: `FT.INFO` counts only the documents written since (`num_docs` is `0` at first) and a word query finds only those, but `FT.SEARCH index *` still lists every key under the prefixes, those that were there before the index too. The index is of the database it is created in.
+Creates a search index over the hashes, or JSON documents, whose keys start with the given prefixes. Existing keys are indexed before the command replies, and keys written later as they are written. With `SKIPINITIALSCAN` the existing keys are not indexed (since 1.3.1 for an index of `TEXT` fields as well): `FT.INFO` counts only the documents written since (`num_docs` is `0` at first) and a word query finds only those, but `FT.SEARCH index *` still lists every key under the prefixes, those that were there before the index too. The index is of the database it is created in.
 
 ## Options
 
@@ -31,7 +31,7 @@ Creates a search index over the hashes, or JSON documents, whose keys start with
 |---|---|
 | `ON HASH \| JSON` | Index hashes, by field name, or JSON documents, by JSONPath. Hashes with field expiry are indexed too; a field past its deadline is left out. |
 | `PREFIX n prefix ...` | The key prefixes to index. |
-| `FILTER expr` | Index only the documents for which the expression holds, as an [`FT.AGGREGATE`](ft.aggregate.md) `FILTER` reads it, such as `@price < 100`; a document that stops matching leaves the index when written. A filter that does not parse is `Invalid filter expression`. |
+| `FILTER expr` | Index only the documents for which the expression holds, as an [`FT.AGGREGATE`](ft.aggregate.md) `FILTER` reads it ([Expressions](../guides/search.md#expressions); an index made by an earlier release keeps the meaning its `FILTER` had there), such as `@price < 100`; a document that stops matching leaves the index when written. A filter that does not parse is `Invalid filter expression`. |
 | `LANGUAGE lang` | The language TEXT fields are stemmed in: English by default. See [How words match](../guides/search.md#how-words-match). |
 | `LANGUAGE_FIELD field` | A document field that names the document's own language. |
 | `NOFREQS` | Keep no word counts: every word scores as if it were in its document once. Saves memory where counts do not matter. |
@@ -63,6 +63,8 @@ See [Search queries](../reference/search-queries.md) for what each field type ma
 - `Index already exists`.
 - `Invalid filter expression`: `FILTER` does not parse.
 - `Invalid language`: a `LANGUAGE` Redis does not know.
+
+A document that `SKIPINITIALSCAN` left out is in the index from its next write on, whichever of its fields the write names, and with all its fields. An [`FT.ALTER`](ft.alter.md) without `SKIPINITIALSCAN` indexes every document. After a restart, or on a replica that has synced in full, every document is in the index.
 
 ## Examples
 
