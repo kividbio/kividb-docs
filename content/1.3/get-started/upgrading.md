@@ -82,9 +82,16 @@ Everyone on 1.1, 1.2 and 1.3 should upgrade, and first of all those who run with
 
 ### Before you upgrade to 1.3.2
 
-**Stop the server cleanly.** `SHUTDOWN` and `SIGTERM` save the dataset first, and 1.3.2 starts from that. Upgrade replicas before their master.
+**If a server crashed on an earlier release and data is absent since, copy its files first, before you stop it.** The records are in the append-only file until it is rewritten, and a clean stop rewrites it as well. A snapshot of the volume is the simplest copy. Without one, with the server running:
 
-**If a server crashed on an earlier release and data is absent since, copy its files before anything else.** The records are in the append-only file until it is rewritten, and a clean stop rewrites it as well. Copy `dump.kdb`, `appendonly.aof` and, if it is there, `appendonly.aof.prev` to another directory while the server runs, and start 1.3.2 on the copy: it replays all of them. The copy also has what was written since the crash.
+1. Send `CONFIG SET auto-aof-rewrite-percentage 0`, and run no `SAVE`, `BGSAVE` or `BGREWRITEAOF` until the copy is made.
+2. Wait until `INFO persistence` shows `aof_rewrite_in_progress:0` and `rdb_bgsave_in_progress:0`.
+3. Copy `dump.kdb`, `dump.kdb.gen`, `appendonly.aof` and `appendonly.aof.prev`, those of them that are there, to another directory.
+4. Check that `dump.kdb.gen` is the same as in the copy (or still not there), and that `INFO persistence` shows both at 0. If not, a rewrite ran meanwhile, as the full copy of a replica starts one: keep this copy, and make another one in a new directory.
+
+Start 1.3.2 on the copy, on another port: it replays all of it. The copy also has what was written up to then since the crash. Then set `auto-aof-rewrite-percentage` back to its value (100 by default).
+
+**Stop the server cleanly.** `SHUTDOWN` and `SIGTERM` save the dataset first, and 1.3.2 starts from that. Upgrade replicas before their master.
 
 **If a master crashed right after a rewrite of its append-only file and a replica came back without a full copy**, give that replica one, with the master up, [as described below](#give-replicas-a-full-copy-first-if-one-of-these-happened).
 
