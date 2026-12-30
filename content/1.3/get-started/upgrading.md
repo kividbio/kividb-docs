@@ -1,14 +1,15 @@
 ---
 title: "Upgrading"
-description: "Upgrading to KiviDB 1.3 from 1.2.x or 1.1, and from 1.3.0 to 1.3.1: the order to upgrade in, what applications, clients and operators will notice, and going back."
+description: "Upgrading to KiviDB 1.3 from 1.2.x or 1.1, and from an earlier 1.3 release: the order to upgrade in, what applications, clients and operators will notice, and going back."
 version: "1.3"
 weight: 50
 ---
 
-This page is for those who run KiviDB 1.2.0, 1.2.1, 1.2.2, 1.1 or 1.3.0 and move to 1.3.1, the newest 1.3 release.
+This page is for those who run KiviDB 1.2.0, 1.2.1, 1.2.2, 1.1, 1.3.0 or 1.3.1 and move to 1.3.2, the newest 1.3 release.
 
-- From 1.3.0: read [Upgrading from 1.3.0 to 1.3.1](#upgrading-from-130-to-131).
-- From 1.2.x: read this page from [In short](#in-short), and then the 1.3.1 section. Upgrade straight to 1.3.1, from any 1.2 release.
+- From 1.3.1: read [Upgrading from 1.3.1 to 1.3.2](#upgrading-from-131-to-132).
+- From 1.3.0: read that section and [Upgrading from 1.3.0 to 1.3.1](#upgrading-from-130-to-131).
+- From 1.2.x: read this page from [In short](#in-short), and then the 1.3.1 and 1.3.2 sections. Upgrade straight to 1.3.2, from any 1.2 release.
 - From 1.1: read [Upgrading from 1.1 to 1.2](#upgrading-from-11-to-12) first, then this page. There is no need to stop at a 1.2 release.
 
 ## In short
@@ -67,6 +68,27 @@ This page is for those who run KiviDB 1.2.0, 1.2.1, 1.2.2, 1.1 or 1.3.0 and move
 - Time series that came from 1.1: run [`TS.CREATERULE`](../commands/ts.createrule.md) again for each compaction rule, on the master. 1.1 keeps a rule on its source alone; a series written by 1.1 shows `rules []` in `TS.INFO`, and its destination gets new buckets once the rule is made again. Buckets that close before that are not computed afterwards.
 - A master propagates an `XADD ... IDMP` that was a duplicate. A 1.2.x replica refuses it, logs one warning for each and goes on; only its `iids-duplicates` count stays behind.
 - The append-only file's new log opens with a record of where the old log ended; see [going back](#going-back-to-12x).
+
+## Upgrading from 1.3.1 to 1.3.2
+
+1.3.2 is a patch release of 1.3.0 with four fixes in what a server and its replicas have after a restart. Nothing else changes from 1.3.1: no command, setting, reply or file format.
+
+- **After a crash, a server has everything its append-only file holds**, also when databases were swapped or keys moved before a [`FLUSHDB`](../commands/flushdb.md). The usual case is a dataset that is replaced as a whole: fill a spare database, [`SWAPDB`](../commands/swapdb.md) it into place, `FLUSHDB` the old one. Function libraries loaded before a flush are there too.
+- **A replica goes on from the point its master saved only with the very dataset that point was saved for.** If the dataset differs in a single byte, the replica gets a full copy.
+- **With the Tokio I/O model, a restarted master tells its replicas of every key and field that expired while it was down.**
+- **Time series are found by their labels after a restart**, those made before it beside those made since: [`TS.QUERYINDEX`](../commands/ts.queryindex.md), [`TS.MGET`](../commands/ts.mget.md), [`TS.MRANGE`](../commands/ts.mrange.md) and the other commands that select by label.
+
+Everyone on 1.1, 1.2 and 1.3 should upgrade, and first of all those who run with `appendonly yes` and use more than one database, `SWAPDB`, `MOVE` or `COPY ... DB`; who load functions and flush databases; who run replicas; or who select time series by their labels.
+
+### Before you upgrade to 1.3.2
+
+**Stop the server cleanly.** `SHUTDOWN` and `SIGTERM` save the dataset first, and 1.3.2 starts from that. Upgrade replicas before their master.
+
+**If a server crashed on an earlier release and data is absent since, copy its files before anything else.** The records are in the append-only file until it is rewritten, and a clean stop rewrites it as well. Copy `dump.kdb`, `appendonly.aof` and, if it is there, `appendonly.aof.prev` to another directory while the server runs, and start 1.3.2 on the copy: it replays all of them. The copy also has what was written since the crash.
+
+**If a master crashed right after a rewrite of its append-only file and a replica came back without a full copy**, give that replica one, with the master up, [as described below](#give-replicas-a-full-copy-first-if-one-of-these-happened).
+
+Going back to 1.3.1 works on the same files.
 
 ## Upgrading from 1.3.0 to 1.3.1
 
@@ -222,6 +244,12 @@ KiviDB 1.1 gets no further release. From 1.1, upgrade to 1.3.0 in one step, and 
 
 ## Known issues in 1.3
 
+Fixed in 1.3.2:
+
+- **After a crash, a server with an append-only file could come back without keys that `SWAPDB`, `MOVE`, `COPY ... DB` or a script had put in another database before a `FLUSHDB`**, and without function libraries loaded before a flush.
+- **A replica could go on from a saved point with a dataset that point was not saved for**, after its master crashed right after a rewrite of its append-only file. In 1.3.2 it gets a full copy.
+- **Time series made before a restart were not found by their labels after it.** They could be read by their keys.
+
 Fixed in 1.3.1:
 
 - **`repl-timeout` did not apply to a replica receiving a full sync** ([kividb#1176](https://github.com/kividbio/kividb/issues/1176)). A replica whose connection took no bytes in the middle of a full sync was disconnected when its connection closed, which could take minutes after the replica's host had gone. In 1.3.1 the master disconnects a replica that takes no part of the payload for `repl-timeout`.
@@ -229,7 +257,7 @@ Fixed in 1.3.1:
 - **`TS.CREATERULE` had to be run again for each compaction rule of a series written by 1.1.** In 1.3.1 the rules are linked when a node starts as a master, or is promoted.
 - **A hash given its first field TTL could be read without some of its fields** by `DUMP`, `MIGRATE`, `HGETDEL` and `RENAMENX` that ran at that moment.
 
-Known in 1.3.0 and 1.3.1:
+Known in 1.3.0, 1.3.1 and 1.3.2:
 
 - **`FT.AGGREGATE` with `SORTBY ... FILTER ... LIMIT` pages what the filter left, where Redis pages first** ([kividb#1135](https://github.com/kividbio/kividb/issues/1135)). A `LIMIT` just before `SORTBY`, and `SORTBY ... MAX`, are fixed in 1.3.1.
 - **The first million keys take more resident memory than in 1.2.2:** 160.6 bytes a key against 153.5 at 1M keys of 100 B. From 5M keys on, 1.3.0 takes the same or less.
