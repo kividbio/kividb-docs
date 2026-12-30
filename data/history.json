@@ -7495,6 +7495,15 @@
    "settings_removed": []
   },
   {
+   "commands_added": [],
+   "commands_changed": [],
+   "commands_removed": [],
+   "defaults_changed": [],
+   "release": "1.2.3",
+   "settings_added": [],
+   "settings_removed": []
+  },
+  {
    "commands_added": [
     "BF.ADD",
     "BF.CARD",
