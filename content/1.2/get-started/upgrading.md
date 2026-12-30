@@ -1,19 +1,50 @@
 ---
 title: "Upgrading"
-description: "Upgrading to KiviDB 1.2.2, from 1.2.1, 1.2.0 or 1.1: the order to upgrade in, which files carry over, and what applications and operators will notice."
+description: "Upgrading to KiviDB 1.2.3, from 1.2.2, 1.2.1, 1.2.0 or 1.1: the order to upgrade in, which files carry over, and what applications and operators will notice."
 version: "1.2"
 weight: 50
 ---
 
-This page is for those who run KiviDB 1.2.1, 1.2.0 or 1.1 and move to 1.2.2, the newest 1.2 release. **Upgrade:** 1.2.1 fixes security issues that affect 1.2.0 and 1.1.3, 1.2.2 fixes a bug that could make a server with a search index stop answering, and 1.1 gets no further release.
+This page is for those who run KiviDB 1.2.2, 1.2.1, 1.2.0 or 1.1 and move to 1.2.3, the newest 1.2 release. **Upgrade:** 1.2.1 fixes security issues that affect 1.2.0 and 1.1.3, 1.2.2 fixes a bug that could make a server with a search index stop answering, and 1.1 gets no further release.
 
-- From 1.2.1: read [Upgrading from 1.2.1 to 1.2.2](#upgrading-from-121-to-122).
-- From 1.2.0: read [Upgrading from 1.2.0 to 1.2.1](#upgrading-from-120-to-121), which applies to you; 1.2.2 adds only one fix. Upgrade straight to 1.2.2.
-- From 1.1: read [Upgrading from 1.1 to 1.2](#upgrading-from-11-to-12), then the part from 1.2.0 to 1.2.1, which applies to you too. Upgrade straight to 1.2.2: there is no need to stop at 1.2.0 or 1.2.1.
+- From 1.2.2 or 1.2.1: read [Upgrading from 1.2.2 to 1.2.3](#upgrading-from-122-to-123).
+- From 1.2.0: read [Upgrading from 1.2.0 to 1.2.1](#upgrading-from-120-to-121), which applies to you; then the part from 1.2.2 to 1.2.3. Upgrade straight to 1.2.3.
+- From 1.1: read [Upgrading from 1.1 to 1.2](#upgrading-from-11-to-12), then the part from 1.2.0 to 1.2.1, which applies to you too. and so does the part from 1.2.2 to 1.2.3. Upgrade straight to 1.2.3: there is no need to stop on the way.
+
+## Upgrading from 1.2.2 to 1.2.3
+
+1.2.3 is a patch release of 1.2.2, released on RELEASE_DAY, with two fixes in what a server and its replicas have after a crash or a restart:
+
+- **After a crash, a server has everything its append-only file holds** ([GHSA-9jv2-m64j-247f](https://github.com/kividbio/kividb/security/advisories/GHSA-9jv2-m64j-247f)), also when databases were swapped or keys moved before a `FLUSHDB`: fill a spare database, `SWAPDB` it into place, `FLUSHDB` the old one. Function libraries loaded before a flush are there too.
+- **A replica goes on from the point its master saved only with the very dataset that point was saved for** ([GHSA-hp8p-3mr8-7rhw](https://github.com/kividbio/kividb/security/advisories/GHSA-hp8p-3mr8-7rhw)). If the dataset differs in a single byte, the replica gets a full copy. With the Tokio I/O model, a restarted master tells its replicas of every key and field that expired while it was down.
+
+It changes no command, setting or file. [1.3.2](../../1.3/get-started/upgrading.md) has the same fixes.
+
+### Before you upgrade to 1.2.3
+
+**If a server crashed on an earlier release and data is absent since, copy its files first, before you stop it.** The records are in the append-only file until it is rewritten, and a clean stop rewrites it as well. A snapshot of the volume is the simplest copy. Without one, with the server running:
+
+1. Send `CONFIG SET auto-aof-rewrite-percentage 0`, and run no `SAVE`, `BGSAVE` or `BGREWRITEAOF` and connect no replica from now on: each of them can start a rewrite. Note whether `INFO persistence` shows a rewrite running already (`aof_rewrite_in_progress:1` or `rdb_bgsave_in_progress:1`).
+2. Copy the files at once, in this order, those of them that are there, to a new directory: `appendonly.aof.prev`, `appendonly.aof`, `dump.kdb.gen`, `dump.kdb`.
+3. Check that `dump.kdb.gen` is still the same as in the copy (or still not there), and that `INFO persistence` shows `aof_rewrite_in_progress:0` and `rdb_bgsave_in_progress:0`. If so, and none was running before step 2 either, the copy is complete. If not, a rewrite ran during the copy. **Keep this copy: it may be the only one that has the records.** Try it first, and make another one in a new directory once both are 0. Only a snapshot of the volume is sure to be whole in that case.
+4. Start 1.2.3 in the directory of the copy, **as a standalone server**: with the `databases` setting of the old one if it is not 16, but without its `replicaof` and cluster settings, since a master's full copy would replace the dataset. Give it another port and **`--aof`** (or `appendonly yes` in the configuration file): without it, the log is not read. Look for your data there. The copy also has what was written up to then since the crash.
+5. To go on with that dataset, keep clients from writing to the old server, wait until its `appendonly.aof` has not grown for a few seconds and `INFO persistence` shows `aof_last_write_status:ok`, and do steps 2 to 4 once more in a new directory, for the last writes. If step 3 now shows that a rewrite ran, that copy may be without the records: use the first one, which has them but not the writes made after it, and bring those over from the old server, which is still running. Then point clients and replicas to the new server; it needs the append-only file on from then on as well.
+
+Stop the old server only after that, and keep its directory and the copies until you have checked the data. A server that is stopped and upgraded in its own directory starts without that data.
+
+**Otherwise, stop the server cleanly.** `SHUTDOWN` and `SIGTERM` save the dataset first, and 1.2.3 starts from that.
+
+**If a master crashed right after a rewrite of its append-only file and a replica came back without a full copy**, give that replica one, with the master up:
+
+- **Standalone or with Sentinel:** send both commands in one go, on one connection to the replica: `REPLICAOF NO ONE`, then `REPLICAOF <master host> <master port>`.
+- **In a cluster:** stop the replica, delete `dump.*` and `appendonly*` in its data directory, **keep `nodes.conf*`**, and start it again.
+- **With the KiviDB operator:** delete the replica's volume claim and its pod together, never the master's.
+
+Upgrade replicas before their master. Going back to 1.2.2 works on the same files.
 
 ## Upgrading from 1.2.1 to 1.2.2
 
-1.2.2 is a patch release of 1.2.1, released on 13 November 2026, with one [fix](#fixed-in-122), for the security issue [GHSA-8rm8-p5c5-g3mr](https://github.com/kividbio/kividb/security/advisories/GHSA-8rm8-p5c5-g3mr): a multi-key write over a key past its time to live (`MSET`, `MSETNX`, `JSON.MSET`, or a `MULTI`/`EXEC` of plain `SET`s after `WATCH`) could make the server stop answering, until a restart, when a search index existed and was being changed at the same time. Servers without a search index were not affected. Its [release notes](https://github.com/kividbio/kividb/blob/v1.2.2/docs/releases/v1.2.2.md) and [changelog](https://github.com/kividbio/kividb/blob/v1.2.2/CHANGELOG.md) say the same.
+1.2.2 is a patch release of 1.2.1, released on 13 November 2026, with one [fix](#fixed-in-122), for the security issue [GHSA-8rm8-p5c5-g3mr](https://github.com/kividbio/kividb/security/advisories/GHSA-8rm8-p5c5-g3mr): a multi-key write over a key past its time to live (`MSET`, `MSETNX`, `JSON.MSET`, or a `MULTI`/`EXEC` of plain `SET`s after `WATCH`) could make the server stop answering, until a restart, when a search index existed and was being changed at the same time. Servers without a search index were not affected. Its [release notes](https://github.com/kividbio/kividb/blob/v1.2.3/docs/releases/v1.2.3.md) and [changelog](https://github.com/kividbio/kividb/blob/v1.2.3/CHANGELOG.md) say the same.
 
 There is nothing to check: 1.2.2 changes no command, setting or file. Upgrade in the same order as before: the replicas first, one at a time, then their master; in a cluster, shard by shard. From 1.2.0, the [part from 1.2.0 to 1.2.1](#upgrading-from-120-to-121) still applies.
 
@@ -230,7 +261,7 @@ Since 1.1.3, and in 1.2: a write to a key past its time to live makes a new key,
 
 ## Known issues
 
-These are known in 1.2.2, as in 1.2.0 and 1.2.1:
+These are known in 1.2.3, as in the 1.2 releases before it:
 
 - **A power loss during a checkpoint can leave a gap in the append-only file** ([kividb#277](https://github.com/kividbio/kividb/issues/277)). A checkpoint turns the log over: it syncs the old log while new writes go to the new one, and the kernel may get part of the new log to the disk before the end of the old one. A power loss in that window, up to a few seconds on a slow disk, can keep the newest writes while losing the last ones before the checkpoint, where recovery should stop at a clean cut. A process that is killed or crashes, `SHUTDOWN` and a restart lose nothing: only a power loss or a kernel crash is affected. In 1.1, the same window stalled writes instead.
 - **`redis-cli --cluster reshard` under heavy writes slows the source node's writes to seconds** ([kividb#310](https://github.com/kividbio/kividb/issues/310)). A reshard of 128 slots from a node with 2 million keys took 12 to 27 minutes under 100,000 writes a second, and the node's write p99 rose to about a second with the io_uring I/O model (100 ms with Tokio). No write was lost. 1.1 does the same. `CLUSTER MIGRATION IMPORT`, which the Kubernetes operator uses, is not affected. See [Cluster](../guides/cluster.md#adding-a-master-and-moving-slots).
@@ -240,7 +271,7 @@ These are known in 1.2.2, as in 1.2.0 and 1.2.1:
 
 ### Fixed in 1.2.2
 
-This was a bug of 1.2.0 and 1.2.1. Upgrade to 1.2.2 to be rid of it.
+This was a bug of 1.2.0 and 1.2.1. Upgrade to 1.2.3 to be rid of it.
 
 - **A multi-key write over a key past its time to live could make the server stop answering** ([GHSA-8rm8-p5c5-g3mr](https://github.com/kividbio/kividb/security/advisories/GHSA-8rm8-p5c5-g3mr)). `MSET`, `MSETNX`, `JSON.MSET`, or a `MULTI`/`EXEC` of plain `SET`s after `WATCH`, over a key whose time to live had passed, could make the server stop answering, until a restart, when a search index existed and was being changed at the same time. Servers without a search index, and 1.1, were not affected.
 
