@@ -9,7 +9,7 @@ What each release added, removed and changed in the commands and settings, as ea
 
 ## 1.2.3
 
-Released on RELEASE_DAY, a patch release of 1.2.2 that fixes two data safety issues: [GHSA-9jv2-m64j-247f](https://github.com/kividbio/kividb/security/advisories/GHSA-9jv2-m64j-247f) (after a crash, data that had been taken to another database before a `FLUSHDB` could be left out when the append-only file was replayed); [GHSA-hp8p-3mr8-7rhw](https://github.com/kividbio/kividb/security/advisories/GHSA-hp8p-3mr8-7rhw) (a replica could go on from a saved replication point that belonged to another dataset). Nothing else changes, and [1.3.2](../1.3/index.md) has the same fixes. **If data is absent since a crash, copy the data directory before you upgrade**, and read [Upgrading](get-started/upgrading.md#upgrading-from-122-to-123).
+Released on 31 December 2026, a patch release of 1.2.2 that fixes two data safety issues: [GHSA-9jv2-m64j-247f](https://github.com/kividbio/kividb/security/advisories/GHSA-9jv2-m64j-247f) (after a crash, data that had been taken to another database before a `FLUSHDB` could be left out when the append-only file was replayed); [GHSA-hp8p-3mr8-7rhw](https://github.com/kividbio/kividb/security/advisories/GHSA-hp8p-3mr8-7rhw) (a replica could go on from a saved replication point that belonged to another dataset). Nothing else changes, and [1.3.2](../1.3/index.md) has the same fixes. **If data is absent since a crash, copy the data directory before you upgrade**, and read [Upgrading](get-started/upgrading.md#upgrading-from-122-to-123).
 
 No change to the commands or settings.
 

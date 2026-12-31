@@ -13,7 +13,7 @@ This page is for those who run KiviDB 1.2.2, 1.2.1, 1.2.0 or 1.1 and move to 1.2
 
 ## Upgrading from 1.2.2 to 1.2.3
 
-1.2.3 is a patch release of 1.2.2, released on RELEASE_DAY, with two fixes in what a server and its replicas have after a crash or a restart:
+1.2.3 is a patch release of 1.2.2, released on 31 December 2026, with two fixes in what a server and its replicas have after a crash or a restart:
 
 - **After a crash, a server has everything its append-only file holds** ([GHSA-9jv2-m64j-247f](https://github.com/kividbio/kividb/security/advisories/GHSA-9jv2-m64j-247f)), also when databases were swapped or keys moved before a `FLUSHDB`: fill a spare database, `SWAPDB` it into place, `FLUSHDB` the old one. Function libraries loaded before a flush are there too.
 - **A replica goes on from the point its master saved only with the very dataset that point was saved for** ([GHSA-hp8p-3mr8-7rhw](https://github.com/kividbio/kividb/security/advisories/GHSA-hp8p-3mr8-7rhw)). If the dataset differs in a single byte, the replica gets a full copy. With the Tokio I/O model, a restarted master tells its replicas of every key and field that expired while it was down.
