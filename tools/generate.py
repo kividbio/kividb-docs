@@ -370,7 +370,7 @@ def changes_page(version, releases, history, withdrawn=None, notes=None):
             body += ["The first release these docs cover: every command and setting in it is “since " + release + "”.", ""]
             continue
         if not r:
-            body += ["No change to the commands or settings.", ""]
+            body += ["No command or setting added or removed, and no change in how the server describes them (`COMMAND`, `CONFIG GET`).", ""]
             continue
         def listing(title, names, link=True):
             if not names:
@@ -383,7 +383,7 @@ def changes_page(version, releases, history, withdrawn=None, notes=None):
                  + listing("New settings", r["settings_added"], link=False)
                  + listing("Settings removed", r["settings_removed"], link=False)
                  + listing("Defaults changed", r["defaults_changed"], link=False))
-        body += lines or ["No change to the commands or settings.", ""]
+        body += lines or ["No command or setting added or removed, and no change in how the server describes them (`COMMAND`, `CONFIG GET`).", ""]
     write_generated(CONTENT / version / "changes.md",
                     {"title": "What changed", "description": f"What each release of KiviDB {version} added, removed and changed.",
                      "version": version, "weight": 90},

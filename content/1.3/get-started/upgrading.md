@@ -79,7 +79,7 @@ What applications and clients notice:
 - **`CLIENT TRACKING ON REDIRECT <id>` takes the connection's own id.** One RESP2 connection can track, redirect the invalidations to itself and subscribe to `__redis__:invalidate`, as the client-side cache of cashews does. 1.3.2 refused it with `ERR A client can't redirect its own tracking invalidation messages to itself`. See [Client-side caching](../guides/client-side-caching.md) and [`CLIENT TRACKING`](../commands/client-tracking.md).
 - **[`CLIENT KILL`](../commands/client-kill.md) answers once the killed connections have ended (Linux).** Whoever reads the answer finds the connection closed, as with Redis, so a client such as phpredis, which looks at its socket before it uses it, sees at once that it has to connect again. The connection that sends the `CLIENT KILL`, and a replica's link, end after the answer.
 - **[`GEOSEARCH`](../commands/geosearch.md) and [`GEOSEARCHSTORE`](../commands/geosearchstore.md) take `BYPOLYGON`**, as Valkey 9 does: the members inside a polygon of three corners or more.
-- **[`VADD`](../commands/vadd.md) of an element that is in the set keeps its attributes**, as in Redis, unless `SETATTR` gives others. Code that counts on `VADD` to clear them has to send `SETATTR ""`.
+- **[`VADD`](../commands/vadd.md) of an element that is in the set keeps its attributes**, as in Redis, unless `SETATTR` gives others. Code that counts on `VADD` to clear them has to send `SETATTR ""`. Read [the note below](#before-you-upgrade-to-133) if your application sends `VADD` again for elements with attributes.
 - **ACL rules may name the empty key or channel**: `~`, `%R~`, `%W~` and `&` match the empty name only, where 1.3.2 refused them as a syntax error. [`ACL CAT <category>`](../commands/acl-cat.md) lists the commands in lower case, as Redis does: code that compares the names has to read them so.
 - **A [`SLOWLOG GET`](../commands/slowlog-get.md) entry has eight elements**, as in Redis 8.10: the CPU time comes after the argument count, and is `0`, since it is not measured. Code that reads an entry by position gets one element more than before. The `CONFIG SET` that turns the slow log on is logged, as in Redis, when its time reaches the new `slowlog-log-slower-than`.
 - **[`GEOPOS`](../commands/geopos.md) answers a null array for a member that is not there**, over RESP2 (`*-1`), as Redis does.
@@ -89,7 +89,10 @@ Upgrade first if you use client-side caching over RESP2, `CLIENT KILL`, or `VADD
 
 ### Before you upgrade to 1.3.3
 
-Upgrade replicas before their master. Going back to 1.3.2 works on the same files.
+Upgrade replicas before their master. Going back to 1.3.2 works on the same files, with two things to look at first:
+
+- **`VADD` of an element that has attributes, without `SETATTR`.** The command goes to replicas and the append-only file as it was sent; 1.3.2 clears the attributes and 1.3.3 keeps them. While a master and its replica run different releases, such a `VADD` leaves the two with different attributes, and an append-only file written by one release and replayed by the other gives the other's result. Either give the attributes in each `VADD` (`SETATTR`), which both releases treat alike, or hold these commands back during the upgrade. With the append-only file on, run `BGREWRITEAOF` after the last of them and let it end before you change the release, in either direction.
+- **ACL rules with an empty pattern** (`~`, `%R~`, `%W~`, `%RW~` or `&`). 1.3.2 refuses them, and does not start with an ACL file that has an error. Before you go back, take them out of the ACL file, or out of the `user` lines of the configuration file.
 
 From 1.3.1 or earlier, **if a server crashed and data is absent since**, copy its files before you stop it, as [described for 1.3.2](#before-you-upgrade-to-132): start 1.3.3 on the copy.
 

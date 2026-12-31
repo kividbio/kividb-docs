@@ -41,7 +41,7 @@ OK
 > SLOWLOG RESET
 OK
 > SLOWLOG GET
-1) 1) (integer) 2
+1) 1) (integer) 3
    2) (integer) 1794254762
    3) (integer) 18
    4) 1) "SLOWLOG"
@@ -49,4 +49,5 @@ OK
    5) "127.0.0.1:39490"
    6) ""
    7) (integer) 2
+   8) (integer) 0
 ```

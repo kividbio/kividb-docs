@@ -26,7 +26,7 @@ Returns this connection's [client-side caching](../guides/client-side-caching.md
 The reply is three name-value pairs:
 
 - `flags`: `off`, or `on` with any of `bcast`, `optin`, `optout`, `noloop`, and `caching-yes` or `caching-no` while an [`CLIENT CACHING`](client-caching.md) choice is pending for the next command.
-- `redirect`: `-1` when tracking is off, `0` when invalidations come to this connection, or the ID of the connection they go to.
+- `redirect`: `-1` when tracking is off, `0` when it is on without `REDIRECT`, or the ID given with `REDIRECT`, which may be this connection's own since 1.3.3.
 - `prefixes`: the prefixes given in broadcast mode.
 
 ## Examples

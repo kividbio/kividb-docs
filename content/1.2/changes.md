@@ -11,13 +11,13 @@ What each release added, removed and changed in the commands and settings, as ea
 
 Released on 31 December 2026, a patch release of 1.2.2 that fixes two data safety issues: [GHSA-9jv2-m64j-247f](https://github.com/kividbio/kividb/security/advisories/GHSA-9jv2-m64j-247f) (after a crash, data that had been taken to another database before a `FLUSHDB` could be left out when the append-only file was replayed); [GHSA-hp8p-3mr8-7rhw](https://github.com/kividbio/kividb/security/advisories/GHSA-hp8p-3mr8-7rhw) (a replica could go on from a saved replication point that belonged to another dataset). Nothing else changes, and [1.3.2](../1.3/index.md) has the same fixes. **If data is absent since a crash, copy the data directory before you upgrade**, and read [Upgrading](get-started/upgrading.md#upgrading-from-122-to-123).
 
-No change to the commands or settings.
+No command or setting added or removed, and no change in how the server describes them (`COMMAND`, `CONFIG GET`).
 
 ## 1.2.2
 
 Released on 13 November 2026, a patch release of 1.2.1 that fixes one security issue: [GHSA-8rm8-p5c5-g3mr](https://github.com/kividbio/kividb/security/advisories/GHSA-8rm8-p5c5-g3mr) (a multi-key write over a key past its time to live, with `MSET`, `MSETNX`, `JSON.MSET`, or a `MULTI`/`EXEC` of plain `SET`s after `WATCH`, could make the server stop answering, until a restart, when a search index existed and was being changed at the same time). Servers without a search index, and 1.1, were not affected. Nothing else changes. **Upgrade from 1.2.x, the replicas first, then their master**: [Upgrading from 1.2.1 to 1.2.2](get-started/upgrading.md#upgrading-from-121-to-122).
 
-No change to the commands or settings.
+No command or setting added or removed, and no change in how the server describes them (`COMMAND`, `CONFIG GET`).
 
 ## 1.2.1
 

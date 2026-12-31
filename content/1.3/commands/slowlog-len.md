@@ -25,7 +25,7 @@ Returns how many entries the slow log holds now. Use it to see whether anything 
 
 It is at most [`slowlog-max-len`](../reference/configuration.md#slowlog-max-len) (128 by default): when the log is full, each new entry pushes out the oldest. It is `0` while the log is off, which it is by default ([`slowlog-log-slower-than`](../reference/configuration.md#slowlog-log-slower-than) `-1`), and after [`SLOWLOG RESET`](slowlog-reset.md). It is not the number of slow commands ever logged: `slowlog_commands_count` in `INFO stats` counts those, and `SLOWLOG RESET` does not clear it.
 
-A command is logged after it has run, so with a threshold of `0`, `SLOWLOG LEN` is itself in the log by the next call.
+A command is logged after it has run, so with a threshold of `0`, `SLOWLOG LEN` is itself in the log by the next call. Since 1.3.3 the `CONFIG SET` that sets the threshold is in it too.
 
 ## Reply
 
@@ -41,7 +41,7 @@ OK
 > GET a
 "1"
 > SLOWLOG LEN
-(integer) 2
+(integer) 3
 > CONFIG SET slowlog-max-len 3
 OK
 > INCR n
