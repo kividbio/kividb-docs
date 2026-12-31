@@ -5,7 +5,7 @@ version: "1.3"
 weight: 0
 ---
 
-These pages document KiviDB 1.3: 1.3.0, released on 16 December 2026, and its patch releases 1.3.1, released on 27 December 2026, 1.3.2, released on 30 December 2026, and 1.3.3, released on RELEASE_DAY. 1.3.3 is the current release: use it. Read [Upgrading](get-started/upgrading.md) first if you run an earlier 1.3 release, 1.2 or 1.1: it says what to update before the servers (the Kubernetes operator, to 0.7.2 or later), the order to upgrade in, and what you will notice. A page says what 1.3.0, 1.3.1 or 1.3.3 added or changed where it did.
+These pages document KiviDB 1.3: 1.3.0, released on 16 December 2026, and its patch releases 1.3.1, released on 27 December 2026, 1.3.2, released on 30 December 2026, and 1.3.3, released on 1 January 2027. 1.3.3 is the current release: use it. Read [Upgrading](get-started/upgrading.md) first if you run an earlier 1.3 release, 1.2 or 1.1: it says what to update before the servers (the Kubernetes operator, to 0.7.2 or later), the order to upgrade in, and what you will notice. A page says what 1.3.0, 1.3.1 or 1.3.3 added or changed where it did.
 
 1.3 is mostly about memory, scripts, search and being a better Redis:
 
