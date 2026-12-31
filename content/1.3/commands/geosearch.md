@@ -23,7 +23,7 @@ GEOSEARCH key <FROMMEMBER member | FROMLONLAT longitude latitude> <BYRADIUS radi
 
 **Available since:** 1.1.0 · **ACL categories:** `@geo`, `@read`, `@slow`
 <!-- generated: end -->
-Returns the members of the geospatial index at `key` within a circle or a box.
+Returns the members of the geospatial index at `key` within a circle, a box or, since 1.3.3, a polygon.
 
 ## Options
 
@@ -32,13 +32,14 @@ Returns the members of the geospatial index at `key` within a circle or a box.
 | `FROMMEMBER member`, `FROMLONLAT longitude latitude` | The centre: a member, or a position. |
 | `BYRADIUS radius unit` | Within this distance of the centre. |
 | `BYBOX width height unit` | Within a box of this size around the centre. |
+| `BYPOLYGON vertices lon lat [lon lat ...]` | Within the polygon with these corners, since 1.3.3. It takes no `FROMMEMBER`, `FROMLONLAT`, `BYRADIUS` or `BYBOX`. See below. |
 | `ASC`, `DESC` | Nearest first, or furthest first. |
 | `COUNT count [ANY]` | Return up to `count` members; with `ANY`, the first found rather than the nearest. |
 | `WITHDIST` | Give each member's distance from the centre, in the unit asked. |
 | `WITHCOORD` | Give each member's longitude and latitude. |
 | `WITHHASH` | Give each member's geohash, as the integer score it is stored with. |
 
-Units are `M`, `KM`, `FT` and `MI`.
+Units are `M`, `KM`, `FT` and `MI`. `BYPOLYGON` takes none.
 
 ## Reply
 
@@ -57,6 +58,46 @@ With `WITHDIST`, the distance is a bulk string with four decimals under RESP3 as
 2) 1) "Palermo"
    2) "190.4424"
 ```
+
+## BYPOLYGON
+
+`BYPOLYGON vertices lon lat [lon lat ...]` is Valkey 9's option, in KiviDB since 1.3.3. `vertices` is the number of corners, at least 3, and it is followed by that many longitude and latitude pairs. The command returns the members inside the polygon.
+
+- The sides are straight lines on the map of longitudes and latitudes, and none of them crosses the 180th meridian.
+- A polygon has a centre of its own, so `BYPOLYGON` is not given with `FROMMEMBER` or `FROMLONLAT`, nor with `BYRADIUS` or `BYBOX`: any of these with it is `ERR syntax error`.
+- `WITHDIST` gives the distance in metres from the middle of the corners: the point on the sphere in the direction of the corners added as vectors. Where that point is nearer a pole than a position can be, it is the middle of the rectangle around the corners. `WITHCOORD`, `WITHHASH`, `ASC`, `DESC` and `COUNT` work as with the other shapes.
+- A key that does not exist gives an empty array, after the corners have been read.
+
+The corners 0 0, 10 0, 10 10 and 0 10, with five members:
+
+```
+> GEOADD s 0 0 zero 10 0 east 0 10 north 10 10 corner 5 5 mid
+(integer) 5
+> GEOSEARCH s BYPOLYGON 4 0 0 10 0 10 10 0 10 ASC WITHDIST
+1) 1) "mid"
+   2) "2113.5207"
+2) 1) "zero"
+   2) "787481.6490"
+```
+
+A member on the border is not always found: here the corner 0 0 is, and the corners 10 0, 0 10 and 10 10 are not.
+
+The errors:
+
+```
+> GEOSEARCH s BYPOLYGON 2 0 0 1 1
+(error) ERR GEOSEARCH BYPOLYGON must have at least 3 vertices
+> GEOSEARCH nokey BYPOLYGON 3 0 0 1 1 2
+(error) ERR GEOSEARCH BYPOLYGON must have at least 3 vertices
+> GEOSEARCH s BYPOLYGON x 0 0 1 1 2 2
+(error) ERR invalid number of vertices
+> GEOSEARCH s BYPOLYGON 3 0 0 1 1 200 2
+(error) ERR invalid longitude,latitude pair 200.000000,2.000000
+> GEOSEARCH s FROMLONLAT 0 0 BYPOLYGON 3 0 0 1 1 2 2
+(error) ERR syntax error
+```
+
+The second is a count that is larger than the corners given. [`GEOSEARCHSTORE`](geosearchstore.md) gives the same errors, with its own name.
 
 ## Number arguments
 

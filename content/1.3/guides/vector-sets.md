@@ -92,7 +92,7 @@ Results with the same score come in name order. Scores are written with six deci
 
 ## Attributes and filters
 
-`SETATTR` on `VADD`, or [`VSETATTR`](../commands/vsetattr.md) later, gives an element a JSON object; [`VGETATTR`](../commands/vgetattr.md) reads it back, and `VSETATTR key element ""` removes it.
+`SETATTR` on `VADD`, or [`VSETATTR`](../commands/vsetattr.md) later, gives an element a JSON object; [`VGETATTR`](../commands/vgetattr.md) reads it back, and `VSETATTR key element ""` removes it. A `VADD` of an element that is in the set keeps its attributes, since 1.3.3, unless it has a `SETATTR`; `SETATTR ""` there removes them.
 
 ```
 > VGETATTR words apple

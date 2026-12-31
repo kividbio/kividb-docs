@@ -25,6 +25,8 @@ GEOSEARCHSTORE destination source <FROMMEMBER member | FROMLONLAT longitude lati
 <!-- generated: end -->
 Stores the members [`GEOSEARCH`](geosearch.md) would return at `destination`. Their scores are their positions, so `destination` is a geospatial index too; with `STOREDIST`, the scores are their distances from the centre instead, in the unit asked.
 
+Since 1.3.3 the shape may be `BYPOLYGON vertices lon lat [lon lat ...]` in place of the centre and `BYRADIUS` or `BYBOX`, as in [`GEOSEARCH`](geosearch.md#bypolygon). It takes no unit: with `STOREDIST`, the scores are distances in metres from the middle of the corners.
+
 ## Reply
 
 - The number of members stored.
@@ -42,3 +44,12 @@ Stores the members [`GEOSEARCH`](geosearch.md) would return at `destination`. Th
 3) "Palermo"
 4) "190.44242984775784"
 ```
+
+With a polygon, over the five members of the example of `GEOSEARCH`:
+
+```
+> GEOSEARCHSTORE d s BYPOLYGON 4 -1 -1 11 -1 11 11 -1 11 STOREDIST
+(integer) 5
+```
+
+The score of `mid` in `d` is about 3047.69, in metres.

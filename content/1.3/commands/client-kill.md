@@ -23,6 +23,8 @@ CLIENT KILL ip:port | CLIENT KILL [ID id] [TYPE type] [USER username] [ADDR ip:p
 <!-- generated: end -->
 Closes connections. `CLIENT KILL ip:port` closes the one from that address. `CLIENT KILL` with filters closes every one that matches them: `ID`, `TYPE`, `USER`, `ADDR`, `LADDR`, `SKIPME` and `MAXAGE`, as for [`CLIENT LIST`](client-list.md). `SKIPME` is `yes` by default; with `no`, the connection sending it is closed too, after its reply. Closed connections get no reply.
 
+On Linux, since 1.3.3, the server ends a killed connection before it answers the `CLIENT KILL`, as Redis does. Whoever reads the answer finds the connection closed, so a client such as phpredis, which looks at its socket before it uses it, sees at once that it has to connect again. A connection that kills itself, and a replica's link, end after the answer. On other systems, and in 1.3.2 and earlier, the server answers without waiting for the killed connection to end.
+
 ## Reply
 
 - The old form: `OK`, or `ERR No such client`.

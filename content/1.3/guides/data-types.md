@@ -29,7 +29,7 @@ And kinds of value built on those:
 
 - **Bitmaps** are strings read and written by bit: [`SETBIT`](../commands/setbit.md), [`BITCOUNT`](../commands/bitcount.md), [`BITFIELD`](../commands/bitfield.md).
 - **HyperLogLogs** count distinct elements approximately, in at most 12 KB: [`PFADD`](../commands/pfadd.md), [`PFCOUNT`](../commands/pfcount.md).
-- **Geospatial indexes** are sorted sets of places, searched by distance: [`GEOADD`](../commands/geoadd.md), [`GEOSEARCH`](../commands/geosearch.md).
+- **Geospatial indexes** are sorted sets of places, searched by distance, in a box, or since 1.3.3 inside a polygon: [`GEOADD`](../commands/geoadd.md), [`GEOSEARCH`](../commands/geosearch.md).
 
 Hashes and JSON documents can be indexed and queried by their fields, words and vectors: see [Search](search.md).
 

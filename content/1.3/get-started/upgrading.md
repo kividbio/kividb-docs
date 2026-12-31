@@ -5,11 +5,12 @@ version: "1.3"
 weight: 50
 ---
 
-This page is for those who run KiviDB 1.2.0, 1.2.1, 1.2.2, 1.1, 1.3.0 or 1.3.1 and move to 1.3.2, the newest 1.3 release.
+This page is for those who run KiviDB 1.1, 1.2 or an earlier 1.3 release and move to 1.3.3, the newest 1.3 release.
 
-- From 1.3.1: read [Upgrading from 1.3.1 to 1.3.2](#upgrading-from-131-to-132).
-- From 1.3.0: read that section and [Upgrading from 1.3.0 to 1.3.1](#upgrading-from-130-to-131).
-- From 1.2.x: read this page from [In short](#in-short), and then the 1.3.1 and 1.3.2 sections. Upgrade straight to 1.3.2, from any 1.2 release.
+- From 1.3.2: read [Upgrading from 1.3.2 to 1.3.3](#upgrading-from-132-to-133).
+- From 1.3.1: read that section and [Upgrading from 1.3.1 to 1.3.2](#upgrading-from-131-to-132).
+- From 1.3.0: read those two sections and [Upgrading from 1.3.0 to 1.3.1](#upgrading-from-130-to-131).
+- From 1.2.x: read this page from [In short](#in-short), and then the 1.3.1, 1.3.2 and 1.3.3 sections. Upgrade straight to 1.3.3, from any 1.2 release.
 - From 1.1: read [Upgrading from 1.1 to 1.2](#upgrading-from-11-to-12) first, then this page. There is no need to stop at a 1.2 release.
 
 ## In short
@@ -69,6 +70,29 @@ This page is for those who run KiviDB 1.2.0, 1.2.1, 1.2.2, 1.1, 1.3.0 or 1.3.1 a
 - A master propagates an `XADD ... IDMP` that was a duplicate. A 1.2.x replica refuses it, logs one warning for each and goes on; only its `iids-duplicates` count stays behind.
 - The append-only file's new log opens with a record of where the old log ended; see [going back](#going-back-to-12x).
 
+## Upgrading from 1.3.2 to 1.3.3
+
+1.3.3 is a patch release of 1.3.0 for clients: it answers as Redis and Valkey do in places where client libraries and their test suites look closely. Files, replication and settings are those of 1.3.2.
+
+What applications and clients notice:
+
+- **`CLIENT TRACKING ON REDIRECT <id>` takes the connection's own id.** One RESP2 connection can track, redirect the invalidations to itself and subscribe to `__redis__:invalidate`, as the client-side cache of cashews does. 1.3.2 refused it with `ERR A client can't redirect its own tracking invalidation messages to itself`. See [Client-side caching](../guides/client-side-caching.md) and [`CLIENT TRACKING`](../commands/client-tracking.md).
+- **[`CLIENT KILL`](../commands/client-kill.md) answers once the killed connections have ended (Linux).** Whoever reads the answer finds the connection closed, as with Redis, so a client such as phpredis, which looks at its socket before it uses it, sees at once that it has to connect again. The connection that sends the `CLIENT KILL`, and a replica's link, end after the answer.
+- **[`GEOSEARCH`](../commands/geosearch.md) and [`GEOSEARCHSTORE`](../commands/geosearchstore.md) take `BYPOLYGON`**, as Valkey 9 does: the members inside a polygon of three corners or more.
+- **[`VADD`](../commands/vadd.md) of an element that is in the set keeps its attributes**, as in Redis, unless `SETATTR` gives others. Code that counts on `VADD` to clear them has to send `SETATTR ""`.
+- **ACL rules may name the empty key or channel**: `~`, `%R~`, `%W~` and `&` match the empty name only, where 1.3.2 refused them as a syntax error. [`ACL CAT <category>`](../commands/acl-cat.md) lists the commands in lower case, as Redis does: code that compares the names has to read them so.
+- **A [`SLOWLOG GET`](../commands/slowlog-get.md) entry has eight elements**, as in Redis 8.10: the CPU time comes after the argument count, and is `0`, since it is not measured. Code that reads an entry by position gets one element more than before. The `CONFIG SET` that turns the slow log on is logged, as in Redis, when its time reaches the new `slowlog-log-slower-than`.
+- **[`GEOPOS`](../commands/geopos.md) answers a null array for a member that is not there**, over RESP2 (`*-1`), as Redis does.
+- **`INFO all` and `INFO everything` count [`keysizes`](../commands/info.md) each time** in a small keyspace (hash tables of up to 32,768 buckets in all). A larger keyspace gets a count up to 10 seconds old, as before.
+
+Upgrade first if you use client-side caching over RESP2, `CLIENT KILL`, or `VADD` with attributes, or if a client of yours failed on one of the replies above. For everyone else on 1.3.2 it can wait. On an earlier release, upgrade for what 1.3.2 fixed, and read its section below first.
+
+### Before you upgrade to 1.3.3
+
+Upgrade replicas before their master. Going back to 1.3.2 works on the same files.
+
+From 1.3.1 or earlier, **if a server crashed and data is absent since**, copy its files before you stop it, as [described for 1.3.2](#before-you-upgrade-to-132): start 1.3.3 on the copy.
+
 ## Upgrading from 1.3.1 to 1.3.2
 
 1.3.2 is a patch release of 1.3.0 with four fixes in what a server and its replicas have after a restart. Nothing else changes from 1.3.1: no command, setting, reply or file format.
@@ -87,12 +111,12 @@ Everyone on 1.1, 1.2 and 1.3 should upgrade, and first of all those who run with
 1. Send `CONFIG SET auto-aof-rewrite-percentage 0`, and run no `SAVE`, `BGSAVE` or `BGREWRITEAOF` and connect no replica from now on: each of them can start a rewrite. Note whether `INFO persistence` shows a rewrite running already (`aof_rewrite_in_progress:1` or `rdb_bgsave_in_progress:1`).
 2. Copy the files at once, in this order, those of them that are there, to a new directory: `appendonly.aof.prev`, `appendonly.aof`, `dump.kdb.gen`, `dump.kdb`.
 3. Check that `dump.kdb.gen` is still the same as in the copy (or still not there), and that `INFO persistence` shows `aof_rewrite_in_progress:0` and `rdb_bgsave_in_progress:0`. If so, and none was running before step 2 either, the copy is complete. If not, a rewrite ran during the copy. **Keep this copy: it may be the only one that has the records.** Try it first, and make another one in a new directory once both are 0. Only a snapshot of the volume is sure to be whole in that case.
-4. Start 1.3.2 in the directory of the copy, **as a standalone server**: with the `databases` setting of the old one if it is not 16, but without its `replicaof` and cluster settings, since a master's full copy would replace the dataset. Give it another port and **`--appendonly yes`**: without it, the log is not read. Look for your data there. The copy also has what was written up to then since the crash.
+4. Start 1.3.3 in the directory of the copy, **as a standalone server**: with the `databases` setting of the old one if it is not 16, but without its `replicaof` and cluster settings, since a master's full copy would replace the dataset. Give it another port and **`--appendonly yes`**: without it, the log is not read. Look for your data there. The copy also has what was written up to then since the crash.
 5. To go on with that dataset, keep clients from writing to the old server, wait until its `appendonly.aof` has not grown for a few seconds and `INFO persistence` shows `aof_last_write_status:ok`, and do steps 2 to 4 once more in a new directory, for the last writes. If step 3 now shows that a rewrite ran, that copy may be without the records: use the first one, which has them but not the writes made after it, and bring those over from the old server, which is still running. Then point clients and replicas to the new server; it needs `appendonly yes` from then on as well.
 
 Stop the old server only after that, and keep its directory and the copies until you have checked the data. A server that is stopped and upgraded in its own directory starts without that data.
 
-**Otherwise, stop the server cleanly.** `SHUTDOWN` and `SIGTERM` save the dataset first, and 1.3.2 starts from that. Upgrade replicas before their master.
+**Otherwise, stop the server cleanly.** `SHUTDOWN` and `SIGTERM` save the dataset first, and 1.3.3 starts from that. Upgrade replicas before their master.
 
 **If a master crashed right after a rewrite of its append-only file and a replica came back without a full copy**, give that replica one, with the master up, [as described below](#give-replicas-a-full-copy-first-if-one-of-these-happened).
 
@@ -252,6 +276,16 @@ KiviDB 1.1 gets no further release. From 1.1, upgrade to 1.3.0 in one step, and 
 
 ## Known issues in 1.3
 
+Fixed in 1.3.3:
+
+- **`CLIENT TRACKING ... REDIRECT` refused the client's own id**, so one RESP2 connection could not track and take its invalidations itself.
+- **`CLIENT KILL` answered before the killed connection had ended**, so a client that looks at its socket before it uses it could still find the connection open.
+- **`GEOSEARCH` and `GEOSEARCHSTORE` did not take `BYPOLYGON`**, which Valkey 9 has.
+- **`VADD` of an element that was in the set removed its attributes.**
+- **ACL rules `~`, `%R~`, `%W~` and `&` with nothing after them were refused**, and `ACL CAT <category>` named commands in upper case.
+- **A `SLOWLOG GET` entry had seven elements, and `GEOPOS` answered a null bulk string for a member that was not there** over RESP2.
+- **`INFO all` could give a count of `keysizes` up to 10 seconds old for a small keyspace.**
+
 Fixed in 1.3.2:
 
 - **After a crash, a server with an append-only file could come back without keys that `SWAPDB`, `MOVE`, `COPY ... DB` or a script had put in another database before a `FLUSHDB`**, and without function libraries loaded before a flush.
@@ -265,7 +299,7 @@ Fixed in 1.3.1:
 - **`TS.CREATERULE` had to be run again for each compaction rule of a series written by 1.1.** In 1.3.1 the rules are linked when a node starts as a master, or is promoted.
 - **A hash given its first field TTL could be read without some of its fields** by `DUMP`, `MIGRATE`, `HGETDEL` and `RENAMENX` that ran at that moment.
 
-Known in 1.3.0, 1.3.1 and 1.3.2:
+Known in 1.3.0, 1.3.1, 1.3.2 and 1.3.3:
 
 - **`FT.AGGREGATE` with `SORTBY ... FILTER ... LIMIT` pages what the filter left, where Redis pages first** ([kividb#1135](https://github.com/kividbio/kividb/issues/1135)). A `LIMIT` just before `SORTBY`, and `SORTBY ... MAX`, are fixed in 1.3.1.
 - **The first million keys take more resident memory than in 1.2.2:** 160.6 bytes a key against 153.5 at 1M keys of 100 B. From 5M keys on, 1.3.0 takes the same or less.

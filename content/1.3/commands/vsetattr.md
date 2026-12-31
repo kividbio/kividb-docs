@@ -25,7 +25,7 @@ VSETATTR key element json
 <!-- generated: end -->
 Sets the attributes of an element of the vector set at `key`, replacing any it had. An empty string removes them. Attributes are a JSON object, such as `{"color":"red","year":2024}`: [`VSIM ... FILTER`](vsim.md) selects elements by them, and `VSIM ... WITHATTRIBS` and [`VGETATTR`](vgetattr.md) return them.
 
-KiviDB stores the string as it is given, and does not check that it is JSON. An element whose attributes are not a JSON object does not pass any `FILTER`. To set attributes when adding an element, use `SETATTR` on [`VADD`](vadd.md).
+KiviDB stores the string as it is given, and does not check that it is JSON. An element whose attributes are not a JSON object does not pass any `FILTER`. To set attributes when adding an element, use `SETATTR` on [`VADD`](vadd.md). Since 1.3.3, a `VADD` of an element that is in the set leaves its attributes as they are unless it has a `SETATTR`; `SETATTR ""` removes them there too.
 
 ## Reply
 

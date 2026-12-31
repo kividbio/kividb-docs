@@ -42,6 +42,8 @@ conn 1> CLIENT TRACKING ON REDIRECT 8
 OK
 ```
 
+Since 1.3.3 the ID may be the connection's own, so one RESP2 connection can track, redirect to itself and subscribe, as the client-side cache of cashews does. An invalidation then arrives on it as a message on `__redis__:invalidate`. See [`CLIENT TRACKING`](../commands/client-tracking.md#redirecting-to-itself).
+
 ## Modes
 
 | Option | Effect |

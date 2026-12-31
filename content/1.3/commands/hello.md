@@ -44,7 +44,7 @@ Since 1.2.1 too, as in Redis: a protocol version other than 2 or 3 is `NOPROTO` 
 > HELLO 3
 1# "server" => "redis"
 2# "version" => "8.10.0"
-3# "kividb_version" => "1.3.2"
+3# "kividb_version" => "1.3.3"
 4# "proto" => (integer) 3
 5# "id" => (integer) 5
 6# "mode" => "standalone"

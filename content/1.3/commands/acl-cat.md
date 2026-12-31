@@ -21,7 +21,7 @@ ACL CAT [category]
 
 **Available since:** 1.1.0
 <!-- generated: end -->
-Returns the command categories, or the commands of one category.
+Returns the command categories, or the commands of one category. Since 1.3.3 the commands are named in lower case, as Redis names them; before, in upper case. The category is read in either case.
 
 The categories are: the data types `string`, `list`, `set`, `sortedset`, `hash`, `bitmap`, `hyperloglog`, `geo`, `stream`, `array`, `json`, `search`, `timeseries` and `vector`; `keyspace` and `generic`; `read` and `write`; `fast` and `slow`; `blocking`; `pubsub`, `scripting`, `transaction`, `connection`, `cluster` and `server`; and `admin` and `dangerous`.
 
@@ -33,9 +33,9 @@ The categories and what they hold are Redis's, since 1.2.1. `connection` also ho
 
 ```
 > ACL CAT hyperloglog
-1) "PFADD"
-2) "PFCOUNT"
-3) "PFDEBUG"
-4) "PFMERGE"
-5) "PFSELFTEST"
+1) "pfadd"
+2) "pfcount"
+3) "pfdebug"
+4) "pfmerge"
+5) "pfselftest"
 ```
