@@ -5,7 +5,7 @@ version: "1.2"
 weight: 10
 ---
 
-KiviDB 1.2 is published in apt and dnf repositories, as Docker images, as binaries for Linux and macOS, as a Homebrew formula, on crates.io, and as `.deb` and `.rpm` packages. Each comes in four builds; the default one fits most uses. See [Choose a build](builds.md). The newest release is 1.2.1, and the examples on this page install it.
+KiviDB 1.2 is published in apt and dnf repositories, as Docker images, as binaries for Linux and macOS, as a Homebrew formula, on crates.io, and as `.deb` and `.rpm` packages. Each comes in four builds; the default one fits most uses. See [Choose a build](builds.md). The newest 1.2 release is 1.2.3, and the examples on this page install it.
 
 Coming from 1.1 or 1.2.0? Read [Upgrading](upgrading.md) first.
 

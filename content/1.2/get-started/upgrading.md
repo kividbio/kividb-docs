@@ -30,13 +30,15 @@ It changes no command, setting or file. [1.3.2](../../1.3/get-started/upgrading.
 4. Start 1.2.3 in the directory of the copy, **as a standalone server**: with the `databases` setting of the old one if it is not 16, but without its `replicaof` and cluster settings, since a master's full copy would replace the dataset. Give it another port and **`--aof`** (or `appendonly yes` in the configuration file): without it, the log is not read. Look for your data there. The copy also has what was written up to then since the crash.
 5. To go on with that dataset, keep clients from writing to the old server, wait until its `appendonly.aof` has not grown for a few seconds and `INFO persistence` shows `aof_last_write_status:ok`, and do steps 2 to 4 once more in a new directory, for the last writes. If step 3 now shows that a rewrite ran, that copy may be without the records: use the first one, which has them but not the writes made after it, and bring those over from the old server, which is still running. Then point clients and replicas to the new server; it needs the append-only file on from then on as well.
 
+Step 5 is for a server that is standalone or watched by Sentinel. **In a cluster,** the server of step 4 cannot take a master's place: use it to look for the data, and write what is absent back through the cluster. Clients of a cluster use database 0 only, so keys can be absent for this reason only where `SWAPDB` was sent to a master, or a script or `COPY ... DB` named another database. Function libraries can be absent too: load them again with `FUNCTION LOAD` on each master.
+
 Stop the old server only after that, and keep its directory and the copies until you have checked the data. A server that is stopped and upgraded in its own directory starts without that data.
 
 **Otherwise, stop the server cleanly.** `SHUTDOWN` and `SIGTERM` save the dataset first, and 1.2.3 starts from that.
 
 **If a master crashed right after a rewrite of its append-only file and a replica came back without a full copy**, give that replica one, with the master up:
 
-- **Standalone or with Sentinel:** send both commands in one go, on one connection to the replica: `REPLICAOF NO ONE`, then `REPLICAOF <master host> <master port>`.
+- **Standalone or with Sentinel:** upgrade the replica first if it runs 1.2.0, then send both commands in one go, on one connection to the replica: `REPLICAOF NO ONE`, then `REPLICAOF <master host> <master port>`.
 - **In a cluster:** stop the replica, delete `dump.*` and `appendonly*` in its data directory, **keep `nodes.conf*`**, and start it again.
 - **With the KiviDB operator:** delete the replica's volume claim and its pod together, never the master's.
 
@@ -44,7 +46,7 @@ Upgrade replicas before their master. Going back to 1.2.2 works on the same file
 
 ## Upgrading from 1.2.1 to 1.2.2
 
-1.2.2 is a patch release of 1.2.1, released on 13 November 2026, with one [fix](#fixed-in-122), for the security issue [GHSA-8rm8-p5c5-g3mr](https://github.com/kividbio/kividb/security/advisories/GHSA-8rm8-p5c5-g3mr): a multi-key write over a key past its time to live (`MSET`, `MSETNX`, `JSON.MSET`, or a `MULTI`/`EXEC` of plain `SET`s after `WATCH`) could make the server stop answering, until a restart, when a search index existed and was being changed at the same time. Servers without a search index were not affected. Its [release notes](https://github.com/kividbio/kividb/blob/v1.2.3/docs/releases/v1.2.3.md) and [changelog](https://github.com/kividbio/kividb/blob/v1.2.3/CHANGELOG.md) say the same.
+1.2.2 is a patch release of 1.2.1, released on 13 November 2026, with one [fix](#fixed-in-122), for the security issue [GHSA-8rm8-p5c5-g3mr](https://github.com/kividbio/kividb/security/advisories/GHSA-8rm8-p5c5-g3mr): a multi-key write over a key past its time to live (`MSET`, `MSETNX`, `JSON.MSET`, or a `MULTI`/`EXEC` of plain `SET`s after `WATCH`) could make the server stop answering, until a restart, when a search index existed and was being changed at the same time. Servers without a search index were not affected. Its [release notes](https://github.com/kividbio/kividb/blob/v1.2.2/docs/releases/v1.2.2.md) and [changelog](https://github.com/kividbio/kividb/blob/v1.2.3/CHANGELOG.md) say the same.
 
 There is nothing to check: 1.2.2 changes no command, setting or file. Upgrade in the same order as before: the replicas first, one at a time, then their master; in a cluster, shard by shard. From 1.2.0, the [part from 1.2.0 to 1.2.1](#upgrading-from-120-to-121) still applies.
 

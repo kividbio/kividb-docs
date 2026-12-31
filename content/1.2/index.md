@@ -17,11 +17,11 @@ These pages document KiviDB 1.2: 1.2.0, released on 3 November 2026, and its pat
 - [Quick start](get-started/quick-start.md): connect and store some data.
 - [Choose a build](get-started/builds.md): the default build, or one with Lua scripting, TLS, or both.
 - [Client libraries](get-started/clients.md).
-- [Upgrading](get-started/upgrading.md): from 1.2.0 or 1.1 to 1.2.1: the order to upgrade in, your data, and what you will notice.
+- [Upgrading](get-started/upgrading.md): to 1.2.3 from an earlier 1.2 release or from 1.1: the order to upgrade in, your data, and what you will notice.
 
 ## Reference
 
-- [What changed](changes.md): the commands and settings 1.2.0 and 1.2.1 add, remove and change.
+- [What changed](changes.md): the commands and settings that 1.2 and its patch releases add, remove and change.
 - [Commands](commands/index.md): every command, by group.
 - [Configuration](reference/configuration.md): every setting, its default, how it is given, and what it does.
 - [Errors and warnings](reference/errors.md), [JSON paths](reference/json-paths.md), [Search queries](reference/search-queries.md).
