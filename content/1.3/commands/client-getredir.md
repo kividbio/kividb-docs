@@ -23,13 +23,13 @@ CLIENT GETREDIR
 <!-- generated: end -->
 Returns the ID of the connection this one's [client-side caching](../guides/client-side-caching.md) invalidations go to, as set with `REDIRECT` in [`CLIENT TRACKING`](client-tracking.md).
 
-A RESP2 connection cannot receive invalidations alongside its replies, so a client library tracks keys on one connection and subscribes a second one to `__redis__:invalidate`; this tells it which connection that is. [`CLIENT TRACKINGINFO`](client-trackinginfo.md) reports the same ID with the rest of the tracking state.
+Over RESP2, invalidations go to a connection subscribed to `__redis__:invalidate`: a second one, or, since 1.3.3, [the connection itself](client-tracking.md#redirecting-to-itself). This tells a client library which connection that is. [`CLIENT TRACKINGINFO`](client-trackinginfo.md) reports the same ID with the rest of the tracking state.
 
 ## Reply
 
 - `-1`: tracking is off.
-- `0`: tracking is on, and invalidations come to this connection itself.
-- Otherwise, the ID of the connection they go to.
+- `0`: tracking is on without `REDIRECT`. A RESP3 connection gets the invalidations itself.
+- Otherwise, the ID given with `REDIRECT`: the connection they go to, which may be this one since 1.3.3.
 
 ## Examples
 

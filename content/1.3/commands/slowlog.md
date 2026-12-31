@@ -30,4 +30,4 @@ Subcommands: [SLOWLOG GET](slowlog-get.md), [SLOWLOG HELP](slowlog-help.md), [SL
 
 - 1.2.1: acl categories: removed server
 <!-- generated: end -->
-The slow log: the commands that took longer than `slowlog-log-slower-than` microseconds to run, up to `slowlog-max-len` entries (128 by default). `slowlog-log-slower-than` is `-1` by default, which logs nothing: unlike Redis, whose default is 10,000, KiviDB's slow log is off until it is set. `0` logs every command. The time is how long the command ran, not the time spent waiting or reading it. See its subcommands.
+The slow log: the commands that took longer than `slowlog-log-slower-than` microseconds to run, up to `slowlog-max-len` entries (128 by default). `slowlog-log-slower-than` is `-1` by default, which logs nothing: unlike Redis, whose default is 10,000, KiviDB's slow log is off until it is set. `0` logs every command. The time is how long the command ran, not the time spent waiting or reading it. The `CONFIG SET` that turns the slow log on is logged, since 1.3.3, when its own time reaches the new `slowlog-log-slower-than`, as in Redis. See its subcommands.

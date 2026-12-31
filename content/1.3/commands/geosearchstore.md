@@ -3,7 +3,7 @@ title: "GEOSEARCHSTORE"
 description: "Stores the members GEOSEARCH would return at destination."
 version: "1.3"
 command: "GEOSEARCHSTORE"
-syntax: "GEOSEARCHSTORE destination source <FROMMEMBER member | FROMLONLAT longitude latitude> <BYRADIUS radius <M | KM | FT | MI> | BYBOX width height <M | KM | FT | MI>> [ASC | DESC] [COUNT count [ANY]] [STOREDIST]"
+syntax: "GEOSEARCHSTORE destination source <<FROMMEMBER member | FROMLONLAT longitude latitude> <BYRADIUS radius <M | KM | FT | MI> | BYBOX width height <M | KM | FT | MI>> | BYPOLYGON vertices longitude latitude [longitude latitude ...]> [ASC | DESC] [COUNT count [ANY]] [STOREDIST]"
 group: "geospatial"
 since: "1.1.0"
 arity: -8
@@ -18,12 +18,14 @@ status: "reviewed"
 ## Syntax
 
 ```
-GEOSEARCHSTORE destination source <FROMMEMBER member | FROMLONLAT longitude latitude> <BYRADIUS radius <M | KM | FT | MI> | BYBOX width height <M | KM | FT | MI>> [ASC | DESC] [COUNT count [ANY]] [STOREDIST]
+GEOSEARCHSTORE destination source <<FROMMEMBER member | FROMLONLAT longitude latitude> <BYRADIUS radius <M | KM | FT | MI> | BYBOX width height <M | KM | FT | MI>> | BYPOLYGON vertices longitude latitude [longitude latitude ...]> [ASC | DESC] [COUNT count [ANY]] [STOREDIST]
 ```
 
 **Available since:** 1.1.0 · **ACL categories:** `@geo`, `@slow`, `@write`
 <!-- generated: end -->
 Stores the members [`GEOSEARCH`](geosearch.md) would return at `destination`. Their scores are their positions, so `destination` is a geospatial index too; with `STOREDIST`, the scores are their distances from the centre instead, in the unit asked.
+
+Since 1.3.3 the shape may be `BYPOLYGON vertices lon lat [lon lat ...]` in place of the centre and `BYRADIUS` or `BYBOX`, as in [`GEOSEARCH`](geosearch.md#bypolygon). It takes no unit: with `STOREDIST`, the scores are distances in metres from the middle of the corners.
 
 ## Reply
 
@@ -42,3 +44,12 @@ Stores the members [`GEOSEARCH`](geosearch.md) would return at `destination`. Th
 3) "Palermo"
 4) "190.44242984775784"
 ```
+
+With a polygon, over the five members of the example of `GEOSEARCH`:
+
+```
+> GEOSEARCHSTORE d s BYPOLYGON 4 -1 -1 11 -1 11 11 -1 11 STOREDIST
+(integer) 5
+```
+
+The score of `mid` in `d` is about 3047.69, in metres.

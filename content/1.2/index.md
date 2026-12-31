@@ -5,7 +5,7 @@ version: "1.2"
 weight: 0
 ---
 
-**1.3 is out.** 1.3.2 is the newest release: see [KiviDB 1.3](../1.3/index.md) and its [Upgrading](../1.3/get-started/upgrading.md). These pages stay for those who run 1.2.
+**1.3 is out.** 1.3.3 is the newest release: see [KiviDB 1.3](../1.3/index.md) and its [Upgrading](../1.3/get-started/upgrading.md). These pages stay for those who run 1.2.
 
 These pages document KiviDB 1.2: 1.2.0, released on 3 November 2026, and its patch releases 1.2.1, released on 12 November 2026, 1.2.2, released on 13 November 2026, and 1.2.3, released on 31 December 2026. 1.2.3 is the newest 1.2 release; [1.3](../1.3/index.md) is the current version. 1.2.1 fixes security issues that affect 1.2.0 and 1.1.3, and the 1.2.0 known issues of reshards that could lose writes and replicas that could stop while they saved; 1.2.2 fixes one bug that could make a server with a search index stop answering; 1.2.3 fixes two data safety issues after a crash or a restart. 1.1 gets no further release. A page says where 1.2.1 added or changed something. Read [Upgrading](get-started/upgrading.md) first, from 1.2.0 or from 1.1.
 

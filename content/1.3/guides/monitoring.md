@@ -9,7 +9,7 @@ KiviDB reports on itself as Redis does: `INFO`, the slow log, the latency monito
 
 ## INFO
 
-[`INFO`](../commands/info.md) returns sections of `field:value` lines. With no argument, every section but `commandstats`, `latencystats` and `keysizes`; `INFO all` adds them. `keysizes` looks at every key: `INFO keysizes` counts them each time, while `INFO all` and `INFO everything` give a count up to 10 seconds old, so that a scraper pays for one pass over the keys every 10 seconds at most. Since 1.2.1 that count runs on a thread of its own, and `INFO all` returns the last one without waiting for it, unless it is more than 20 seconds old; and `INFO` works out `avg_ttl` from running sums, so it does not hold up writes on a server with many keys that have a time to live: about 0.1 ms with 5 million of them, against 55 ms in 1.2.0.
+[`INFO`](../commands/info.md) returns sections of `field:value` lines. With no argument, every section but `commandstats`, `latencystats` and `keysizes`; `INFO all` adds them. `keysizes` looks at every key: `INFO keysizes` counts them each time, while `INFO all` and `INFO everything` give a count up to 10 seconds old, so that a scraper pays for one pass over the keys every 10 seconds at most. Since 1.3.3, where the keyspace is small (hash tables of 32,768 buckets or fewer in all, about as many keys), `INFO all` and `INFO everything` count each time as well: the pass takes under a millisecond. Since 1.2.1 that count runs on a thread of its own, and `INFO all` returns the last one without waiting for it, unless it is more than 20 seconds old; and `INFO` works out `avg_ttl` from running sums, so it does not hold up writes on a server with many keys that have a time to live: about 0.1 ms with 5 million of them, against 55 ms in 1.2.0.
 
 What to watch:
 
@@ -70,9 +70,10 @@ OK
    5) "127.0.0.1:53039"
    6) ""
    7) (integer) 3
+   8) (integer) 0
 ```
 
-The time is how long the command ran, not how long it waited to run or to be read. [`slowlog-max-len`](../reference/configuration.md#slowlog-max-len) entries are kept (128). `INFO stats` counts them all, in `slowlog_commands_count` and `slowlog_commands_time_ms_sum`.
+Since 1.3.3 an entry has eight elements: the last is the command's CPU time in microseconds, which is always `0` because KiviDB does not measure it. The time is how long the command ran, not how long it waited to run or to be read. [`slowlog-max-len`](../reference/configuration.md#slowlog-max-len) entries are kept (128). `INFO stats` counts them all, in `slowlog_commands_count` and `slowlog_commands_time_ms_sum`.
 
 ## The latency monitor
 
@@ -164,7 +165,7 @@ At `notice` it logs startup and shutdown, every `CONFIG SET` (with secrets hidde
 
 ## Prometheus and Grafana
 
-KiviDB has no metrics endpoint of its own. [redis_exporter](https://github.com/oliver006/redis_exporter) reads its `INFO` and `LATENCY LATEST` like Redis's, and serves them to Prometheus. `INFO all` is cheap enough to scrape every few seconds: its `keysizes` section is counted once every 10 seconds at most. Run one exporter next to each node:
+KiviDB has no metrics endpoint of its own. [redis_exporter](https://github.com/oliver006/redis_exporter) reads its `INFO` and `LATENCY LATEST` like Redis's, and serves them to Prometheus. `INFO all` is cheap enough to scrape every few seconds: its `keysizes` section is counted once every 10 seconds at most, except in a small keyspace (since 1.3.3: see [INFO](#info)). Run one exporter next to each node:
 
 ```bash
 docker run -d --network host -e REDIS_ADDR=redis://127.0.0.1:6380 \
@@ -188,7 +189,7 @@ From 1.3.0 the exporter reports 130 of the 164 metrics it reports for Redis 8.10
 
 ### The dashboard
 
-The Grafana dashboard [`kividb.json`](https://github.com/kividbio/kividb/blob/v1.3.2/examples/monitoring/grafana/dashboards/kividb.json) shows these metrics. Import it (Dashboards, New, Import) and pick your Prometheus data source. It has:
+The Grafana dashboard [`kividb.json`](https://github.com/kividbio/kividb/blob/v1.3.3/examples/monitoring/grafana/dashboards/kividb.json) shows these metrics. Import it (Dashboards, New, Import) and pick your Prometheus data source. It has:
 
 - **Overview:** up, uptime, role, clients, keys, memory and hit ratio, per node;
 - **Commands:** commands per second, in all and by command, mean time per call, p99 latency, errors by type, failed and rejected calls;
@@ -196,7 +197,7 @@ The Grafana dashboard [`kividb.json`](https://github.com/kividbio/kividb/blob/v1
 - **Clients and network:** connected and blocked clients, connections accepted and rejected, bytes in and out;
 - **Persistence and replication:** time since the last save and its result, the append-only file, each replica's link, connected replicas and their lag.
 
-To try it, [`examples/monitoring`](https://github.com/kividbio/kividb/tree/v1.3.2/examples/monitoring) runs a master and a replica (`kividb/kividb:v1.3.2`), an exporter for each (redis_exporter v1.66.0), Prometheus and Grafana:
+To try it, [`examples/monitoring`](https://github.com/kividbio/kividb/tree/v1.3.3/examples/monitoring) runs a master and a replica (`kividb/kividb:v1.3.3`), an exporter for each (redis_exporter v1.66.0), Prometheus and Grafana:
 
 ```bash
 cd examples/monitoring

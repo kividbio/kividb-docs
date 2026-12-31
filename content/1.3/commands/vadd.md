@@ -32,7 +32,7 @@ Adds an element with its vector to the vector set at `key`, or replaces an eleme
 | `VALUES n x1 ... xn` | The vector, as `n` numbers. |
 | `FP32 blob` | The vector, as little-endian 32-bit floats. |
 | `DISTANCE COSINE \| L2 \| IP` | How similarity is measured, before the vector or after the element; `INNERPRODUCT` is taken for `IP`. KiviDB's own: Redis 8.10's vector sets are cosine only, and refuse the word. Left out, a new set is `COSINE` and an existing one keeps its own. |
-| `SETATTR json` | Attach JSON attributes to the element. |
+| `SETATTR json` | Attach JSON attributes to the element. An empty string takes them away. Left out for an element that is in the set, its attributes stay: see below. |
 | `NOQUANT \| Q8 \| BIN` | After the element: how the set keeps its vectors, as 32-bit floats (the default), 8-bit integers or one bit a dimension. Given to the `VADD` that creates the set; see below. |
 | `M n` | The links each element keeps in the set's graph, 4 to 4096: 16 by default. Given to the `VADD` that creates the set. |
 | `EF n` | Accepted, from 1 to 1,000,000. |
@@ -41,6 +41,8 @@ Adds an element with its vector to the vector set at `key`, or replaces an eleme
 A set keeps the quantization and `M` of the `VADD` that created it. A later `VADD` that names another quantization, or another `M`, is refused; one that names neither takes the set's, and a set created with a non-default `M` refuses a `VADD` without `M`. A set created with no quantization option stays `f32` and accepts `VADD`s that name one. [`VINFO`](vinfo.md) shows `quant-type` (`f32`, `int8` or `bin`) and `hnsw-m`.
 
 Until 1.2.2, `NOQUANT`, `Q8` and `BIN` were accepted and every vector was kept as 32-bit floats.
+
+Since 1.3.3, a `VADD` of an element that is in the set keeps the attributes it has, as in Redis, unless `SETATTR` gives others: `SETATTR ""` takes them away. In 1.3.2 and earlier, the attributes of such an element were removed unless the `VADD` gave them again.
 
 ## Reply
 
@@ -85,6 +87,21 @@ Since 1.3.1, a set kept as 32-bit floats (the default and `NOQUANT`) refuses a c
 (error) ERR asked quantization mismatch with existing vector set
 > VADD q Q8 VALUES 4 0.9 0.6 -0.2 0.1 b
 (error) ERR invalid vector specification
+```
+
+## Attributes of an element that is there
+
+```
+> VADD v VALUES 2 1 0 cat SETATTR '{"price":60}'
+(integer) 1
+> VADD v VALUES 2 0 1 cat
+(integer) 0
+> VGETATTR v cat
+"{\"price\":60}"
+> VADD v VALUES 2 1 1 cat SETATTR ""
+(integer) 0
+> VGETATTR v cat
+(nil)
 ```
 
 ## Mixed versions

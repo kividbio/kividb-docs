@@ -142,7 +142,7 @@ These three are the ones tested. A write sent while the master is down fails, an
 On Linux, with Docker, Python 3, Node and Maven:
 
 ```bash
-KIVIDB_IMAGE=kividb/kividb:v1.3.2 scripts/sentinel/run.sh
+KIVIDB_IMAGE=kividb/kividb:v1.3.3 scripts/sentinel/run.sh
 ```
 
 Or with binaries, on Linux or macOS:

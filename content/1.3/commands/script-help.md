@@ -64,5 +64,5 @@ In the default build:
 
 ```
 > SCRIPT HELP
-(error) ERR this build of KiviDB has no Lua: EVAL, SCRIPT, FUNCTION and FCALL need the lua or full variant (the kividb-full apt/dnf package, Docker image kividb/kividb:v1.3.2-lua, or a kividb-lua release file)
+(error) ERR this build of KiviDB has no Lua: EVAL, SCRIPT, FUNCTION and FCALL need the lua or full variant (the kividb-full apt/dnf package, Docker image kividb/kividb:v1.3.3-lua, or a kividb-lua release file)
 ```

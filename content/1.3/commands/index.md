@@ -117,7 +117,7 @@ Every command KiviDB 1.3 has, by group. A command's page gives its syntax, what 
 | [`GEORADIUSBYMEMBER`](georadiusbymember.md) | GEORADIUS centred on a member of the index, not a position. | 1.1.0 |
 | [`GEORADIUSBYMEMBER_RO`](georadiusbymember_ro.md) | Returns the members of the geospatial index at key within radius of one of its members, as GEORADIUSBYMEMBER does, but without its STORE and STOREDIST options: it only reads, and its command flags sa… | 1.1.0 |
 | [`GEORADIUS_RO`](georadius_ro.md) | Returns the members of the geospatial index at key within radius of a longitude and latitude, as GEORADIUS does, but without its STORE and STOREDIST options: it only reads. | 1.1.0 |
-| [`GEOSEARCH`](geosearch.md) | Returns the members of the geospatial index at key within a circle or a box. | 1.1.0 |
+| [`GEOSEARCH`](geosearch.md) | Returns the members of the geospatial index at key within a circle, a box or, since 1.3.3, a polygon. | 1.1.0 |
 | [`GEOSEARCHSTORE`](geosearchstore.md) | Stores the members GEOSEARCH would return at destination. | 1.1.0 |
 
 ## Hashes

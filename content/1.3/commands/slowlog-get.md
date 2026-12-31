@@ -23,7 +23,7 @@ SLOWLOG GET [count]
 <!-- generated: end -->
 Returns the newest entries of the slow log: 10, `count`, or all of them with `-1`.
 
-Each entry has its ID, the Unix time it was logged, how many microseconds the command took, the command and its arguments, the client's address, the client's name, and how many arguments the command had.
+Each entry has its ID, the Unix time it was logged, how many microseconds the command took, the command and its arguments, the client's address, the client's name, how many arguments the command had, and, since 1.3.3, its CPU time: eight elements, as in Redis 8.10. The CPU time is in microseconds, and is always `0`: KiviDB does not measure it. Before 1.3.3 an entry had seven elements, and code that reads an entry by position gets one more now.
 
 Since 1.3.1, the time of a command that waited, for work on another thread or because it blocks, is the time it took and waited, whatever other commands ran on its connection's thread meanwhile.
 
@@ -43,6 +43,7 @@ OK
    5) "127.0.0.1:57956"
    6) ""
    7) (integer) 2
+   8) (integer) 0
 ```
 
 Secrets are not recorded: the passwords given to `ACL SETUSER` and to `MIGRATE ... AUTH` or `AUTH2`, and the values of `requirepass`, `masterauth`, `primaryauth`, `cluster-bus-secret` and the TLS key passphrases given to `CONFIG SET`, are shown as `(redacted)`. `AUTH` and `HELLO ... AUTH` are never recorded.

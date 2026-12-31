@@ -7,11 +7,17 @@ weight: 90
 
 What each release added, removed and changed in the commands and settings, as each release's server reports them. The [changelog](https://github.com/kividbio/kividb/blob/master/CHANGELOG.md) says why.
 
+## 1.3.3
+
+Released on 1 January 2027, a patch release of 1.3.0 for clients: the server answers as Redis and Valkey do where client libraries and their test suites look closely. `CLIENT TRACKING ... REDIRECT` takes the connection's own id, so client-side caching works over one RESP2 connection; `CLIENT KILL` answers once the killed connections have ended (Linux); `GEOSEARCH` and `GEOSEARCHSTORE` take `BYPOLYGON`; `VADD` of an element that is there keeps its attributes; ACL rules may name the empty key or channel, and `ACL CAT <category>` lists commands in lower case; a `SLOWLOG GET` entry has eight elements, `GEOPOS` answers a null array for a member that is not there over RESP2, and `INFO all` counts `keysizes` each time in a small keyspace. Files, replication and settings are those of 1.3.2. Code that reads a slow log entry by position, that counts on `VADD` to clear an element's attributes, or that compares the names from `ACL CAT` needs a look: read [Upgrading](get-started/upgrading.md).
+
+No command or setting added or removed, and no change in how the server describes them (`COMMAND`, `CONFIG GET`).
+
 ## 1.3.2
 
 Released on 30 December 2026, a patch release of 1.3.0 with four fixes in what a server and its replicas have after a restart. It fixes two data safety issues: [GHSA-9jv2-m64j-247f](https://github.com/kividbio/kividb/security/advisories/GHSA-9jv2-m64j-247f) (after a crash, data that had been taken to another database before a `FLUSHDB` could be left out when the append-only file was replayed); [GHSA-hp8p-3mr8-7rhw](https://github.com/kividbio/kividb/security/advisories/GHSA-hp8p-3mr8-7rhw) (a replica could go on from a saved replication point that belonged to another dataset). With the Tokio I/O model, a restarted master tells its replicas of what expired while it was down, and time series are found by their labels after a restart. **If data is absent since a crash, copy the data directory before you upgrade**, and read [Upgrading](get-started/upgrading.md).
 
-No change to the commands or settings.
+No command or setting added or removed, and no change in how the server describes them (`COMMAND`, `CONFIG GET`).
 
 ## 1.3.1
 

@@ -7,7 +7,7 @@ weight: 170
 
 The image is `ghcr.io/kividbio/kividb`, also on Docker Hub as `kividb/kividb`, for `amd64` and `arm64`; [Install](../get-started/install.md#docker) lists its tags. Pin a version tag, not `latest`.
 
-The tags for 1.3.2 are `v1.3.2` (the default build, without Lua), `v1.3.2-lua`, `v1.3.2-tls` and `v1.3.2-full`, and `1.3`, which follows the latest 1.3 release; `latest` is the newest release. Each is built for `amd64` and `arm64`. `-lua` adds Lua scripting and functions, `-tls` adds TLS, and `-full` has both.
+The tags for 1.3.3 are `v1.3.3` (the default build, without Lua), `v1.3.3-lua`, `v1.3.3-tls` and `v1.3.3-full`, and `1.3`, which follows the latest 1.3 release; `latest` is the newest release. Each is built for `amd64` and `arm64`. `-lua` adds Lua scripting and functions, `-tls` adds TLS, and `-full` has both.
 
 ## What the image is
 
@@ -21,7 +21,7 @@ The tags for 1.3.2 are `v1.3.2` (the default build, without Lua), `v1.3.2-lua`, 
 ```bash
 docker run -d --name kividb -p 6380:6380 \
   -v kividb-data:/home/kividb \
-  ghcr.io/kividbio/kividb:v1.3.2 --requirepass "change-me" --aof --maxmemory 1gb
+  ghcr.io/kividbio/kividb:v1.3.3 --requirepass "change-me" --aof --maxmemory 1gb
 ```
 
 ## Keeping data
@@ -54,7 +54,7 @@ In Docker Compose:
 ```yaml
 services:
   kividb:
-    image: kividb/kividb:v1.3.2
+    image: kividb/kividb:v1.3.3
     command: ["--requirepass", "change-me"]
     environment:
       KIVIDB_PASSWORD: change-me
