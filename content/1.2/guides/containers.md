@@ -18,7 +18,7 @@ The image is `ghcr.io/kividbio/kividb`, also on Docker Hub as `kividb/kividb`, f
 ```bash
 docker run -d --name kividb -p 6380:6380 \
   -v kividb-data:/home/kividb \
-  ghcr.io/kividbio/kividb:v1.2.2 --requirepass "change-me" --aof --maxmemory 1gb
+  ghcr.io/kividbio/kividb:v1.2.3 --requirepass "change-me" --aof --maxmemory 1gb
 ```
 
 ## Keeping data
