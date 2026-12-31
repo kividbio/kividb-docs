@@ -3,7 +3,7 @@ title: "GEOSEARCHSTORE"
 description: "Stores the members GEOSEARCH would return at destination."
 version: "1.3"
 command: "GEOSEARCHSTORE"
-syntax: "GEOSEARCHSTORE destination source <FROMMEMBER member | FROMLONLAT longitude latitude> <BYRADIUS radius <M | KM | FT | MI> | BYBOX width height <M | KM | FT | MI>> [ASC | DESC] [COUNT count [ANY]] [STOREDIST]"
+syntax: "GEOSEARCHSTORE destination source <<FROMMEMBER member | FROMLONLAT longitude latitude> <BYRADIUS radius <M | KM | FT | MI> | BYBOX width height <M | KM | FT | MI>> | BYPOLYGON vertices longitude latitude [longitude latitude ...]> [ASC | DESC] [COUNT count [ANY]] [STOREDIST]"
 group: "geospatial"
 since: "1.1.0"
 arity: -8
@@ -18,7 +18,7 @@ status: "reviewed"
 ## Syntax
 
 ```
-GEOSEARCHSTORE destination source <FROMMEMBER member | FROMLONLAT longitude latitude> <BYRADIUS radius <M | KM | FT | MI> | BYBOX width height <M | KM | FT | MI>> [ASC | DESC] [COUNT count [ANY]] [STOREDIST]
+GEOSEARCHSTORE destination source <<FROMMEMBER member | FROMLONLAT longitude latitude> <BYRADIUS radius <M | KM | FT | MI> | BYBOX width height <M | KM | FT | MI>> | BYPOLYGON vertices longitude latitude [longitude latitude ...]> [ASC | DESC] [COUNT count [ANY]] [STOREDIST]
 ```
 
 **Available since:** 1.1.0 · **ACL categories:** `@geo`, `@slow`, `@write`

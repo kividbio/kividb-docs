@@ -1,6 +1,6 @@
 ---
 title: "SLOWLOG HELP"
-description: "Lists the SLOWLOG subcommands, with their arguments and a line on what each does: GET, with the fields of an entry, LEN, RESET and HELP itself."
+description: "Lists the SLOWLOG subcommands, with their arguments and a line on what each does: GET, with the fields of an entry (since 1.3.3 including its CPU time), LEN, RESET and HELP itself."
 version: "1.3"
 command: "SLOWLOG HELP"
 syntax: "SLOWLOG HELP"

@@ -1,9 +1,9 @@
 ---
 title: "GEOSEARCH"
-description: "Returns the members of the geospatial index at key within a circle or a box."
+description: "Returns the members of the geospatial index at key within a circle, a box or, since 1.3.3, a polygon."
 version: "1.3"
 command: "GEOSEARCH"
-syntax: "GEOSEARCH key <FROMMEMBER member | FROMLONLAT longitude latitude> <BYRADIUS radius <M | KM | FT | MI> | BYBOX width height <M | KM | FT | MI>> [ASC | DESC] [COUNT count [ANY]] [WITHCOORD] [WITHDIST] [WITHHASH]"
+syntax: "GEOSEARCH key <<FROMMEMBER member | FROMLONLAT longitude latitude> <BYRADIUS radius <M | KM | FT | MI> | BYBOX width height <M | KM | FT | MI>> | BYPOLYGON vertices longitude latitude [longitude latitude ...]> [ASC | DESC] [COUNT count [ANY]] [WITHCOORD] [WITHDIST] [WITHHASH]"
 group: "geospatial"
 since: "1.1.0"
 arity: -7
@@ -18,7 +18,7 @@ status: "reviewed"
 ## Syntax
 
 ```
-GEOSEARCH key <FROMMEMBER member | FROMLONLAT longitude latitude> <BYRADIUS radius <M | KM | FT | MI> | BYBOX width height <M | KM | FT | MI>> [ASC | DESC] [COUNT count [ANY]] [WITHCOORD] [WITHDIST] [WITHHASH]
+GEOSEARCH key <<FROMMEMBER member | FROMLONLAT longitude latitude> <BYRADIUS radius <M | KM | FT | MI> | BYBOX width height <M | KM | FT | MI>> | BYPOLYGON vertices longitude latitude [longitude latitude ...]> [ASC | DESC] [COUNT count [ANY]] [WITHCOORD] [WITHDIST] [WITHHASH]
 ```
 
 **Available since:** 1.1.0 · **ACL categories:** `@geo`, `@read`, `@slow`
