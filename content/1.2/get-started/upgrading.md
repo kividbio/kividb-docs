@@ -9,7 +9,7 @@ This page is for those who run KiviDB 1.2.2, 1.2.1, 1.2.0 or 1.1 and move to 1.2
 
 - From 1.2.2 or 1.2.1: read [Upgrading from 1.2.2 to 1.2.3](#upgrading-from-122-to-123).
 - From 1.2.0: read [Upgrading from 1.2.0 to 1.2.1](#upgrading-from-120-to-121), which applies to you; then the part from 1.2.2 to 1.2.3. Upgrade straight to 1.2.3.
-- From 1.1: read [Upgrading from 1.1 to 1.2](#upgrading-from-11-to-12), then the part from 1.2.0 to 1.2.1, which applies to you too. and so does the part from 1.2.2 to 1.2.3. Upgrade straight to 1.2.3: there is no need to stop on the way.
+- From 1.1: read [Upgrading from 1.1 to 1.2](#upgrading-from-11-to-12), then the parts from 1.2.0 to 1.2.1 and from 1.2.2 to 1.2.3, which apply to you too. Upgrade straight to 1.2.3: there is no need to stop on the way.
 
 ## Upgrading from 1.2.2 to 1.2.3
 
